@@ -13,9 +13,7 @@ function BudgetList() {
   const { user } = useUser();
 
   useEffect(() => {
-    if (user) {
-      getBudgetlist();
-    }
+    if (user) getBudgetlist();
   }, [user]);
 
   const getBudgetlist = async () => {
@@ -26,12 +24,11 @@ function BudgetList() {
         totalSpend: sql`sum(${Expenses.amount})`.mapWith(Number),
         totalItem: sql`count(${Expenses.id})`.mapWith(Number),
       })
-      .from(Budgets)
-      .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-      .where(eq(Budgets.createdBy, user?.primaryEmailAddress?.emailAddress))
-      .groupBy(Budgets.id)
-      .orderBy(desc(Budgets.id));
-      
+        .from(Budgets)
+        .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
+        .where(eq(Budgets.createdBy, user?.primaryEmailAddress?.emailAddress))
+        .groupBy(Budgets.id)
+        .orderBy(desc(Budgets.id));
       setBudgetList(result);
     } catch (error) {
       console.error('Error fetching budget list:', error);
@@ -41,25 +38,23 @@ function BudgetList() {
   };
 
   return (
-    <div className='mt-7'>
-      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'>
-        <CreateBudget 
-          refreshData={getBudgetlist} // Already has this prop
-        />
+    <div className="mt-7">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <CreateBudget refreshData={getBudgetlist} />
         {isLoading ? (
           Array(3).fill(0).map((_, index) => (
             <BudgetItem key={index} isLoading={true} />
           ))
         ) : budgetList.length > 0 ? (
           budgetList.map((budget) => (
-            <BudgetItem 
-              budget={budget} 
-              key={budget.id} 
-              refreshData={getBudgetlist} // Add refreshData prop here
+            <BudgetItem
+              budget={budget}
+              key={budget.id}
+              refreshData={getBudgetlist}
             />
           ))
         ) : (
-          <div className="col-span-full text-center py-10">
+          <div className="col-span-full text-center py-10 bg-white rounded-lg shadow-md">
             <p className="text-gray-500">No budgets found. Create one to get started!</p>
           </div>
         )}

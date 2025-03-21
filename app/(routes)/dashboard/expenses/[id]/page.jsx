@@ -6,8 +6,10 @@ import { eq, getTableColumns, sql } from 'drizzle-orm';
 import React, { useEffect, useState } from 'react';
 import BudgetItem from '../../budgets/_components/BudgetItem';
 import { toast } from 'sonner';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 function ExpensesScreen({ params }) {
   const { user } = useUser();
@@ -31,12 +33,11 @@ function ExpensesScreen({ params }) {
         totalSpend: sql`sum(${Expenses.amount})`.mapWith(Number),
         totalItem: sql`count(${Expenses.id})`.mapWith(Number),
       })
-      .from(Budgets)
-      .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-      .where(eq(Budgets.createdBy, user?.primaryEmailAddress?.emailAddress))
-      .where(eq(Budgets.id, params.id))
-      .groupBy(Budgets.id);
-
+        .from(Budgets)
+        .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
+        .where(eq(Budgets.createdBy, user?.primaryEmailAddress?.emailAddress))
+        .where(eq(Budgets.id, params.id))
+        .groupBy(Budgets.id);
       setBudgetInfo(result[0]);
     } catch (error) {
       console.error('Error fetching budget info:', error);
@@ -70,64 +71,19 @@ function ExpensesScreen({ params }) {
       });
       setNewExpense({ name: '', amount: '' });
       await Promise.all([getBudgetInfo(), getExpensesList()]);
-      
-      toast.success(
-        <div className="w-full">
-          <span className="font-bold">Expense "{newExpense.name}" Added</span>
-          <br />
-          <span className="font-bold">Added on: {new Date(currentTime).toLocaleString()}</span>
-        </div>,
-        {
-          style: {
-            textAlign: 'left',
-            padding: '10px',
-          },
-        }
-      );
+      toast.success('Expense added successfully');
     } catch (error) {
-      console.error('Error adding expense:', error);
-      toast.error(
-        <span className="font-bold">Failed to add expense</span>,
-        {
-          style: {
-            textAlign: 'left',
-            padding: '10px',
-          },
-        }
-      );
+      toast.error('Failed to add expense');
     }
   };
 
   const deleteExpense = async (expenseId, expenseName) => {
     try {
-      await db.delete(Expenses)
-        .where(eq(Expenses.id, expenseId));
+      await db.delete(Expenses).where(eq(Expenses.id, expenseId));
       await Promise.all([getBudgetInfo(), getExpensesList()]);
-      
-      toast.success(
-        <div className="w-full">
-          <span className="font-bold">Expense "{expenseName}" deleted</span>
-          <br />
-          <span className="font-bold">Deleted on: {new Date().toLocaleString()}</span>
-        </div>,
-        {
-          style: {
-            textAlign: 'left',
-            padding: '10px',
-          },
-        }
-      );
+      toast.success('Expense deleted successfully');
     } catch (error) {
-      console.error('Error deleting expense:', error);
-      toast.error(
-        <span className="font-bold">Failed to delete expense</span>,
-        {
-          style: {
-            textAlign: 'left',
-            padding: '10px',
-          },
-        }
-      );
+      toast.error('Failed to delete expense');
     }
   };
 
@@ -137,73 +93,75 @@ function ExpensesScreen({ params }) {
   };
 
   return (
-    <div className="p-10">
+    <div className="p-6">
       <div className="flex items-center gap-4 mb-6">
         <Link href="/dashboard/budgets">
-          <button className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded hover:bg-gray-200">
+          <Button variant="outline" className="flex items-center gap-2 border-gray-300 text-gray-700 hover:bg-gray-100">
             <ArrowLeft size={20} />
             Back to Budgets
-          </button>
+          </Button>
         </Link>
-        <h2 className="text-2xl font-bold">My Expenses</h2>
+        <h2 className="text-2xl font-bold text-gray-900">My Expenses</h2>
       </div>
-      
+
       <div className="mb-8">
-        <BudgetItem budget={budgetInfo} isLoading={isLoading} /> {/* No refreshData needed */}
+        <BudgetItem budget={budgetInfo} isLoading={isLoading} />
       </div>
-      
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold mb-4">Add New Expense</h3>
+
+      <div className="mb-8 bg-white p-6 rounded-lg shadow-md">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Expense</h3>
         <form onSubmit={addExpense} className="flex gap-4">
-          <input
+          <Input
             type="text"
             name="name"
             value={newExpense.name}
             onChange={handleInputChange}
             placeholder="Expense Name"
-            className="border rounded p-2"
+            className="border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
           />
-          <input
+          <Input
             type="number"
             name="amount"
             value={newExpense.amount}
             onChange={handleInputChange}
             placeholder="Amount"
-            className="border rounded p-2"
+            className="border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
             step="0.01"
           />
-          <button
+          <Button
             type="submit"
-            className="bg-primary text-white px-4 py-2 rounded hover:bg-opacity-90"
+            className="bg-indigo-600 text-white hover:bg-indigo-700"
           >
             Add Expense
-          </button>
+          </Button>
         </form>
       </div>
-      
-      <div>
-        <h3 className="text-lg font-semibold mb-4">Expense List</h3>
+
+      <div className="bg-white p-6 rounded-lg shadow-md">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Expense List</h3>
         {expensesList.length > 0 ? (
           <div className="space-y-4">
             {expensesList.map((expense) => (
               <div
                 key={expense.id}
-                className="flex justify-between items-center p-4 border rounded-lg"
+                className="flex justify-between items-center p-4 border border-gray-200 rounded-lg"
               >
                 <div>
-                  <p className="font-medium">{expense.name}</p>
+                  <p className="font-medium text-gray-900">{expense.name}</p>
                   <p className="text-sm text-gray-500">
                     {new Date(expense.createdAt).toLocaleString()}
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
-                  <p className="font-bold">₹{expense.amount}</p>
-                  <button
-                    onClick={() => deleteExpense(expense.id, expense.name)}
+                  <p className="font-bold text-gray-900">₹{expense.amount}</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     className="text-red-500 hover:text-red-700"
+                    onClick={() => deleteExpense(expense.id, expense.name)}
                   >
-                    Delete
-                  </button>
+                    <Trash2 size={16} />
+                  </Button>
                 </div>
               </div>
             ))}

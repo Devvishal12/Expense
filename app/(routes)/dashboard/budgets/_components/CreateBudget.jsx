@@ -18,96 +18,99 @@ import { Budgets } from '@/utils/schema';
 import { useUser } from '@clerk/nextjs';
 import { toast } from 'sonner';
 
-function CreateBudget({refreshData}) {
-  const [emojiIcon, setEmojiIcon] = useState('😊'); // Initial emoji
+function CreateBudget({ refreshData }) {
+  const [emojiIcon, setEmojiIcon] = useState('😊');
   const [openEmojiPicker, setOpenEmojiPicker] = useState(false);
+  const [name, setName] = useState('');
+  const [amount, setAmount] = useState('');
+  const { user } = useUser();
 
-  const [name, setName] = useState();
-  const [amount, setAmount] = useState();
-
-  const {user}=useUser();
-  /**
-   * USED TO CREATE NEW BUDGETS
-   */
-  
-  
   const onCreateBudget = async () => {
-    const result = await db.insert(Budgets)
-      .values({
-        name: name,
-        amount: amount,
-        createdBy: user?.primaryEmailAddress?.emailAddress,
-        icon: emojiIcon // Matches lowercase 'icon'
-      }).returning({ insertedId: Budgets.id });
-  
-    if (result) {
+    try {
+      const result = await db.insert(Budgets)
+        .values({
+          name,
+          amount,
+          createdBy: user?.primaryEmailAddress?.emailAddress,
+          icon: emojiIcon,
+        })
+        .returning({ insertedId: Budgets.id });
 
-      refreshData()
-      toast('New Budget Created!');
+      if (result) {
+        refreshData();
+        toast.success('New Budget Created!');
+      }
+    } catch (error) {
+      toast.error('Failed to create budget');
     }
   };
 
   return (
-    <div>
-      <Dialog>
-        <DialogTrigger asChild>
-          <div className="bg-slate-100 p-10 rounded-md items-center flex flex-col border-2 border-dashed border-slate-200 cursor-pointer hover:shadow-md">
-            <h2 className="text-3xl">+</h2>
-            <h2>Create New Budgets</h2>
-          </div>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create New Budget</DialogTitle>
-            <DialogDescription>
-                <div className='mt-5' >
-              <Button 
+    <Dialog>
+      <DialogTrigger asChild>
+        <div className="bg-gray-50 p-10 rounded-lg flex flex-col items-center border-2 border-dashed border-gray-200 cursor-pointer hover:shadow-md transition-shadow">
+          <h2 className="text-3xl text-gray-700">+</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Create New Budget</h2>
+        </div>
+      </DialogTrigger>
+      <DialogContent className="bg-white rounded-lg shadow-md">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-semibold text-gray-900">Create New Budget</DialogTitle>
+          <DialogDescription className="text-gray-600">
+            <div className="mt-5 space-y-4">
+              <Button
                 size="lg"
-                variant="outline" 
+                variant="outline"
+                className="border-gray-300 text-gray-700 hover:bg-gray-100"
                 onClick={() => setOpenEmojiPicker(!openEmojiPicker)}
               >
                 {emojiIcon}
               </Button>
-              
-              <div className='absolute z-20' >
-                {openEmojiPicker && (
-                  <EmojiPicker 
+              {openEmojiPicker && (
+                <div className="absolute z-20">
+                  <EmojiPicker
                     onEmojiClick={(emojiObject) => {
-                      setEmojiIcon(emojiObject.emoji); // Set the selected emoji
-
-                      setOpenEmojiPicker(false); // Close picker after selection
-                    }} 
+                      setEmojiIcon(emojiObject.emoji);
+                      setOpenEmojiPicker(false);
+                    }}
                   />
-                )}
-              </div>
-              <div className='mt-1' >
-                <h2 className='text-black font-medium my-1' >Budget Name</h2>
-                <Input placeholder="e.g. Home Decoration" 
-                onChange={(e)=>setName(e.target.value)} />
-              </div>
-              <div className='mt-1' >
-                <h2 className='text-black font-medium my-1' >Budget Amount</h2>
+                </div>
+              )}
+              <div>
+                <h2 className="text-sm font-medium text-gray-700 mb-1">Budget Name</h2>
                 <Input
-                type="number"
-                placeholder="e.g. ₹5000"
-                onChange={(e)=>setAmount(e.target.value)} />
+                  placeholder="e.g. Home Decoration"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                />
               </div>
-
-              
+              <div>
+                <h2 className="text-sm font-medium text-gray-700 mb-1">Budget Amount</h2>
+                <Input
+                  type="number"
+                  placeholder="e.g. ₹5000"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                />
               </div>
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="sm:justify-start">
+            </div>
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="mt-6">
           <DialogClose asChild>
-          <Button className="mt-5 w-full" 
-                  disabled={!(name&&amount)}
-                  onClick={()=>onCreateBudget()}
-              >Create Budget</Button>
+            <Button
+              className="w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
+              disabled={!name || !amount}
+              onClick={onCreateBudget}
+            >
+              Create Budget
+            </Button>
           </DialogClose>
         </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

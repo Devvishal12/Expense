@@ -22,7 +22,7 @@ import { eq } from 'drizzle-orm';
 
 function BudgetItem({ budget, isLoading = false, refreshData }) {
   const Skeleton = () => (
-    <div className="p-5 border rounded-lg animate-pulse">
+    <div className="p-5 border border-gray-200 rounded-lg bg-white animate-pulse">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-gray-200 rounded-full" />
@@ -43,8 +43,8 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
     </div>
   );
 
-  const progressWidth = budget?.totalSpend && budget?.amount 
-    ? Math.min((budget.totalSpend / budget.amount) * 100, 100) 
+  const progressWidth = budget?.totalSpend && budget?.amount
+    ? Math.min((budget.totalSpend / budget.amount) * 100, 100)
     : 0;
 
   const [emojiIcon, setEmojiIcon] = useState(budget?.icon || '💰');
@@ -55,197 +55,124 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
   const onEditBudget = async () => {
     try {
       const result = await db.update(Budgets)
-        .set({
-          name: name,
-          amount: String(amount),
-          icon: emojiIcon
-        })
+        .set({ name, amount: String(amount), icon: emojiIcon })
         .where(eq(Budgets.id, budget.id))
         .returning({ updatedId: Budgets.id });
 
-      if (result && result.length > 0) {
-        toast.success(
-          <div className="w-full">
-            <span className="font-bold">Budget "{name}" updated</span>
-            <br />
-            <span className="font-bold">Updated on: {new Date().toLocaleString()}</span>
-          </div>,
-          {
-            style: {
-              textAlign: 'left',
-              padding: '10px',
-            },
-          }
-        );
-        if (refreshData) {
-          await refreshData();
-        }
+      if (result?.length > 0) {
+        toast.success('Budget updated successfully');
+        refreshData?.();
       }
     } catch (error) {
-      console.error('Error updating budget:', error);
-      toast.error(
-        <span className="font-bold">Failed to update budget: {error.message}</span>,
-        {
-          style: {
-            textAlign: 'left',
-            padding: '10px',
-          },
-        }
-      );
+      toast.error('Failed to update budget');
     }
   };
 
   const onDeleteBudget = async () => {
     try {
-      // Delete associated expenses first
-      const expensesResult = await db.delete(Expenses)
-        .where(eq(Expenses.budgetId, budget.id))
-        .execute(); // Use execute() for delete operations without returning
-
-      console.log('Expenses deleted:', expensesResult);
-
-      // Then delete the budget
-      const budgetResult = await db.delete(Budgets)
+      await db.delete(Expenses).where(eq(Expenses.budgetId, budget.id)).execute();
+      const result = await db.delete(Budgets)
         .where(eq(Budgets.id, budget.id))
         .returning({ deletedId: Budgets.id });
 
-      console.log('Budget deleted:', budgetResult);
-
-      if (budgetResult && budgetResult.length > 0) {
-        toast.success(
-          <div className="w-full">
-            <span className="font-bold">Budget "{budget.name}" deleted</span>
-            <br />
-            <span className="font-bold">Deleted on: {new Date().toLocaleString()}</span>
-          </div>,
-          {
-            style: {
-              textAlign: 'left',
-              padding: '10px',
-            },
-          }
-        );
-        if (refreshData) {
-          await refreshData();
-        }
-      } else {
-        throw new Error('No budget was deleted');
+      if (result?.length > 0) {
+        toast.success('Budget deleted successfully');
+        refreshData?.();
       }
     } catch (error) {
-      console.error('Detailed error deleting budget:', error);
-      toast.error(
-        <span className="font-bold">Failed to delete budget: {error.message}</span>,
-        {
-          style: {
-            textAlign: 'left',
-            padding: '10px',
-          },
-        }
-      );
+      toast.error('Failed to delete budget');
     }
   };
 
-  if (isLoading || !budget) {
-    return <Skeleton />;
-  }
+  if (isLoading || !budget) return <Skeleton />;
 
   return (
     <div className="relative">
       <NextLink href={`/dashboard/expenses/${budget?.id}`} className="block">
-        <div className="p-5 border rounded-lg hover:shadow-md transition-shadow duration-300">
+        <div className="p-5 border border-gray-200 rounded-lg bg-white hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="text-3xl p-3 bg-slate-100 rounded-full animate-fade-in">
-                {budget?.icon || '💰'}
-              </div>
-              <div className="animate-fade-in">
-                <h2 className="text-lg font-semibold text-gray-800">
-                  {budget.name || 'Unnamed Budget'}
-                </h2>
-                <p className="text-sm text-gray-500">
-                  {budget.totalItem || 0} Item{budget.totalItem !== 1 ? 's' : ''}
-                </p>
+              <div className="text-3xl p-3 bg-gray-100 rounded-full">{budget?.icon || '💰'}</div>
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">{budget.name || 'Unnamed Budget'}</h2>
+                <p className="text-sm text-gray-500">{budget.totalItem || 0} Item{budget.totalItem !== 1 ? 's' : ''}</p>
               </div>
             </div>
-            <div className="text-right animate-fade-in">
-              <h2 className="text-xl font-bold text-gray-900">
-                ₹{budget.amount || 0}
-              </h2>
+            <div className="text-right">
+              <h2 className="text-xl font-bold text-gray-900">₹{budget.amount || 0}</h2>
             </div>
           </div>
-          <div className="mt-5 animate-fade-in">
+          <div className="mt-5">
             <div className="flex justify-between items-center gap-4 mb-3">
-              <h2 className="text-xs text-slate-400">
-                ₹{budget.totalSpend || 0} Spend
-              </h2>
-              <h2 className="text-xs text-slate-400">
-                ₹{(budget.amount || 0) - (budget.totalSpend || 0)} Remaining
-              </h2>
+              <h2 className="text-xs text-gray-500">₹{budget.totalSpend || 0} Spent</h2>
+              <h2 className="text-xs text-gray-500">₹{(budget.amount || 0) - (budget.totalSpend || 0)} Remaining</h2>
             </div>
-            <div className="w-full bg-slate-300 h-2 rounded-full overflow-hidden">
-              <div 
-                className="bg-primary h-2 rounded-full transition-all duration-1000 ease-in-out"
+            <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+              <div
+                className="bg-indigo-600 h-2 rounded-full transition-all duration-1000 ease-in-out"
                 style={{ width: `${progressWidth}%` }}
               />
             </div>
           </div>
         </div>
       </NextLink>
-      
       <div className="absolute top-2 right-2 flex gap-2">
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="text-gray-600 hover:text-indigo-600">
               <Pencil size={16} />
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="bg-white rounded-lg shadow-md">
             <DialogHeader>
-              <DialogTitle>Edit Budget</DialogTitle>
-              <DialogDescription>
-                <div className="mt-5">
+              <DialogTitle className="text-xl font-semibold text-gray-900">Edit Budget</DialogTitle>
+              <DialogDescription className="text-gray-600">
+                <div className="mt-5 space-y-4">
                   <Button
                     size="lg"
                     variant="outline"
+                    className="border-gray-300 text-gray-700 hover:bg-gray-100"
                     onClick={() => setOpenEmojiPicker(!openEmojiPicker)}
                   >
                     {emojiIcon}
                   </Button>
-                  <div className="absolute z-20">
-                    {openEmojiPicker && (
+                  {openEmojiPicker && (
+                    <div className="absolute z-20">
                       <EmojiPicker
                         onEmojiClick={(emojiObject) => {
                           setEmojiIcon(emojiObject.emoji);
                           setOpenEmojiPicker(false);
                         }}
                       />
-                    )}
-                  </div>
-                  <div className="mt-1">
-                    <h2 className="text-black font-medium my-1">Budget Name</h2>
+                    </div>
+                  )}
+                  <div>
+                    <h2 className="text-sm font-medium text-gray-700 mb-1">Budget Name</h2>
                     <Input
                       value={name}
                       placeholder="e.g. Home Decoration"
                       onChange={(e) => setName(e.target.value)}
+                      className="w-full border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
                   </div>
-                  <div className="mt-1">
-                    <h2 className="text-black font-medium my-1">Budget Amount</h2>
+                  <div>
+                    <h2 className="text-sm font-medium text-gray-700 mb-1">Budget Amount</h2>
                     <Input
                       type="number"
                       value={amount}
                       placeholder="e.g. ₹5000"
                       onChange={(e) => setAmount(e.target.value)}
+                      className="w-full border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
                   </div>
                 </div>
               </DialogDescription>
             </DialogHeader>
-            <DialogFooter className="sm:justify-start">
+            <DialogFooter className="mt-6">
               <DialogClose asChild>
                 <Button
-                  className="mt-5 w-full"
-                  disabled={!(name && amount)}
+                  className="w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
+                  disabled={!name || !amount}
                   onClick={onEditBudget}
                 >
                   Update Budget
@@ -254,30 +181,29 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
               <Trash2 size={16} />
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="bg-white rounded-lg shadow-md">
             <DialogHeader>
-              <DialogTitle>Delete Budget</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to delete the budget "{budget.name}"? 
-                This will also delete all associated expenses and cannot be undone.
+              <DialogTitle className="text-xl font-semibold text-gray-900">Delete Budget</DialogTitle>
+              <DialogDescription className="text-gray-600">
+                Are you sure you want to delete "{budget.name}"? This action cannot be undone.
               </DialogDescription>
             </DialogHeader>
-            <DialogFooter className="sm:justify-start">
+            <DialogFooter className="mt-6 flex gap-2">
               <DialogClose asChild>
-                <Button variant="outline" className="mr-2">
+                <Button variant="outline" className="border-gray-300 text-gray-700 hover:bg-gray-100">
                   Cancel
                 </Button>
               </DialogClose>
               <DialogClose asChild>
                 <Button
                   variant="destructive"
+                  className="bg-red-600 text-white hover:bg-red-700"
                   onClick={onDeleteBudget}
                 >
                   Delete
@@ -290,22 +216,5 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
     </div>
   );
 }
-
-const styles = `
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 0.5s ease-out forwards;
-  }
-`;
 
 export default BudgetItem;
