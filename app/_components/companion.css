@@ -27,3 +27,6 @@
 .liveTalk p{margin:0;overflow-wrap:anywhere;max-height:110px;overflow:auto}
 .liveTalk p+p{background:var(--mint);color:#1b1b1f}
 .liveTalk [role=status]{text-align:center}
+.voicePicker{display:flex;gap:6px;margin-block:10px}
+.voicePicker select{flex:1;min-width:0;background:var(--sand);color:var(--pen);padding:8px;border-radius:12px;font-size:13px;text-overflow:ellipsis}
+.voicePicker button{background:var(--mint);border:var(--paisa-outline);color:#1b1b1f;border-radius:12px}

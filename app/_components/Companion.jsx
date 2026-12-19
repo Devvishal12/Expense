@@ -8,6 +8,7 @@ import {Volume2,Square,X,ArrowUpRight} from 'lucide-react'
 import {accountView} from '@/app/mobile'
 import {today,total,cash} from '@/lib/paisa.mjs'
 import './companion.css'
+import {voicesFor,selectVoice} from '@/lib/voices.mjs'
 
 const Voice=createContext(null)
 export function VoiceLauncher(){
@@ -30,6 +31,24 @@ export default function Companion({children}){
 function Host({children,path,signed}){
  const [pos,move]=useState(null),[open,show]=useState(false),[hi,language]=useState(false)
  const [active,set]=useState(''),[message,say]=useState(''),[notice,warn]=useState(''),[busy,wait]=useState(false)
+ const [catalog,voicesChanged]=useState([]),[choices,choose]=useState({})
+ const locale=hi?'hi-IN':'en-IN'
+ const list=voicesFor(catalog,locale)
+ useEffect(()=>{
+  const synth=window.speechSynthesis
+  if(!synth)return
+  function refresh(){voicesChanged([...synth.getVoices()])}
+  refresh()
+  try{choose(JSON.parse(localStorage.getItem('paisa-voices'))||{})}catch{}
+  synth.addEventListener('voiceschanged',refresh)
+  return ()=>synth.removeEventListener('voiceschanged',refresh)
+ },[])
+ function pick(uri){
+  stop();warn('')
+  const prefs={...choices,[locale]:uri}
+  choose(prefs)
+  try{localStorage.setItem('paisa-voices',JSON.stringify(prefs))}catch{}
+ }
  const [running,setRunning]=useState(false)
  const drag=useRef(null),voice=useRef(null),request=useRef(0),coin=useRef(null)
  const greeting=hi?'नमस्ते! मैं पैसा हूँ। मुझे खींचकर कहीं भी रख सकते हैं।':'Hi, I’m Paisa! Drag me anywhere or ask about your spending.'
@@ -59,11 +78,10 @@ function Host({children,path,signed}){
   const engine=window.speechSynthesis
   if(!engine||!window.SpeechSynthesisUtterance){warn('Speech is unavailable in this browser.');done?.(false);return}
   const voices=engine.getVoices()
-  const available=voices.filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)))
-  const selected=available.find(v=>v.localService&&v.lang===lang)||available.find(v=>v.localService)||available[0]
+  const selected=selectVoice(voices,lang,choices[lang])
   if(!selected&&voices.length&&lang==='hi-IN'){warn('Install a Hindi voice on your device to hear Hindi.');done?.(false);return}
   const sound=new SpeechSynthesisUtterance(text.replace(/₹([\d,.]+)/g,lang==='hi-IN'?'$1 रुपये':'$1 rupees'))
-  sound.lang=lang;sound.pitch=1.42;sound.rate=1.04
+  sound.lang=selected?.lang||lang;sound.pitch=1;sound.rate=.96
   if(selected)sound.voice=selected
   voice.current=sound;set(text)
   sound.onend=sound.onerror=e=>{
@@ -114,6 +132,13 @@ function Host({children,path,signed}){
  </button>
  {open&&<section className="talkPanel" aria-label="Talk with Paisa" style={{left:Math.max(8,Math.min(pos.left-110,innerWidth-304)),top:pos.top>innerHeight/2?'auto':pos.top+68,bottom:pos.top>innerHeight/2?innerHeight-pos.top+4:'auto',maxHeight:Math.max(pos.top,innerHeight-pos.top-64)-16}}>
  <header><strong>Paisa ✦</strong><button onClick={()=>{stop();say('');warn('');language(!hi)}} disabled={busy||running}>{hi?'English':'हिन्दी'}</button><button aria-label="Close companion" onClick={close}><X size={17}/></button></header>
+ {!running&&<div className="voicePicker">
+ <select aria-label="Paisa voice" value={list.some(v=>v.voiceURI===choices[locale])?choices[locale]:''} onChange={e=>pick(e.target.value)}>
+ <option value="">{hi?'स्वचालित':'Auto'} · {list[0]?.name||'Device voice'}</option>
+ {list.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
+ </select>
+ <button onClick={()=>active?stop():talk(hi?'नमस्ते, मैं पैसा हूँ। बताइए, आज मैं आपकी क्या मदद कर सकती हूँ?':'Hi, I’m Paisa. How can I help you today?',locale)}>{active?'Stop':hi?'आवाज़ सुनें':'Preview'}</button>
+ </div>}
  {signed&&!busy&&<LiveTalk hi={hi} talk={talk} stop={stop} running={running} setRunning={setRunning}/>}
  {!running&&<>
  <p aria-live="polite">{busy?'…':message||greeting}</p>
