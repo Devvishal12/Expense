@@ -25,7 +25,7 @@ export default function Assistant({view,budgets,anchor,period}){
     try{
       const result=await ask(question,period,dateKey(anchor))
       setReply({...result,question})
-      if(result.answer)setDraft('')
+      if(result.fallback)setDraft('')
     }catch{setReply({error:'Could not connect. Try again.',question})}
     finally{setBusy(false)}
   }
@@ -37,10 +37,11 @@ export default function Assistant({view,budgets,anchor,period}){
       <button disabled={busy||!draft.trim()} aria-label="Send question"><Send size={17}/></button>
     </form>
   }
-  const answer=<div data-status={reply?.reason} aria-live="polite" className="text-sm leading-relaxed break-words">
-    {busy?'Checking your spending…':reply?.error || reply?.answer || (reply?.fallback?'Local assistant · '+reply.fallback:recap)}
+  const answer=<div aria-live="polite" className="text-sm leading-relaxed break-words">
+    {busy?'Checking your spending…':reply?.error || reply?.fallback || recap}
+    {reply?.tip && <p className="mt-2"><strong>Gemini tip · </strong>{reply.tip}</p>}
   </div>
-  const notice=process.env.NEXT_PUBLIC_EXPENSE_CLOUD_AI==='enabled'?<small>AI uses your question and totals via Vercel and Google. Local answers if AI is unavailable. Avoid sensitive details. 20 requests/day.</small>:<small>Local assistant · Personal spending only · 20 requests/day.</small>
+  const notice=<small>Questions and expenses stay on our server. 20 requests/day.</small>
   const summary=<button onClick={()=>send('Summarize my spending and suggest one practical step.')} disabled={busy} className="text-xs font-medium text-blue-400 hover:underline">Generate AI summary</button>
   return <section className="box flex flex-col gap-3">
     <div className="flex items-center justify-between gap-1">
@@ -48,9 +49,9 @@ export default function Assistant({view,budgets,anchor,period}){
       <button className="tool" aria-label="Expand assistant" onClick={()=>toggle(true)}><Maximize2 size={15}/></button>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <small>{reply?.answer?'AI response':'Spending insights'}</small>{summary}
+      <small>{reply?.fallback?'Local assistant':'Spending insights'}</small>{summary}
     </div>
-    <div className="max-h-28 overflow-auto">{answer}</div>
+    <div className="max-h-48 overflow-auto">{answer}</div>
     <div className="grid grid-cols-2 gap-2 mt-auto">
       <div className="inset"><small>All budgets</small><strong>{money(limit)}</strong></div>
       <div className="inset"><small>{used>limit?'Over budget':'Remaining'}</small><strong>{money(Math.abs(limit-used))}</strong></div>

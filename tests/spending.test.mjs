@@ -24,3 +24,16 @@ test('spending intent model identifies common English and Hindi requests',()=>{
     ['Who is the president?', 'unknown']
   ])assert.equal(classify(question),intent,question)
 })
+
+import {generateTips} from '../scripts/gemini-tips.mjs'
+test('Gemini receives fixed design prompts only and the API key stays in the header',async()=>{
+  assert.equal(await generateTips(null),null)
+  const sample=Object.fromEntries(['start','rising','steady','over','saving'].map(k=>[k,{en:'Review spending.',hi:'Kharcha dekho.'}]))
+  const result=await generateTips('fake-secret',async(url,init)=>{
+    assert.equal(init.headers['x-goog-api-key'],'fake-secret')
+    assert.doesNotMatch(url+init.body,/fake-secret|createdBy|@|userId/)
+    return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(sample)}]}}]})
+  })
+  assert.deepEqual(result,sample)
+  await assert.rejects(generateTips('fake',async()=>new Response(null,{status:403})),/403/)
+})

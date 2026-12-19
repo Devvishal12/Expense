@@ -9,7 +9,9 @@
     "lint": "next lint",
     "db:push": "npx drizzle-kit push",
     "db:studio": "npx drizzle-kit studio",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "prebuild": "node scripts/prepare-tips.mjs",
+    "predev": "node scripts/prepare-tips.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.39.12",
