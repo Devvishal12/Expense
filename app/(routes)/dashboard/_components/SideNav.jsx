@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { LayoutGrid, PiggyBank, Menu, X } from 'lucide-react';
+import { Users, LayoutGrid, PiggyBank, Menu, X } from 'lucide-react';
 import { UserButton } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -12,10 +12,10 @@ function SideNav({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const menulist = [
-    {id: 3, name: 'Approvals', icon: LayoutGrid, path: '/dashboard/team'},
+    {id: 3, name: 'Groups', icon: Users, path: '/dashboard/groups'},
     {
       id: 1,
-      name: 'Dashboard',
+      name: 'Personal',
       icon: LayoutGrid,
       path: '/dashboard',
     },

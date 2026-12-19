@@ -8,22 +8,22 @@ function Hero() {
         <div className="mx-auto max-w-screen-xl px-4 py-32 lg:flex">
           <div className="mx-auto max-w-xl text-center">
             <h1 className="text-3xl font-extrabold text-gray-900 sm:text-5xl">
-              Team expenses
+              Family & friends
               <strong className="font-extrabold text-indigo-500 sm:block">
-                Ready for review
+                One shared expense diary
               </strong>
             </h1>
 
             <p className="mt-4 text-gray-600 sm:text-xl/relaxed">
-              Submit a claim, review team spending and track decisions in one place.
+              Make a private group, invite your people and see what everyone spent, wherever they live.
             </p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <a
                 className="block w-full rounded-sm bg-indigo-600 px-12 py-3 text-sm font-medium text-white shadow-md hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-500 focus:outline-none sm:w-auto"
-                href="/dashboard/team"
+                href="/dashboard/groups"
               >
-                Open workspace
+                Open groups
               </a>
             </div>
           </div>

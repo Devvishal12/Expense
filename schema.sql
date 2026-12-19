@@ -6,13 +6,17 @@ CREATE TABLE IF NOT EXISTS expenses (
  id serial PRIMARY KEY, name varchar NOT NULL, amount numeric NOT NULL DEFAULT 0,
  "budgetId" integer REFERENCES budgets(id), "createdAt" varchar NOT NULL
 );
-CREATE TABLE IF NOT EXISTS claims (
- id serial PRIMARY KEY, org text NOT NULL, author text NOT NULL, email text NOT NULL,
- purpose varchar(100) NOT NULL, amount numeric(12,2) NOT NULL CHECK(amount>0),
- submitted timestamptz NOT NULL DEFAULT now(),
- status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
- reviewer text CHECK(reviewer<>author), decided timestamptz, note varchar(300),
- CHECK ((status='pending' AND reviewer IS NULL AND decided IS NULL)
- OR (status<>'pending' AND reviewer IS NOT NULL AND decided IS NOT NULL))
+CREATE TABLE IF NOT EXISTS circles (
+ id serial PRIMARY KEY, title varchar(60) NOT NULL, owner_id text NOT NULL,
+ invite uuid UNIQUE, expires timestamptz
 );
-CREATE INDEX IF NOT EXISTS claims_by_org ON claims(org,submitted DESC);
+CREATE TABLE IF NOT EXISTS circle_members (
+ circle_id integer REFERENCES circles(id), member_id text, nickname varchar(40) NOT NULL,
+ PRIMARY KEY(circle_id,member_id), UNIQUE(circle_id,nickname)
+);
+CREATE TABLE IF NOT EXISTS shared_expenses (
+ id serial PRIMARY KEY, circle_id integer NOT NULL REFERENCES circles(id),
+ author text NOT NULL, nickname varchar(40) NOT NULL, purpose varchar(100) NOT NULL,
+ amount numeric(12,2) NOT NULL CHECK(amount>0), posted timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS shared_feed ON shared_expenses(circle_id,posted DESC);

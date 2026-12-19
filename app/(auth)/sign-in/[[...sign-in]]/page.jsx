@@ -32,7 +32,7 @@ export default function Page() {
             </h2>
 
             <p className="mt-4 leading-relaxed text-white/90">
-              Submit expenses and track approvals with your team.
+              Share expenses with family and friends in private groups.
             </p>
           </div>
         </section>
@@ -65,7 +65,7 @@ export default function Page() {
               </h1>
 
               <p className="mt-4 leading-relaxed text-gray-500">
-              Submit expenses and track approvals with your team.
+              Share expenses with family and friends in private groups.
               </p>
             </div>
 

@@ -1,10 +1,10 @@
-# Expense — team approvals
+# Expense — private groups
 
-Next.js App Router, Clerk Organizations and PostgreSQL. Use Node 22 or 24 and npm ci.
+Next.js App Router, Clerk authentication and PostgreSQL. Use Node 22 or 24 and npm ci.
 
 ## Setup
 
-1. Enable Organizations and verified email in Clerk. Allow organization creation for team owners. Use the default org:admin and org:member roles. Configure the invitation redirect for your deployed domain and test it with a separate account.
+1. Configure Clerk sign-in and sign-up. Group membership is managed by PostgreSQL.
 2. Set these variables in .env.local and in your host's environment.
 
 ```dotenv
@@ -37,6 +37,8 @@ Bind the verified Clerk ID, former email and verified budget IDs. Expenses remai
 
 ## Acceptance check
 
-Open /dashboard/team. Create a team and invite a member from the organization menu. Submit an INR expense as the member. Refresh as admin, reject with a reason, then approve a second claim. Refresh as member to check both outcomes. Switch teams to check separation. Admin claims require a second admin. Decisions are final and store reviewer ID and time. Personal data stays under /dashboard and /dashboard/budgets.
+Open /dashboard/groups. Create Family and Friends with different members. In Family, generate a one-use invite, send it privately and have a second account join with a unique nickname. Only the creator can issue codes and remove members. Codes expire after 24 hours or when replaced. Anyone with the code can join and see all prior group history.
 
-Automated tests use disposable PGlite. Live Clerk invitations, database connectivity and browser sessions require a configured deployment. No receipt storage, payouts or subscription billing are included.
+Share a small expense as each account. Refresh to see updates from other devices. Verify member and overall INR totals, then check that Friends has no Family entries. Only the author can delete a shared entry. Removing a member leaves their previous entries in the group. Personal records stay private. Sharing records spending only and creates no debts.
+
+Run npm test for disposable PGlite tests. Browser sign-in and live connectivity require Clerk and PostgreSQL. The company approvals version remains on saas-foundation. Use a separate database for each deployment.

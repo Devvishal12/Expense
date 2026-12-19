@@ -2,13 +2,12 @@ import {test, after} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {PGlite} from '@electric-sql/pglite'
-import {ledger, claims} from '../lib/ledger.mjs'
+import {ledger, circles} from '../lib/ledger.mjs'
 
 const db = new PGlite()
 await db.exec(readFileSync('schema.sql','utf8'))
 after(() => db.close())
 const data = {name:'Travel',amount:'100.25',icon:'🚕'}
-const team = (userId,orgRole='org:member',orgId='a') => claims(db,{userId,orgRole,orgId})
 
 test('personal records are private and removed atomically',async () => {
   const me = ledger(db,'me'), other = ledger(db,'other')
@@ -25,24 +24,43 @@ test('personal records are private and removed atomically',async () => {
   assert.deepEqual((await db.query('SELECT * FROM expenses')).rows,[])
 })
 
-test('role, tenant and pending status are enforced',async () => {
-  assert.throws(()=>claims(db,{}))
-  const member=team('member'), admin=team('manager','org:admin')
-  const outsider=team('manager','org:admin','b')
-  for (const amount of ['0','-1','1.001','NaN']) await assert.rejects(member.submit({...data,amount},'a@example.com'))
-  await member.submit(data,'a@example.com')
-  const [{id}] = await admin.list()
-  assert.deepEqual(await outsider.list(),[])
-  assert.deepEqual(await team('peer').list(),[])
-  await assert.rejects(outsider.review(id,'approved',''))
-  await assert.rejects(team('peer').review(id,'approved',''))
-  await assert.rejects(team('member','org:admin').review(id,'approved',''))
-  await assert.rejects(admin.review(id,'rejected',' '))
-  await admin.review(id,'rejected','Missing receipt')
-  await assert.rejects(admin.review(id,'approved',''))
-  assert.equal((await member.list())[0].note,'Missing receipt')
-  await member.submit(data,'a@example.com')
-  const [pending]=await admin.list()
-  await admin.review(pending.id,'approved','')
-  assert.equal((await member.list()).find(row=>row.id===pending.id).status,'approved')
+test('one-use invites, group privacy, shared history and author controls',async () => {
+  const a=circles(db,'a'), b=circles(db,'b'), c=circles(db,'c')
+  const {circle_id:g}=await a.create('Family','Vishal')
+  const {circle_id:other}=await a.create('Friends','Vishal')
+  const {invite}=await a.invite(g)
+  await b.join(invite,'Sis')
+  await assert.rejects(c.join(invite,'Friend'))
+  await assert.rejects(b.invite(g))
+  assert.equal((await b.list()).length,1)
+  assert.equal((await b.list())[0].code,null)
+  const {id}=await b.share(g,data)
+  await a.share(g,data)
+  await a.share(other,data)
+  assert.equal((await b.feed(g)).length,2)
+  assert.equal((await a.feed(g)).find(x=>x.id===id).nickname,'Sis')
+  assert.deepEqual(await b.feed(other),[])
+  assert.deepEqual(await c.members(g),[])
+  await assert.rejects(c.share(g,data))
+  await assert.rejects(a.unshare(g,id))
+  await assert.rejects(b.remove(g,'a'))
+  await b.unshare(g,id)
+  assert.equal((await a.feed(g)).length,1)
+  await a.remove(g,'b')
+  assert.deepEqual(await b.feed(g),[])
+  await assert.rejects(b.share(g,data))
+})
+
+test('replaced and expired codes fail, nickname conflicts do not burn an invite',async () => {
+  const owner=circles(db,'owner'), friend=circles(db,'friend')
+  const {circle_id:g}=await owner.create('Home','A')
+  const old=await owner.invite(g)
+  const current=await owner.invite(g)
+  await assert.rejects(friend.join(old.invite,'B'))
+  await assert.rejects(friend.join(current.invite,'A'))
+  await friend.join(current.invite,'B')
+  const last=await owner.invite(g)
+  await db.query("UPDATE circles SET expires=now()-interval '1 hour' WHERE id=$1",[g])
+  await assert.rejects(circles(db,'late').join(last.invite,'C'))
+  assert.equal((await owner.members(g)).length,2)
 })
