@@ -6,7 +6,7 @@ import {usePaisa} from './Paisa'
 import {Moon, Sun, Search} from 'lucide-react'
 import Notifications from './Notifications'
 import { Navigation } from './SideNav'
-import { UserButton, useUser } from '@clerk/nextjs'
+import { UserButton } from '@clerk/nextjs'
 import Link from 'next/link'
 import {Dialog,DialogContent,DialogTitle,DialogTrigger} from '@/components/ui/dialog'
 import * as api from '@/app/actions'
@@ -21,7 +21,7 @@ function Lookup(){
     set(null)
     Promise.all([api.budgets(),api.expenses(),api.destinations()]).then(([budgets,expenses,groups])=>{
       if(current)set([
-        ...groups.map(g=>[g.title,'Group','/dashboard/groups?g='+g.id]),
+        ...groups.map(g=>[g.title,'Group','/dashboard/groups/'+g.id]),
         ...budgets.map(b=>[b.name,'Budget','/dashboard/expenses/'+b.id]),
         ...expenses.map(e=>[e.name,e.category+' · ₹'+e.amount,'/dashboard/expenses/'+e.budgetId])
       ])
@@ -43,7 +43,7 @@ function Lookup(){
 }
 
 export default function DashboardHeader() {
-  const {user}=useUser()
+
   const path=usePathname()
   const {theme,change,hi}=usePaisa()
  const titles={'/ask':['Ask Paisa','पैसा से पूछें'],'/notes':['Money notes','नोट्स'],'/settings':['Settings','सेटिंग्स'],'/insights':['Insights','इनसाइट्स'],'/dashboard/groups':['Your groups','आपके समूह']}

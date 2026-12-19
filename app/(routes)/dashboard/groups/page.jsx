@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import Link from 'next/link'
 import { database } from '@/lib/database'
 import { circles } from '@/lib/ledger.mjs'
-import { Form, Invite, SetupDialog, DeleteGroup } from './Forms'
+import { InviteInput,Form, Invite, SetupDialog, DeleteGroup } from './Forms'
 
 const rupees = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'})
 const date = new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})
@@ -18,7 +18,7 @@ function Setup({initial=false}) {
       <Form action={action} label={action==='create'?'Create group':'Join group'}>
         {action==='create'
           ? <input required name="title" maxLength={60} aria-label="Group name" placeholder="Group name, e.g. Family"/>
-          : <input required name="code" maxLength={36} aria-label="Invite code" placeholder="Paste invite code"/>}
+          : <InviteInput/>}
         <input required name="nick" maxLength={40} aria-label="Nickname" placeholder="Your nickname"/>
       </Form>
     </section>)}
@@ -102,7 +102,7 @@ export default async function Groups({searchParams}) {
     <div className="max-w-6xl mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span/>
-        {groups.length>0 && <SetupDialog activeId={active?.id}><Setup/></SetupDialog>}
+        {groups.length>0 && !active && <SetupDialog activeId={active?.id}><Setup/></SetupDialog>}
       </div>
       {groups.length===0 ? <>
         <p className="text-zinc-600">Share expenses with family and friends. Your personal budgets stay private.</p>

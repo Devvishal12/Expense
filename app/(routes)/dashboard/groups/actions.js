@@ -30,6 +30,6 @@ export async function updateGroup(previous, form) {
   }
   revalidatePath('/dashboard/groups')
   if (get('action') === 'deleteGroup') redirect('/dashboard/groups')
-  if (target) redirect('/dashboard/groups?g='+target.circle_id)
+  if (target) redirect('/dashboard/groups/'+target.circle_id)
   return ''
 }

@@ -51,7 +51,7 @@ function Inbox({user}) {
         setRead(seen)
         setItems(next)
         setOffline(false)
-        if(path==='/dashboard/groups'){
+        if(path.startsWith('/dashboard/groups')){
           const current=document.querySelector('[data-group]')?.dataset
           const active=groups.find(g=>g.id===Number(current?.group))
           const stale=current && (!active || active.total!==Number(current.count) ||

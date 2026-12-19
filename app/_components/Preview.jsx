@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect,useState } from 'react'
 import { BedDouble, ShoppingBag, Car, Utensils, Wifi, Zap, ShoppingCart, Coffee } from 'lucide-react'
 
 const groups = [
@@ -29,6 +29,22 @@ export default function Preview(){
  const {rows,budget}=groups[i],spent=rows.reduce((a,r)=>a+r[3],0)
  return <article className="tile demo"><img className="bob" src="/paisa.svg" alt="Paisa"/>
  <div className="row">{groups.map((g,j)=><button className="tag" key={j} aria-pressed={i===j} onClick={()=>set(j)}>{g.title}</button>)}</div>
- <div key={i} aria-live="polite"><div className="trio">{[budget,spent,budget-spent].map((v,j)=><div className="tile" key={j}>{['Total Budget','Spent','Remaining'][j]}<h2>₹{v.toLocaleString('en-IN')}</h2></div>)}</div>
- {rows.slice(0,3).map(([,name,who,v],j)=><div className="entry" key={name} style={{animationDelay:j*60+'ms'}}><b>{who[0]}</b><div><strong>{name}</strong><small>{who} · {times[j].split(',')[0]}</small></div><strong>₹{v.toLocaleString('en-IN')}</strong></div>)}</div></article>
+ <div key={i} aria-live="polite"><div className="trio">{[budget,spent,budget-spent].map((v,j)=><div className="tile" key={j}>{['Total Budget','Spent','Remaining'][j]}<h2>₹<Count value={v}/></h2></div>)}</div>
+ {rows.slice(0,3).map(([,name,who,v],j)=><div className="entry" key={name} style={{animationDelay:j*60+'ms'}}><b>{who[0]}</b><div><strong>{name}</strong><small>{who} · {times[j].split(',')[0]}</small></div><strong>₹<Count value={v}/></strong></div>)}</div></article>
+}
+function Count({value}){
+ const [amount,set]=useState(value)
+ useEffect(()=>{
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const start=performance.now()
+ let frame
+ function tick(now){
+ const p=Math.max(0,Math.min(1,(now-start)/800))
+ set(Math.round(value*(1-(1-p)**3)))
+ if(p<1)frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+ },[value])
+ return amount.toLocaleString('en-IN')
 }

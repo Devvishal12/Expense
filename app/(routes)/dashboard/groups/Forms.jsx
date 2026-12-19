@@ -21,9 +21,22 @@ export function Form({action,group,children,label,confirmText}) {
   </form>
 }
 
+export function InviteInput(){
+ const [value,set]=useState('')
+ useEffect(()=>{
+ const code=new URLSearchParams(location.hash.slice(1)).get('join')
+ if(code&&/^[a-f0-9-]{36}$/i.test(code))set(code)
+ },[])
+ return <input required name="code" maxLength={36} aria-label="Invite code" placeholder="Paste invite code" value={value} onChange={e=>set(e.target.value)}/>
+}
 export function Invite({code}) {
+ const [link,copy]=useState('Copy invite link')
   const [message,setMessage] = useState('Copy code')
   return <div className="mt-3 text-sm">
+    <button className="press mb-3" onClick={async()=>{
+      try{await navigator.clipboard.writeText(location.origin+'/dashboard/groups#join='+code);copy('Link copied')}
+      catch{copy('Copy the code below')}
+    }}>{link}</button>
     <code className="break-all select-all">{code}</code>
     <button className="pill mini ml-2" onClick={async()=>{
       try { await navigator.clipboard.writeText(code); setMessage('Copied') }
@@ -35,7 +48,7 @@ export function Invite({code}) {
 export function SetupDialog({children,activeId}) {
   const [open,setOpen]=useState(false)
   const path=useSearchParams().toString()
-  useEffect(()=>setOpen(false),[path,activeId])
+  useEffect(()=>setOpen(location.hash.startsWith('#join=')),[path,activeId])
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger className="pill raisedAction flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium hover:bg-stone-100">
       <Plus size={16}/> New group
