@@ -19,6 +19,7 @@ export async function ask(question,period,day){
   const account=ledger(db,userId)
   const [budgets,expenses]=await Promise.all([account.budgets(),account.expenses()])
   const {prompt,facts,restore,summary}=factsFor(budgets,expenses,period,day,question.trim())
+  if(process.env.NEXT_PUBLIC_EXPENSE_CLOUD_AI!=='enabled') return {fallback:localAnswer({facts,prompt,summary,restore}),reason:'local'}
   const token=process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken().catch(()=>null)
   let reason='auth'
   if(token){

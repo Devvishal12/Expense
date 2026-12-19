@@ -42,3 +42,9 @@ Open /dashboard/groups. Create Family and Friends with different members. In Fam
 Share a small expense as each account. Refresh to see updates from other devices. Verify member and overall INR totals, then check that Friends has no Family entries. Only the author can delete a shared entry. Removing a member leaves their previous entries in the group. Personal records stay private. Sharing records spending only and creates no debts.
 
 Run npm test for disposable PGlite tests. Browser sign-in and live connectivity require Clerk and PostgreSQL. The company approvals version remains on saas-foundation. Use a separate database for each deployment.
+
+## Spending assistant
+
+The local intent classifier runs on the server by default. It uses personal spending aggregates for the chart period and all-time budget limits. The assistant_usage table stores a daily request count per Clerk user, reset at midnight IST. The app role requires SELECT, INSERT and UPDATE on this table.
+
+Optional generative summaries require a funded or credit-enabled Vercel AI Gateway account and runtime OIDC. Set NEXT_PUBLIC_EXPENSE_CLOUD_AI=enabled and redeploy to enable these requests and the corresponding UI notice. This switch contains no credentials. Questions and anonymized category totals are sent to Google via Vercel. Free text can still contain personal information. No ledger writes are exposed to the model.

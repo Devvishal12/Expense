@@ -13,3 +13,14 @@ test('IST day boundary and rolling periods include leap day and partition totals
     assert.equal(result.parts[0][1],amount)
   }
 })
+
+import {classify} from '../lib/intent.mjs'
+test('spending intent model identifies common English and Hindi requests',()=>{
+  for(const [question,intent] of [
+    ['Maine kitna kharch kiya?', 'total'],['Budget kitna bacha hai?', 'balance'],
+    ['Where did I spend most?', 'top'],['How can I save?', 'save'],
+    ['Summarize my spending and suggest one practical step.', 'summary'],
+    ['कितना खर्च हुआ?', 'total'],['show my average per expense','average'],
+    ['Who is the president?', 'unknown']
+  ])assert.equal(classify(question),intent,question)
+})

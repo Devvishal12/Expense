@@ -38,9 +38,9 @@ export default function Assistant({view,budgets,anchor,period}){
     </form>
   }
   const answer=<div data-status={reply?.reason} aria-live="polite" className="text-sm leading-relaxed break-words">
-    {busy?'Checking your spending…':reply?.error || reply?.answer || (reply?.fallback?'AI unavailable. Calculated locally: '+reply.fallback:recap)}
+    {busy?'Checking your spending…':reply?.error || reply?.answer || (reply?.fallback?'Local assistant · '+reply.fallback:recap)}
   </div>
-  const notice=<small>AI uses your question and spending totals via Vercel AI Gateway and Google. Avoid sensitive details. 20 requests/day.</small>
+  const notice=process.env.NEXT_PUBLIC_EXPENSE_CLOUD_AI==='enabled'?<small>AI uses your question and totals via Vercel and Google. Local answers if AI is unavailable. Avoid sensitive details. 20 requests/day.</small>:<small>Local assistant · Personal spending only · 20 requests/day.</small>
   const summary=<button onClick={()=>send('Summarize my spending and suggest one practical step.')} disabled={busy} className="text-xs font-medium text-blue-400 hover:underline">Generate AI summary</button>
   return <section className="box flex flex-col gap-3">
     <div className="flex items-center justify-between gap-1">
