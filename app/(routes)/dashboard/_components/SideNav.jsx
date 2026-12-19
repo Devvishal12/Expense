@@ -45,7 +45,7 @@ export default function SideNav(){
     </Link>
     <Navigation compact={compact}/>
     {!compact&&<Link href="/ask" className="coinTip"><img width="45" src="/paisa.svg" alt=""/><span><strong>Ask Paisa ↗</strong><br/>Can I afford it?</span></Link>}
-    <div className="railActions">}
+    <div className="railActions">
     <button className="navLink justify-center" title={compact?'Expand sidebar':'Collapse sidebar'} aria-expanded={!compact} onClick={()=>setCompact(!compact)}>
       <PanelLeft size={18}/>{!compact && 'Collapse'}
     </button>
