@@ -30,3 +30,7 @@
 .voicePicker{display:flex;gap:6px;margin-block:10px}
 .voicePicker select{flex:1;min-width:0;background:var(--sand);color:var(--pen);padding:8px;border-radius:12px;font-size:13px;text-overflow:ellipsis}
 .voicePicker button{background:var(--mint);border:var(--paisa-outline);color:#1b1b1f;border-radius:12px}
+.expenseReview{display:grid;gap:6px;min-width:0;background:var(--sand);border-radius:14px;padding:9px;overflow-wrap:anywhere}
+.expenseReview select{min-width:0;width:100%;color:var(--pen);background:var(--card);padding:7px;border-radius:8px}
+.expenseReview button:last-child{background:var(--card);color:var(--pen)}
+.liveTalk:has(.expenseReview) p{max-height:65px;font-size:13px;padding:6px}

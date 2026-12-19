@@ -1,0 +1,20 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {purchase,decision} from '../lib/voice-expense.mjs'
+test('Petrol speech in Hindi, English and Hinglish',()=>{
+ for(const q of ['आज दो सौ रुपये का पेट्रोल डलवाया','aaj 200 rupaye ka petrol dalwaya','आज ₹२०० का पेट्रोल','I spent 200 on petrol']){
+ const d=purchase(q)
+ assert.equal(d.amount,'200.00')
+ assert.equal(d.name,'Petrol')
+ }
+ for(const q of ['can I afford 200 petrol','petrol 200 and food 300','आज 200 का पेट्रोल नहीं लिया','कल 200 का पेट्रोल','आज कितना खर्च हुआ'])assert.equal(purchase(q),null)
+})
+test('Never confirm without a separate explicit decision and destination',()=>{
+ const d={budget:1,budgets:[],groups:[{id:7,title:'Car'}]}
+ assert.equal(decision('हाँ',d),null)
+ assert.deepEqual(decision('Car',d),{group:7})
+ assert.deepEqual(decision('private',d),{group:null})
+ assert.equal(decision('yes but no',{...d,group:7}),null)
+ assert.equal(decision('हाँ।',{...d,group:7}),'save')
+ assert.equal(decision('no',{...d,group:null}),'cancel')
+})

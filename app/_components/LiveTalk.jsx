@@ -1,5 +1,9 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
+import {useRouter} from 'next/navigation'
+import * as api from '@/app/actions'
+import ExpenseReview from './ExpenseReview'
+import {purchase,decision,review} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
 import {connectLive} from './geminiLive'
 import {converse} from '@/app/voice'
@@ -28,17 +32,81 @@ async function answer(q,session,hi){
 export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  const [route,routeTo]=useState('')
  const current=useRef(null)
+ const router=useRouter()
+ const [draft,display]=useState(null)
  const [phase,status]=useState(''),[heard,show]=useState(''),[reply,say]=useState(''),[error,warn]=useState(''),[local,fallback]=useState(false)
  function end(reason=''){
   const s=current.current
   if(s){s.ended=true;current.current=null;s.live?.close();animate(false);clearTimeout(s.timer);s.mic?.abort();stop()}
-  setRunning(false);status('');warn(reason)
+  display(null);setRunning(false);status('');warn(reason)
  }
  useEffect(()=>{
   function hide(){if(document.hidden)end()}
   document.addEventListener('visibilitychange',hide)
   return ()=>{document.removeEventListener('visibilitychange',hide);end()}
  },[])
+ function promptReview(s,text){
+  if(s.ended)return
+  clearTimeout(s.timer)
+  s.prompting=true
+  say(text);status('speaking')
+  talk(text,hi?'hi-IN':'en-IN',ok=>{
+   if(s.ended)return
+   s.prompting=false
+   if(s.live)status(hi?'सुन रही हूँ…':'Listening…')
+   else if(ok||s.draft)s.timer=setTimeout(()=>listen(s),350)
+   else end('Voice unavailable.')
+  })
+ }
+ async function expense(s,q,action){
+  if(s.ended||s.saving)return true
+  if(!s.draft){
+   const parsed=purchase(q)
+   if(!parsed)return false
+   s.saving=true
+   try{
+    const [budgets,groups]=await Promise.all([api.budgets(),api.destinations()])
+    if(s.ended)return true
+    const options=budgets.filter(b=>parsed.match?.test(b.name))
+    const budget=options.length===1?options[0].id:budgets.length===1?budgets[0].id:null
+    s.draft={name:parsed.name,amount:parsed.amount,budgets,groups,budget,group:groups.length?undefined:null,date:today()}
+   }catch{end('Could not load your budgets. Nothing saved.');return true}
+   finally{s.saving=false}
+  }else{
+   const d=s.draft
+   const choice=action||decision(q,d)
+   if(choice==='cancel'){
+    s.draft=null;display(null)
+    promptReview(s,hi?'रद्द कर दिया।':'Cancelled. Nothing saved.')
+    return true
+   }
+   if(choice==='save'&&d.budget&&d.group!==undefined){
+    s.saving=true;s.draft=null;display(null)
+    status(hi?'सेव हो रहा है…':'Saving…')
+    try{
+     if(d.date!==today()){end('The day changed. Please repeat the expense.');return true}
+     await api.addExpense(d.budget,{name:d.name,amount:d.amount},d.group)
+     window.dispatchEvent(new Event('ledger-refresh'))
+     router.refresh()
+     promptReview(s,hi?(d.group?'खर्च सेव और शेयर हो गया।':'खर्च प्राइवेट सेव हो गया।'):(d.group?'Saved and shared.':'Saved privately.'))
+    }catch{end('Save could not be verified. Check Transactions before retrying.')}
+    finally{s.saving=false}
+    return true
+   }
+   if(choice&&typeof choice==='object')s.draft={...d,...choice}
+  }
+  display(s.draft)
+  promptReview(s,!s.draft.budgets.length?(hi?'पहले एक बजट बनाइए।':'Create a budget first.'):review(s.draft,hi))
+  return true
+ }
+ function act(choice){
+  const s=current.current
+  if(!s?.draft||s.saving)return
+  clearTimeout(s.timer);stop();s.prompting=false
+  if(s.mic){s.mic.onend=s.mic.onerror=s.mic.onresult=null;s.mic.abort();s.mic=null}
+  s.live?.discard()
+  expense(s,'',choice)
+ }
  function listen(s){
   if(s.ended)return
   status(hi?'सुन रही हूँ…':'Listening…')
@@ -65,6 +133,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    if(/^(stop|end call|goodbye|bye|बस|रुक जाओ|बंद करो)[.!।]?$/i.test(final))return end()
    status(hi?'सोच रही हूँ…':'Thinking…')
    try{
+    if(await expense(s,final))return
     const result=await answer(final,s,hi)
     if(s.ended)return
     const {text,local}=result
@@ -86,7 +155,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   current.current=s;setRunning(true)
   function backup(reason){
    if(s.ended)return
-   s.live=null;animate(false)
+   s.live=null;animate(false);stop();s.prompting=false
    if(reason==='permission')return end('Allow microphone access to start.')
    s.Speech=window.SpeechRecognition||window.webkitSpeechRecognition
    if(!s.Speech||!window.speechSynthesis)return end('Browser voice unavailable. Try Chrome.')
@@ -98,8 +167,11 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   status(hi?'जुड़ रही हूँ…':'Connecting…')
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
-   s.live=connectLive(hi,{ready:listening,heard:show,reply:say,end,fail:backup,speaking:on=>{
-    if(s.ended)return
+   s.live=connectLive(hi,{ready:listening,heard:show,reply:say,end,fail:backup,
+    reviewing:q=>!!s.draft||s.saving||!!purchase(q),
+    blocked:()=>s.prompting||s.saving,
+    onTurn:q=>expense(s,q),speaking:on=>{
+    if(s.ended||s.prompting)return
     animate(on)
     if(on)status('speaking');else listening()
    }})
@@ -108,9 +180,11 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  return <div className="liveTalk">
  {running?<><small>{route}</small><strong role="status">{phase==='speaking'?(hi?'बोल रही हूँ…':'Speaking…'):phase}</strong>
  {heard&&<p>{heard}</p>}{reply&&<p>{reply}</p>}
+ <ExpenseReview draft={draft} act={act} hi={hi}/>
  {local&&<small>Gemini unavailable · Basic spending mode</small>}
- {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.live)return s.live.interrupt();clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
+ {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;stop();if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return s.live.interrupt();clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
+ <small>Try “आज 200 रुपये का पेट्रोल डलवाया”. Choose a group or Private, then confirm to save. Review prompts use your browser voice.</small>
  <small>Gemini Live uses Kore’s voice. Starting shares microphone audio and personal spending totals with Google. If Live fails, browser speech and Gemini text take over.</small>
  <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
  <button onClick={()=>start(true)}>Use browser voice</button></>}

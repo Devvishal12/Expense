@@ -59,18 +59,26 @@ export function connectLive(hi,ui){
    const c=msg.serverContent
    if(!c)return
    resetIdle()
-   if(c.interrupted){silence();muted=false;newTurn=true}
+   if(c.interrupted){silence();muted=false;newTurn=true;question=''}
    if(c.inputTranscription?.text){
     if(newTurn){question='';transcript='';newTurn=false}
     question+=c.inputTranscription.text;ui.heard(question)
    }
+   if(question&&ui.reviewing(question))muted=true
    if(c.outputTranscription?.text&&!muted){
     transcript+=c.outputTranscription.text;ui.reply(transcript)
    }
    for(const p of c.modelTurn?.parts||[]){
     if(p.inlineData?.data){clearTimeout(timeout);play(p.inlineData)}
    }
-   if(c.turnComplete){muted=false;newTurn=true;transcript=''}
+   if(c.turnComplete){
+    const input=question.trim()
+    muted=false;newTurn=true;transcript='';question=''
+    if(input&&!ui.blocked()&&ui.reviewing(input)){
+     silence()
+     ui.onTurn(input)
+    }
+   }
   }catch{fail('audio')}
  }
  async function open(){
@@ -91,10 +99,10 @@ export function connectLive(hi,ui){
   ws.onmessage=receive
   ws.onclose=e=>fail('connection '+e.code)
   mic.port.onmessage=({data})=>{
-   if(!closed&&ready&&ws.readyState===1&&ws.bufferedAmount<64000)
+   if(!closed&&ready&&!ui.blocked()&&ws.readyState===1&&ws.bufferedAmount<64000)
     send({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:btoa(String.fromCharCode(...new Uint8Array(data)))}}})
   }
  }
  open().catch(e=>fail(e.name==='NotAllowedError'?'permission':'startup'))
- return {close,interrupt(){muted=true;silence()}}
+ return {close,discard(){question='';silence()},interrupt(){muted=true;silence()}}
 }
