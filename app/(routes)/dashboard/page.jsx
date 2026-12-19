@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useState} from 'react'
+import GroupGlobe from './_components/GroupGlobe'
 import {useUser} from '@clerk/nextjs'
 import {Plus,Trash2,ArrowUpRight,Users} from 'lucide-react'
 import Link from 'next/link'
@@ -79,6 +80,7 @@ function Overview({userId}){
         {shown.length>3 && <button className="mt-4 flex items-center gap-1 text-sm" onClick={()=>setAll(!all)}>{all?'Show less':'View all transactions'} <ArrowUpRight size={15}/></button>}
       </section>
     </div>
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_350px] items-start">
     <section className="box">
       <div className="flex justify-between gap-3"><h2>Group spending</h2><Link className="inline-flex items-center gap-1 text-sm" href="/dashboard/groups">Open groups <ArrowUpRight size={15}/></Link></div>
       <div className="tiles mt-4">
@@ -89,6 +91,8 @@ function Overview({userId}){
         {!totals.length && <Link href="/dashboard/groups" className="muted text-sm">Create or join a group →</Link>}
       </div>
     </section>
+    <GroupGlobe groups={totals}/>
+    </div>
     <section id="budgets" className="box"><h2>My budgets ({budgets.length})</h2>
       <p className="muted my-2">Total spend · {money(budgets.reduce((n,b)=>n+Math.round(b.totalSpend*100),0))}</p>
       {budgets.length>0 && <details><summary className="cursor-pointer text-sm">Compare budgets and spending</summary><Comparison budgetList={budgets}/></details>}

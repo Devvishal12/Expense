@@ -45,3 +45,10 @@ export async function shareExpense(expense, group) {
 export async function groupTotals() {
   return (await account()).groupTotals()
 }
+
+export async function setCity(group,city){
+  return (await account()).setCity(group,city)
+}
+export async function globe(group){
+  return (await account()).globe(group)
+}

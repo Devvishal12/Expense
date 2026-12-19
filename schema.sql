@@ -39,3 +39,4 @@ CREATE TABLE IF NOT EXISTS assistant_usage (
   usage_day date NOT NULL,
   requests integer NOT NULL
 );
+ALTER TABLE circle_members ADD COLUMN IF NOT EXISTS city varchar(60);
