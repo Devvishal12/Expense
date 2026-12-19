@@ -5,7 +5,7 @@ import * as api from '@/app/actions'
 import ExpenseReview from './ExpenseReview'
 import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
-import {mixedDecision} from '@/lib/live-input.mjs'
+import {mixedDecision,orderedTurns} from '@/lib/live-input.mjs'
 import {connectLive} from './geminiLive'
 import {converse} from '@/app/voice'
 import {accountView} from '@/app/mobile'
@@ -82,8 +82,8 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   }catch{end('Could not load saved expenses. Nothing changed.')}
   finally{s.saving=false}
  }
- async function expense(s,q,action){
-  if(s.ended||s.saving)return true
+ async function expense(s,q,action,seen=s.draft){
+  if(s.ended||s.saving||(action&&seen!==s.draft))return true
   if(!action&&(s.draft||editIntent(q)||purchase(q))&&mixedDecision(q)){
    if(s.draft&&!s.draft.options){
     s.draft={...s.draft,unclear:true}
@@ -120,6 +120,10 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    if(choice==='cancel'){
     s.draft=null;display(null)
     promptReview(s,hi?'रद्द कर दिया।':'Cancelled. Nothing saved.')
+    return true
+   }
+   if(choice==='save'&&seen!==d){
+    promptReview(s,d.original?editReview(d,hi):review(d,hi))
     return true
    }
    if(choice==='save'&&!d.unclear&&d.budget&&d.group!==undefined){
@@ -160,7 +164,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   clearTimeout(s.timer);stop();s.prompting=false
   if(s.mic){s.mic.onend=s.mic.onerror=s.mic.onresult=null;s.mic.abort();s.mic=null}
   s.live?.discard()
-  expense(s,'',choice)
+  s.enqueue('',choice,s.draft)
  }
  function listen(s){
   if(s.ended)return
@@ -207,6 +211,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  function start(browserOnly=false){
   stop();warn('');show('');say('');fallback(false)
   const s={ended:false,silence:0,history:''}
+  s.enqueue=orderedTurns((q,action,seen)=>expense(s,q,action,seen),()=>{if(!s.ended)end('Voice interrupted. Check Transactions.')})
   current.current=s;setRunning(true)
   function backup(reason){
    if(s.ended)return
@@ -222,10 +227,13 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   status(hi?'जुड़ रही हूँ…':'Connecting…')
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
-   s.live=connectLive(hi,{ready:listening,heard:show,reply:say,end,fail:backup,
+   s.live=connectLive(hi,{ready:listening,heard:q=>{
+     if(s.prompting){stop();s.prompting=false;listening()}
+     show(q)
+    },reply:say,end,fail:backup,
     reviewing:q=>!!s.draft||s.saving||editIntent(q)||!!purchase(q),
-    blocked:()=>s.prompting||s.saving,
-    onTurn:q=>expense(s,q),speaking:on=>{
+    review:()=>s.draft||null,
+    onTurn:(q,seen)=>s.enqueue(q,null,seen),speaking:on=>{
     if(s.ended||s.prompting)return
     animate(on)
     if(on)status('speaking');else listening()

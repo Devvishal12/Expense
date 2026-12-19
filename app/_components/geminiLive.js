@@ -94,8 +94,9 @@ export function connectLive(hi,ui){
   ws.onmessage=receive
   ws.onclose=e=>fail('connection '+e.code)
   mic.port.onmessage=({data})=>{
-   if(!closed&&ready&&!ui.blocked()&&ws.readyState===1&&ws.bufferedAmount<64000)
-    send({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:btoa(String.fromCharCode(...new Uint8Array(data)))}}})
+   if(!closed&&ready&&ws.readyState===1)
+    if(ws.bufferedAmount>512000)fail('slow connection')
+    else send({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:btoa(String.fromCharCode(...new Uint8Array(data)))}}})
   }
  }
  open().catch(e=>fail(e.name==='NotAllowedError'?'permission':'startup'))
