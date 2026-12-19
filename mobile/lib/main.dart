@@ -1,6 +1,7 @@
 import 'storage_native.dart'
     if (dart.library.js_interop) 'storage_browser.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:async';
+import 'package:http/http.dart' as http;
 import 'ledger.dart';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 part 'compose.dart';
+part 'sync.dart';
 
 const ink = Color(0xff080809),
     panel = Color(0xff121214),
@@ -16,7 +18,7 @@ const ink = Color(0xff080809),
     mint = Color(0xff73e3be),
     violet = Color(0xffc1a5ff),
     orange = Color(0xffffad75);
-const categories = ['Food', 'Travel', 'Home', 'Shopping'];
+const defaults = ['Food', 'Travel', 'Home', 'Shopping'];
 const icons = [
   Icons.restaurant_rounded,
   Icons.directions_car_outlined,
@@ -107,8 +109,31 @@ class Dashboard extends StatefulWidget {
 }
 
 class _Dashboard extends State<Dashboard> {
+  Ledger? cloud;
+  String token = '', version = '', feed = '', account = '';
+  bool busy = false, polling = false, offline = false;
+  Timer? timer;
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer.periodic(const Duration(seconds: 4), (_) => pull());
+    restore();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  void update(VoidCallback change) {
+    if (mounted) setState(change);
+  }
+
   int tab = 0, group = 0;
-  Ledger get db => widget.db;
+  List<String> get categories =>
+      List<String>.from(db.state['labels'] ?? defaults);
+  Ledger get db => cloud ?? widget.db;
   List<int> get limits => List<int>.from(db.state['limits']);
   DateTime date = DateTime.parse(dayKey(DateTime.now()) + 'T00:00:00Z');
   int period = 1;
@@ -158,6 +183,10 @@ class _Dashboard extends State<Dashboard> {
   int get limit => limits.reduce((a, b) => a + b);
   void commit(VoidCallback action) {
     try {
+      if (cloud != null) {
+        submitChange(action);
+        return;
+      }
       setState(action);
     } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -408,7 +437,7 @@ class _Dashboard extends State<Dashboard> {
               ? Icons.swap_horiz
               : mode == 0
               ? Icons.south_west
-              : icons[r['cat']],
+              : icons[r['cat'] % 4],
           color: tone,
         ),
       ),
@@ -444,7 +473,9 @@ class _Dashboard extends State<Dashboard> {
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Delete record'),
+                    child: Text(
+                      cloud == null ? 'Delete record' : 'Delete everywhere',
+                    ),
                   ),
                 ],
               ),
@@ -544,6 +575,19 @@ class _Dashboard extends State<Dashboard> {
     final list = entries.where((r) => r['date'].startsWith(prefix));
     final collected = total(entries.where((r) => r['mode'] == 0));
     return [
+      for (final g in db.state['groups'] ?? [])
+        ExpansionTile(
+          title: Text(g['name']),
+          subtitle: Text('Shared group · ${g["items"].length} expenses'),
+          children: [
+            for (final e in g['items'])
+              ListTile(
+                title: Text(e['name']),
+                subtitle: Text(e['payer']),
+                trailing: Text(cash(e['cost'])),
+              ),
+          ],
+        ),
       line(
         txt('My books', 20),
         TextButton.icon(
@@ -674,9 +718,25 @@ class _Dashboard extends State<Dashboard> {
         backgroundColor: ink,
         title: txt(names[tab], 23, Colors.white, 7),
         actions: [
-          if (kIsWeb && tab != 2)
-            Center(child: txt('Saved in this browser', 11, muted)),
-          if (tab == 2) raised(Icons.add, 'Add record', add),
+          TextButton.icon(
+            onPressed: busy ? null : connection,
+            icon: Icon(
+              cloud == null
+                  ? Icons.person_outline
+                  : offline
+                  ? Icons.cloud_off
+                  : Icons.cloud_done_outlined,
+            ),
+            label: Text(
+              busy
+                  ? 'Saving…'
+                  : cloud == null
+                  ? 'Sign in'
+                  : offline
+                  ? 'Offline'
+                  : 'Synced',
+            ),
+          ),
           space,
         ],
       ),
@@ -1073,7 +1133,7 @@ class _Dashboard extends State<Dashboard> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    for (int i = 0; i < 4; i++)
+                    for (int i = 0; i < categories.length; i++)
                       Padding(
                         padding: const EdgeInsets.all(10),
                         child: Transform.rotate(
@@ -1085,7 +1145,7 @@ class _Dashboard extends State<Dashboard> {
                           child: SizedBox.expand(
                             child: CircularProgressIndicator(
                               value: sum(rows.where((r) => r.cat == i)) / spent,
-                              color: tones[i],
+                              color: tones[i % 4],
                               strokeWidth: 16,
                             ),
                           ),
@@ -1100,11 +1160,11 @@ class _Dashboard extends State<Dashboard> {
             Expanded(
               child: Column(
                 children: [
-                  for (int i = 0; i < 4; i++)
+                  for (int i = 0; i < categories.length; i++)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: line(
-                        txt(categories[i], 13, tones[i]),
+                        txt(categories[i], 13, tones[i % 4]),
                         txt(
                           '${(sum(rows.where((r) => r.cat == i)) * 100 / spent).round()}%',
                           12,
@@ -1161,8 +1221,8 @@ class _Dashboard extends State<Dashboard> {
       children: [
         CircleAvatar(
           radius: 22,
-          backgroundColor: tones[e.cat].withAlpha(30),
-          child: Icon(icons[e.cat], color: tones[e.cat], size: 21),
+          backgroundColor: tones[e.cat % 4].withAlpha(30),
+          child: Icon(icons[e.cat % 4], color: tones[e.cat % 4], size: 21),
         ),
         space,
         Expanded(
@@ -1190,7 +1250,7 @@ class _Dashboard extends State<Dashboard> {
     gap,
     txt('Total spend · ${cash(spent)} of ${cash(limit)}', 14, muted),
     gap,
-    for (int i = 0; i < 4; i++) ...[
+    for (int i = 0; i < categories.length; i++) ...[
       Builder(
         builder: (_) {
           final v = sum(rows.where((e) => e.cat == i)), rem = limits[i] - v;
@@ -1202,19 +1262,19 @@ class _Dashboard extends State<Dashboard> {
                     IconButton(
                       tooltip: "Edit limit",
                       onPressed: () => create(budget: i),
-                      icon: Icon(icons[i], color: tones[i]),
+                      icon: Icon(icons[i % 4], color: tones[i % 4]),
                     ),
                     space,
                     Expanded(child: txt(categories[i], 17, Colors.white, 7)),
-                    txt(cash(v), 17, tones[i], 7),
+                    txt(cash(v), 17, tones[i % 4], 7),
                   ],
                 ),
                 gap,
                 LinearProgressIndicator(
                   minHeight: 9,
                   borderRadius: BorderRadius.circular(8),
-                  value: math.min(1.0, v / limits[i]),
-                  color: tones[i],
+                  value: limits[i] == 0 ? 0 : math.min(1.0, v / limits[i]),
+                  color: tones[i % 4],
                   backgroundColor: Colors.white12,
                 ),
                 gap,
@@ -1236,7 +1296,10 @@ class _Dashboard extends State<Dashboard> {
   ];
   void wrapped() {
     final top = rows.reduce((a, b) => a.cost > b.cost ? a : b);
-    final totals = List.generate(4, (i) => sum(rows.where((r) => r.cat == i)));
+    final totals = List.generate(
+      categories.length,
+      (i) => sum(rows.where((r) => r.cat == i)),
+    );
     final best = totals.indexOf(totals.reduce(math.max));
     final days = rows.map((e) => e.day).toSet();
     int amount(int n) => daily(month(0).add(Duration(days: n - 1)));
@@ -1265,7 +1328,7 @@ class _Dashboard extends State<Dashboard> {
       (
         'Your average expense',
         cash((spent / rows.length).round()),
-        '${rows.length} expenses in 4 categories.',
+        '${rows.length} expenses in ${categories.length} categories.',
       ),
       (
         'Money Wrapped',

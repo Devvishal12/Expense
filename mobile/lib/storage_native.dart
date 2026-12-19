@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'ledger.dart';
@@ -15,3 +16,18 @@ Ledger fileLedger(File file) => Ledger(
     temp.renameSync(file.path);
   },
 );
+
+void signInSite(String url) {
+  const MethodChannel('expense.login').invokeMethod('open');
+}
+
+Future<File> sessionFile() async =>
+    File('${(await getApplicationSupportDirectory()).path}/session');
+Future<String> readToken() async {
+  final f = await sessionFile();
+  return await f.exists() ? await f.readAsString() : '';
+}
+
+Future<void> saveToken(String value) async {
+  await (await sessionFile()).writeAsString(value, flush: true);
+}

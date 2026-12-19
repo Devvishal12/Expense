@@ -11,7 +11,7 @@ class Composer extends StatefulWidget {
 class _Composer extends State<Composer> {
   late int book = widget.start;
   late int mode = kind == 'Collection' ? 0 : 1;
-  int cat = 0;
+  int cat = 0, share = 0;
   String wallet = 'Cash',
       to = 'Bank',
       input = '',
@@ -19,6 +19,8 @@ class _Composer extends State<Composer> {
       payer = 'You',
       error = '';
   DateTime date = DateTime.now();
+  List<String> get categories =>
+      List<String>.from(db.state['labels'] ?? defaults);
   Ledger get db => widget.db;
   String get kind => db.books[book]['type'];
   List<String> get members => List<String>.from(db.books[book]['members']);
@@ -69,6 +71,7 @@ class _Composer extends State<Composer> {
     Navigator.pop(context, <String, dynamic>{
       'book': book,
       'mode': mode,
+      if (mode == 1 && payer == 'You' && share != 0) 'share': share,
       'name': note.trim().isEmpty ? description : note.trim(),
       'cost': n,
       'date': dayKey(date),
@@ -175,9 +178,9 @@ class _Composer extends State<Composer> {
                                 minimumSize: const Size(0, 56),
                               ),
                               icon: Icon(
-                                icons[cat],
+                                icons[cat % 4],
                                 size: 17,
-                                color: tones[cat],
+                                color: tones[cat % 4],
                               ),
                               label: FittedBox(child: Text(categories[cat])),
                               onPressed: () async {
@@ -185,13 +188,18 @@ class _Composer extends State<Composer> {
                                   context: context,
                                   builder:
                                       (ctx) => SafeArea(
-                                        child: Wrap(
+                                        child: ListView(
+                                          shrinkWrap: true,
                                           children: [
-                                            for (int i = 0; i < 4; i++)
+                                            for (
+                                              int i = 0;
+                                              i < categories.length;
+                                              i++
+                                            )
                                               ListTile(
                                                 leading: Icon(
-                                                  icons[i],
-                                                  color: tones[i],
+                                                  icons[i % 4],
+                                                  color: tones[i % 4],
                                                 ),
                                                 title: Text(categories[i]),
                                                 onTap:
@@ -231,6 +239,25 @@ class _Composer extends State<Composer> {
                 ],
               ),
             ],
+            if (mode == 1 &&
+                payer == 'You' &&
+                db.state['groups']?.isNotEmpty == true)
+              DropdownButton<int>(
+                isExpanded: true,
+                value: share,
+                items: [
+                  const DropdownMenuItem(
+                    value: 0,
+                    child: Text('Private expense'),
+                  ),
+                  for (final g in db.state['groups'])
+                    DropdownMenuItem<int>(
+                      value: g['id'],
+                      child: Text('Share with ${g["name"]}'),
+                    ),
+                ],
+                onChanged: (v) => setState(() => share = v ?? 0),
+              ),
             TextField(
               onChanged: (v) => note = v,
               decoration: InputDecoration(

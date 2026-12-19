@@ -18,3 +18,16 @@ Future<Ledger> openLedger() async {
     },
   );
 }
+
+@JS('window.open')
+external void openUrl(JSString link, JSString target, JSString features);
+void signInSite(String url) =>
+    openUrl(url.toJS, '_blank'.toJS, 'noopener'.toJS);
+@JS('sessionStorage.getItem')
+external JSString? sessionRead(JSString key);
+@JS('sessionStorage.setItem')
+external void sessionWrite(JSString key, JSString value);
+Future<String> readToken() async =>
+    sessionRead('expense.session'.toJS)?.toDart ?? '';
+Future<void> saveToken(String value) async =>
+    sessionWrite('expense.session'.toJS, value.toJS);
