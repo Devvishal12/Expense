@@ -40,3 +40,16 @@ test('commands arriving during database writes keep their order and original rev
  await done
  assert.deepEqual(log,[['save',1],['last expense ka group change karo',null],['हाँ',null]])
 })
+test('late completed input settles once and discard cancels pending approval',async()=>{
+ const turns=[]
+ const make=()=>liveInput({review:()=>1,heard(){},reviewing:()=>true,onTurn:q=>turns.push(q)})
+ const yes={inputTranscription:{text:'हाँ।'}}
+ const late=make(),cancelled=make(),normal=make(),partial=make()
+ late.accept({turnComplete:true});late.accept(yes)
+ cancelled.accept(yes);cancelled.clear()
+ normal.accept(yes);normal.accept({turnComplete:true})
+ partial.accept({inputTranscription:{text:'हाँ'}})
+ await new Promise(resolve=>setTimeout(resolve,720))
+ late.accept({turnComplete:true})
+ assert.deepEqual(turns,['हाँ।','हाँ।'])
+})

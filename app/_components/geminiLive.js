@@ -16,7 +16,7 @@ export function connectLive(hi,ui){
  }
  function close(){
   if(closed)return
-  closed=true
+  closed=true;input.clear()
   clearTimeout(timeout);clearTimeout(idle)
   if(mic){mic.port.onmessage=null;mic.disconnect()}
   stream?.getTracks().forEach(t=>t.stop())
