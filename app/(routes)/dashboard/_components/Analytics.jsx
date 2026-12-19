@@ -85,7 +85,7 @@ export function Breakdown({view}){
       <ul className="min-w-0 flex-1 space-y-2">{slices.map(([name,value],i)=>
         <li className="flex items-center gap-2 text-xs" key={i} title={name+' '+money(value)}>
           <i className="size-2 shrink-0 rounded-full" style={{background:shades[i]}}/><span className="truncate">{name}</span>
-          <span className="ml-auto">{Math.round(value*100/spent)}%</span>
+          <span className="ml-auto shrink-0 whitespace-nowrap">{Math.round(value*100/spent)}%</span>
         </li>)}</ul>
     </div>
     <p className="inset">{spent?parts[0][0]+' leads with '+money(parts[0][1])+' this period.':'Add an expense to see your spending mix.'}</p>

@@ -29,7 +29,7 @@
 .workspace .overview{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .workspace .feature{display:grid;padding:5px;grid-template-columns:minmax(0,1fr) clamp(300px,28%,385px)}
 .graph{display:flex;flex-direction:column;min-width:0;padding:16px 22px 18px}
-.overview h2{font-size:clamp(18px,1.55vw,23px);font-weight:500;letter-spacing:-.035em}
+.overview :is(.box,.graph)>h2,.overview :is(.graph,.box)>div:first-child>h2{font-size:clamp(18px,1.55vw,23px);font-weight:500;letter-spacing:-.035em}
 .segments{display:flex;border-radius:30px;padding:4px}
 .segments button{color:var(--dim);padding:0 16px;min-height:36px;border-radius:30px;font-size:13px}
 .figure{font-weight:500;letter-spacing:-.045em;font-size:clamp(28px,3.2vw,48px);overflow-wrap:anywhere}
@@ -138,3 +138,12 @@ body:has(.workspace) [data-slot=dialog-content]{background:var(--panel);border-c
   .workspace .mb-8.bg-white,.workspace .bg-white.shadow-md{padding:14px}
   .workspace .transaction button{min-height:36px}
 }
+.workspace .rail>nav a,.workspace .rail>button{color:var(--dim)}
+.workspace .rail>nav a[aria-current]{color:var(--canvas)}
+.workspace .rail>nav a:hover,.workspace .rail>button:hover{color:var(--blue)}
+.workspace .split ul{min-width:92px}
+.workspace .dates button[aria-current=date]{outline:1px solid var(--blue)}
+.workspace .daySum strong{overflow-wrap:anywhere}
+.workspace .daySum>div{min-width:0}
+.workspace .bg-slate-100{background:var(--raised)}
+.workspace .bg-teal-600{background:#74a4ff}
