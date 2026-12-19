@@ -1,7 +1,12 @@
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'ledger.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+part 'compose.dart';
 
 const ink = Color(0xff080809),
     panel = Color(0xff121214),
@@ -20,8 +25,15 @@ const icons = [
 const tones = [orange, blue, mint, violet];
 const groups = ['Family', 'Flatmates', 'Goa trip'];
 typedef Entry = ({String name, int cost, int day, int cat, int group});
-String cash(int n) =>
-    '₹${n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d\d)*\d{3}$)'), (m) => "${m[1]},")}';
+String cash(int n) {
+  final rupees = (n.abs() ~/ 100).toString().replaceAllMapped(
+    RegExp(r'(\d)(?=(\d\d)*\d{3}$)'),
+    (m) => "${m[1]},",
+  );
+  final f = n.abs() % 100;
+  return '${n < 0 ? "−" : ""}₹$rupees${f == 0 ? "" : ".${f.toString().padLeft(2, '0')}"}';
+}
+
 Widget txt(
   String s, [
   double size = 14,
@@ -49,10 +61,27 @@ Widget box(Widget child, {Color color = panel}) => Container(
   child: child,
 );
 Widget line(Widget a, Widget b) => Row(children: [Expanded(child: a), b]);
-void main() => runApp(const Expense());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    final dir = await getApplicationSupportDirectory();
+    runApp(Expense(Ledger(file: File('${dir.path}/records.json'))));
+  } catch (_) {
+    runApp(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Text('Could not open your local records. Restart to retry.'),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class Expense extends StatelessWidget {
-  const Expense({super.key});
+  final Ledger db;
+  const Expense(this.db, {super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -66,48 +95,24 @@ class Expense extends StatelessWidget {
       ),
       textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Inter'),
     ),
-    home: const Dashboard(),
+    home: Dashboard(db),
   );
 }
 
 class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
+  final Ledger db;
+  const Dashboard(this.db, {super.key});
   @override
   State<Dashboard> createState() => _Dashboard();
 }
 
 class _Dashboard extends State<Dashboard> {
   int tab = 0, group = 0;
-  final limits = [6500, 4500, 10000, 4000];
-  final rows = <Entry>[
-    (day: 24, name: 'Lunch at Café', cost: 480, cat: 0, group: -1),
-    (day: 23, name: 'Cab to station', cost: 320, cat: 1, group: 0),
-    (day: 21, name: 'Groceries', cost: 1650, cat: 2, group: 0),
-    (day: 15, name: 'Dinner', cost: 3720, cat: 0, group: 1),
-    (day: 11, name: 'Train tickets', cost: 2800, cat: 1, group: 2),
-    (day: 7, name: 'House rent', cost: 6900, cat: 2, group: 1),
-    (day: 2, name: 'Running shoes', cost: 2550, cat: 3, group: -1),
-  ];
-  int sum(Iterable<Entry> list) => list.fold(0, (a, b) => a + b.cost);
-  int get spent => sum(rows);
-  int get limit => limits.reduce((a, b) => a + b);
-  final land = rootBundle
-      .loadString('assets/land.json')
-      .then((v) => jsonDecode(v) as List);
-  static const nav = [
-    'Personal',
-    'Groups',
-    'Budgets',
-    'Analytics',
-    'Transactions',
-  ];
-  static const symbols = [
-    Icons.home_outlined,
-    Icons.people_outline,
-    Icons.account_balance_wallet_outlined,
-    Icons.bar_chart_rounded,
-    Icons.receipt_long_outlined,
-  ];
+  Ledger get db => widget.db;
+  List<int> get limits => List<int>.from(db.state['limits']);
+  DateTime date = DateTime.parse(dayKey(DateTime.now()) + 'T00:00:00Z');
+  int period = 1;
+  String query = '';
   static const months = [
     'January',
     'February',
@@ -122,28 +127,618 @@ class _Dashboard extends State<Dashboard> {
     'November',
     'December',
   ];
-  int period = 2;
-  DateTime date = DateTime.utc(2026, 6, 24);
-  String query = '';
-  bool light = false;
-  final archive = [
-    9320,
-    12500,
-    7400,
-    16100,
-    11500,
-    13200,
-    8200,
-    11400,
-    9600,
-    14900,
-    12100,
+  String get label => '${months[date.month - 1]} ${date.year}';
+  String get prefix => dayKey(date).substring(0, 7);
+  List<RowData> get current =>
+      db.records.where((r) => r['date'].startsWith(prefix)).toList()
+        ..sort((a, b) => b['date'].compareTo(a['date']));
+  List<Entry> get rows => [
+    for (final r in current)
+      if (r['mode'] == 1 && r['payer'] == 'You')
+        (
+          name: r['name'] as String,
+          cost: r['cost'] as int,
+          cat: r['cat'] as int,
+          day: int.parse(r['date'].substring(8)),
+          group: r['book'] as int,
+        ),
   ];
-  int daily(DateTime d) {
-    final month = (d.year - 2025) * 12 + d.month - 7;
-    if (month >= 0 && month < 11 && d.day == 15) return archive[month];
-    if (month != 11) return 0;
-    return sum(rows.where((e) => e.day == d.day));
+  int daily(DateTime d) => total(
+    db.records.where(
+      (r) => r['mode'] == 1 && r['payer'] == 'You' && r['date'] == dayKey(d),
+    ),
+  );
+  int total(Iterable<RowData> data) =>
+      data.fold<int>(0, (n, r) => n + (r['cost'] as int));
+  final land = rootBundle
+      .loadString('assets/land.json')
+      .then((v) => jsonDecode(v) as List);
+  int sum(Iterable<Entry> list) => list.fold(0, (a, b) => a + b.cost);
+  int get spent => sum(rows);
+  int get limit => limits.reduce((a, b) => a + b);
+  void commit(VoidCallback action) {
+    try {
+      setState(action);
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save. Check device storage.')),
+      );
+    }
+  }
+
+  Future<void> add([int? target]) async {
+    final r = await Navigator.push<RowData>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Composer(db, target ?? (tab == 1 ? group : 0)),
+      ),
+    );
+    if (r == null || !mounted) return;
+    commit(() {
+      db.post({...r, 'id': DateTime.now().microsecondsSinceEpoch});
+      date = DateTime.parse(r['date'] + 'T00:00:00Z');
+      group = r['book'];
+      query = '';
+      if (tab != 1) tab = 0;
+    });
+  }
+
+  Future<void> create({bool wallet = false, int? budget}) async {
+    String name = '', members = '', amount = '', kind = 'Family', error = '';
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, update) => SafeArea(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      20,
+                      20,
+                      MediaQuery.viewInsetsOf(ctx).bottom + 24,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        txt(
+                          budget != null
+                              ? 'Monthly limit · ${categories[budget]}'
+                              : wallet
+                              ? 'New account'
+                              : 'Create book',
+                          22,
+                          Colors.white,
+                          7,
+                        ),
+                        gap,
+                        if (!wallet && budget == null)
+                          Wrap(
+                            spacing: 6,
+                            children: [
+                              for (final k in types.skip(1))
+                                ChoiceChip(
+                                  label: Text(k),
+                                  selected: k == kind,
+                                  onSelected: (_) => update(() => kind = k),
+                                ),
+                            ],
+                          ),
+                        if (budget == null)
+                          TextField(
+                            onChanged: (v) => name = v.trim(),
+                            decoration: const InputDecoration(
+                              labelText: 'Name',
+                            ),
+                          ),
+                        if (!wallet && budget == null)
+                          TextField(
+                            onChanged: (v) => members = v,
+                            decoration: const InputDecoration(
+                              labelText: 'Members, separated by commas',
+                              helperText: 'You are included automatically',
+                            ),
+                          ),
+                        if (wallet || budget != null || kind == 'Collection')
+                          TextField(
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            onChanged: (v) => amount = v,
+                            decoration: InputDecoration(
+                              labelText:
+                                  wallet
+                                      ? 'Opening balance (₹)'
+                                      : budget != null
+                                      ? 'Limit (₹)'
+                                      : 'Collection target (₹)',
+                            ),
+                          ),
+                        gap,
+                        if (error.isNotEmpty) txt(error, 14, orange),
+                        FilledButton(
+                          onPressed: () {
+                            final n =
+                                calculate(amount.isEmpty ? '0' : amount) ?? -1;
+                            final people = [
+                              'You',
+                              ...members
+                                  .split(',')
+                                  .map((m) => m.trim())
+                                  .where((m) => m.isNotEmpty),
+                            ];
+                            if ((budget == null &&
+                                    (name.isEmpty ||
+                                        (wallet
+                                                ? db.wallets.keys
+                                                : db.books.map(
+                                                  (b) => b['name'],
+                                                ))
+                                            .any(
+                                              (s) =>
+                                                  s.toLowerCase() ==
+                                                  name.toLowerCase(),
+                                            ))) ||
+                                n < 0 ||
+                                (!wallet &&
+                                    (budget != null || kind == 'Collection') &&
+                                    n == 0) ||
+                                people
+                                        .map((p) => p.toLowerCase())
+                                        .toSet()
+                                        .length !=
+                                    people.length) {
+                              update(
+                                () =>
+                                    error =
+                                        'Check names, duplicates and amount',
+                              );
+                              return;
+                            }
+                            commit(() {
+                              db.change(() {
+                                if (wallet) {
+                                  db.wallets[name] = n;
+                                } else if (budget != null) {
+                                  db.state['limits'][budget] = n;
+                                } else {
+                                  db.books.add({
+                                    'name': name,
+                                    'type': kind,
+                                    'members': people,
+                                    'target': n,
+                                  });
+                                }
+                              });
+                              if (!wallet && budget == null)
+                                group = db.books.length - 1;
+                              Navigator.pop(ctx);
+                            });
+                          },
+                          child: const Text('Create / save'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+          ),
+    );
+  }
+
+  Future<void> settle() async {
+    final net = db.shares(group);
+    final from = net.keys.firstWhere((k) => net[k]! < 0);
+    final to = net.keys.firstWhere((k) => net[k]! > 0);
+    final amount = math.min(-net[from]!, net[to]!);
+    String wallet = db.wallets.keys.first;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Record settlement'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('$from → $to  ·  ${cash(amount)}'),
+                gap,
+                const Text(
+                  'Confirm only after payment. This records it locally without sending money.',
+                ),
+                if ([from, to].contains('You'))
+                  DropdownButtonFormField<String>(
+                    value: wallet,
+                    decoration: const InputDecoration(
+                      labelText: 'Your account',
+                    ),
+                    items: [
+                      for (final w in db.wallets.keys)
+                        DropdownMenuItem(value: w, child: Text(w)),
+                    ],
+                    onChanged: (v) => wallet = v!,
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Mark paid'),
+              ),
+            ],
+          ),
+    );
+    if (ok == true && mounted)
+      commit(() {
+        final now = DateTime.now();
+        db.post({
+          'id': now.microsecondsSinceEpoch,
+          'mode': 3,
+          'book': group,
+          'payer': from,
+          'receiver': to,
+          'date': dayKey(now),
+          'name': '$from → $to',
+          'wallet': wallet,
+          'cost': amount,
+        });
+        date = DateTime.utc(now.year, now.month, now.day);
+      });
+  }
+
+  Widget record(RowData r) {
+    final mode = r['mode'] as int;
+    final tone =
+        mode == 3
+            ? violet
+            : r['payer'] == 'You'
+            ? [mint, orange, blue][mode]
+            : muted;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: CircleAvatar(
+        backgroundColor: tone.withAlpha(28),
+        child: Icon(
+          mode >= 2
+              ? Icons.swap_horiz
+              : mode == 0
+              ? Icons.south_west
+              : icons[r['cat']],
+          color: tone,
+        ),
+      ),
+      title: Text(r['name']),
+      subtitle: txt(
+        "${r['date']} · ${r['payer'] == 'You' ? r['wallet'] : "By ${r['payer']}"} · ${db.books[r['book']]['name']}",
+        11,
+        muted,
+      ),
+      trailing: txt(
+        '${r['payer'] == 'You' ? ['+', '−', '', ''][mode] : ''}${cash(r['cost'])}',
+        14,
+        tone,
+        7,
+      ),
+      onTap: () async {
+        final yes = await showDialog<bool>(
+          context: context,
+          builder:
+              (ctx) => AlertDialog(
+                title: Text(r['name']),
+                content: Text(
+                  "${modes[mode]} · ${cash(r['cost'])}\n${r['date']}\n${mode == 2
+                      ? "${r['wallet']} → ${r['to']}"
+                      : mode == 1
+                      ? "${categories[r['cat']]} · ${r['split'].join(', ')}"
+                      : r['payer']}",
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('Close'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text('Delete record'),
+                  ),
+                ],
+              ),
+        );
+        if (yes == true && mounted)
+          commit(() => db.change(() => db.records.remove(r)));
+      },
+    );
+  }
+
+  Widget atlas(String title, String amount, String caption) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(26),
+      gradient: const LinearGradient(
+        colors: [Color(0xff1c3046), Color(0xff0c1525)],
+      ),
+      border: Border.all(color: Colors.white12),
+    ),
+    child: Stack(
+      children: [
+        Positioned(
+          right: -35,
+          top: -14,
+          child: FutureBuilder<List>(
+            future: land,
+            builder:
+                (_, snap) => CustomPaint(
+                  size: const Size.square(200),
+                  painter: Globe(snap.data ?? [], -1),
+                ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 28, 130, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              txt(title, 13, blue),
+              gap,
+              FittedBox(child: txt(amount, 29, Colors.white, 7)),
+              gap,
+              txt(caption, 12, muted),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  List<Widget> records() {
+    final mine = current.where((r) => r['payer'] == 'You');
+    final income = total(mine.where((r) => r['mode'] == 0));
+    return [
+      atlas('Monthly balance', cash(income - spent), 'Income less expenses'),
+      gap,
+      box(
+        Row(
+          children: [
+            for (final item in [
+              ('Expenses', spent, orange),
+              ('Income', income, mint),
+              ('Transfers', total(mine.where((r) => r['mode'] == 2)), blue),
+            ])
+              Expanded(
+                child: Column(
+                  children: [
+                    txt(item.$1, 12, muted),
+                    const SizedBox(height: 6),
+                    FittedBox(child: txt(cash(item.$2), 17, item.$3, 7)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      gap,
+      TextField(
+        decoration: const InputDecoration(
+          prefixIcon: Icon(Icons.search),
+          hintText: 'Search records',
+        ),
+        onChanged: (s) => setState(() => query = s.toLowerCase()),
+      ),
+      gap,
+      if (current.isEmpty) txt('Tap + to add your first record.', 15, muted),
+      for (final r in current)
+        if ('${r['name']} ${db.books[r['book']]['name']} ${r['wallet']}'
+            .toLowerCase()
+            .contains(query))
+          record(r),
+    ];
+  }
+
+  List<Widget> books() {
+    final b = db.books[group], kind = b['type'];
+    final entries = db.records.where((r) => r['book'] == group);
+    final list = entries.where((r) => r['date'].startsWith(prefix));
+    final collected = total(entries.where((r) => r['mode'] == 0));
+    return [
+      line(
+        txt('My books', 20),
+        TextButton.icon(
+          onPressed: create,
+          icon: const Icon(Icons.add),
+          label: const Text('New book'),
+        ),
+      ),
+      Wrap(
+        spacing: 6,
+        children: [
+          for (int i = 0; i < db.books.length; i++)
+            ChoiceChip(
+              label: Text(db.books[i]['name']),
+              selected: group == i,
+              onSelected: (_) => setState(() => group = i),
+            ),
+        ],
+      ),
+      gap,
+      atlas(
+        '$kind book',
+        cash(
+          kind == 'Collection'
+              ? collected
+              : total(list.where((r) => r['mode'] == 1)),
+        ),
+        kind == 'Collection'
+            ? 'Target · ${cash(b['target'])}'
+            : 'Spent · $label',
+      ),
+      gap,
+      if (kind == 'Collection')
+        LinearProgressIndicator(value: math.min(1.0, collected / b['target'])),
+      if (kind == 'Family' || kind == 'Trip')
+        box(
+          Column(
+            children: [
+              line(txt('Equal splits', 17), txt('All time', 12, muted)),
+              gap,
+              for (final e in db.shares(group).entries)
+                line(
+                  txt(e.key),
+                  txt(
+                    e.value == 0
+                        ? 'Settled'
+                        : '${e.value > 0 ? "Gets" : "Owes"} ${cash(e.value.abs())}',
+                    14,
+                    e.value < 0 ? orange : mint,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      if ((kind == 'Family' || kind == 'Trip') &&
+          db.shares(group).values.any((v) => v > 0))
+        TextButton(onPressed: settle, child: const Text('Record settlement')),
+      if (kind == 'Collection')
+        for (final m in b['members'])
+          line(
+            txt(m),
+            txt(
+              cash(
+                total(entries.where((r) => r['mode'] == 0 && r['payer'] == m)),
+              ),
+              15,
+              mint,
+            ),
+          ),
+      if (kind == 'Recurring')
+        for (final r
+            in entries
+                .where(
+                  (r) =>
+                      r['mode'] == 1 &&
+                      r['date'].startsWith(dayKey(month(-1)).substring(0, 7)),
+                )
+                .toList())
+          if (!list.any((v) => v['source'] == r['id'] && r['id'] != null))
+            TextButton(
+              onPressed:
+                  month(0).isAfter(DateTime.now())
+                      ? null
+                      : () => commit(
+                        () => db.post({
+                          ...r,
+                          'date': dayKey(month(0)),
+                          'source': r['id'],
+                          'id': DateTime.now().microsecondsSinceEpoch,
+                        }),
+                      ),
+              child: Text("Repeat ${r['name']} · ${cash(r['cost'])}"),
+            ),
+      gap,
+      FilledButton(
+        onPressed: () => add(group),
+        child: Text(kind == 'Collection' ? 'Add contribution' : 'Add record'),
+      ),
+      gap,
+      if (kind == 'Recurring')
+        txt('Last month’s bills can be repeated once each.', 13, muted),
+      ...list.map(record),
+    ];
+  }
+
+  List<Widget> wallets() => [
+    atlas(
+      'All accounts',
+      cash(db.wallets.keys.fold<int>(0, (n, w) => n + db.balance(w))),
+      'Current balance',
+    ),
+    gap,
+    for (final w in db.wallets.keys) ...[
+      box(line(txt(w, 16), txt(cash(db.balance(w)), 17, mint))),
+      gap,
+    ],
+    OutlinedButton(
+      onPressed: () => create(wallet: true),
+      child: const Text('New account'),
+    ),
+  ];
+  @override
+  Widget build(BuildContext context) {
+    const names = ['Records', 'Books', 'Analysis', 'Budgets', 'Accounts'];
+    final pages = [records, books, home, budgets, wallets];
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: ink,
+        title: txt(names[tab], 23, Colors.white, 7),
+        actions: [if (tab == 2) raised(Icons.add, 'Add record', add), space],
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'New record',
+        onPressed: add,
+        backgroundColor: blue,
+        foregroundColor: ink,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add),
+      ),
+      bottomNavigationBar: NavigationBar(
+        height: 70,
+        backgroundColor: panel,
+        indicatorColor: blue.withAlpha(45),
+        selectedIndex: tab,
+        onDestinationSelected:
+            (v) => setState(() {
+              tab = v;
+              query = '';
+            }),
+        destinations: [
+          for (int i = 0; i < 5; i++)
+            NavigationDestination(
+              icon: Icon(
+                [
+                  Icons.receipt_long_outlined,
+                  Icons.auto_stories_outlined,
+                  Icons.pie_chart_outline,
+                  Icons.savings_outlined,
+                  Icons.wallet_outlined,
+                ][i],
+              ),
+              label: names[i],
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: ListView(
+          key: ValueKey(tab),
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 90),
+          children: [
+            if (tab != 4)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  raised(
+                    Icons.chevron_left,
+                    'Earlier',
+                    () => setState(
+                      () => date = month(0).subtract(const Duration(days: 1)),
+                    ),
+                  ),
+                  txt(label, 16),
+                  raised(
+                    Icons.chevron_right,
+                    'Later',
+                    () => setState(
+                      () => date = month(2).subtract(const Duration(days: 1)),
+                    ),
+                  ),
+                ],
+              ),
+            gap,
+            ...pages[tab](),
+          ],
+        ),
+      ),
+    );
   }
 
   int range(DateTime start, DateTime end) {
@@ -154,24 +749,9 @@ class _Dashboard extends State<Dashboard> {
     return n;
   }
 
-  void go(int n) => setState(() {
-    tab = n;
-    query = '';
-  });
-  void info(String title, String message) => showDialog<void>(
-    context: context,
-    builder:
-        (ctx) => AlertDialog(
-          title: Text(title),
-          content: Text(message),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Done'),
-            ),
-          ],
-        ),
-  );
+  void info(String title, String value) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text('$title · $value')));
   Widget raised(
     IconData icon,
     String label,
@@ -205,117 +785,6 @@ class _Dashboard extends State<Dashboard> {
       constraints: const BoxConstraints.tightFor(width: 42, height: 44),
     ),
   );
-  Widget navigation(int i) => Expanded(
-    child: InkWell(
-      onTap: () => go(i),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        height: 44,
-        margin: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: tab == i ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Center(
-          child: FittedBox(
-            child: Row(
-              children: [
-                Icon(symbols[i], size: 16, color: tab == i ? ink : muted),
-                const SizedBox(width: 7),
-                txt(nav[i], 12, tab == i ? ink : muted),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-  @override
-  Widget build(BuildContext context) {
-    final pages = [home, circles, budgets, analytics, history];
-    final body = Scaffold(
-      body: SafeArea(
-        child: ListView(
-          key: ValueKey(tab),
-          padding: const EdgeInsets.fromLTRB(12, 16, 12, 32),
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: txt(
-                    tab == 0 ? 'Overview' : nav[tab],
-                    15,
-                    Colors.white,
-                    6,
-                  ),
-                ),
-                raised(Icons.search, 'Search', () => go(4)),
-                const SizedBox(width: 5),
-                CircleAvatar(
-                  backgroundColor: panel,
-                  radius: 22,
-                  child: IconButton(
-                    icon: const CircleAvatar(
-                      backgroundColor: Color(0xff7546ff),
-                      radius: 14,
-                      child: Icon(Icons.person, size: 20, color: Colors.white),
-                    ),
-                    onPressed:
-                        () => info('Vishal', 'Personal profile · Demo account'),
-                  ),
-                ),
-                const SizedBox(width: 5),
-                raised(
-                  light ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-                  'Toggle theme',
-                  () => setState(() => light = !light),
-                ),
-                const SizedBox(width: 5),
-                raised(
-                  Icons.notifications_none,
-                  'Notifications',
-                  () => info('Notifications', 'No new notifications.'),
-                ),
-              ],
-            ),
-            gap,
-            Row(children: [navigation(0), navigation(1), navigation(2)]),
-            Row(children: [navigation(3), navigation(4)]),
-            gap,
-            ...pages[tab](),
-          ],
-        ),
-      ),
-    );
-    return light
-        ? ColorFiltered(
-          colorFilter: const ColorFilter.matrix([
-            0,
-            -1,
-            0,
-            0,
-            255,
-            -1,
-            0,
-            0,
-            0,
-            255,
-            0,
-            0,
-            -1,
-            0,
-            255,
-            0,
-            0,
-            0,
-            1,
-            0,
-          ]),
-          child: body,
-        )
-        : body;
-  }
-
   DateTime month(int offset) => DateTime.utc(date.year, date.month + offset);
   Widget chart() {
     final weekly = period == 0, yearly = period == 2;
@@ -641,84 +1110,43 @@ class _Dashboard extends State<Dashboard> {
           ],
         ),
         gap,
-        txt('Personal spending · June 2026', 13, muted),
+        txt('Personal spending · $label', 13, muted),
       ],
     ),
   );
   List<Widget> home() => [
     feature(),
     gap,
-    InkWell(
-      onTap: wrapped,
-      child: box(
-        Row(
-          children: [
-            CustomPaint(size: const Size.square(44), painter: Bloom(violet, 0)),
-            space,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  txt('Money Wrapped', 18, Colors.white, 7),
-                  txt('June 2026', 13, violet),
-                ],
+    if (rows.isNotEmpty) ...[
+      InkWell(
+        onTap: wrapped,
+        child: box(
+          Row(
+            children: [
+              CustomPaint(
+                size: const Size.square(44),
+                painter: Bloom(violet, 0),
               ),
-            ),
-            const Icon(Icons.play_circle_fill, size: 36, color: violet),
-          ],
+              space,
+              Expanded(child: txt('Money Wrapped', 18)),
+              const Icon(Icons.play_circle, color: violet),
+            ],
+          ),
+          color: const Color(0xff302348),
         ),
-        color: const Color(0xff302348),
       ),
-    ),
-    gap,
-    box(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          line(
-            txt('✦  How can I help you?', 18),
-            raised(Icons.open_in_full, 'View insights', () => go(3)),
-          ),
-          gap,
-          txt(
-            'You spent ${cash(spent)} across ${rows.length} expenses in June. Your average was ${cash((spent / rows.length).round())}.',
-            14,
-            muted,
-          ),
-          gap,
-          line(
-            txt('All budgets · ${cash(limit)}', 13),
-            txt(
-              '${cash((limit - spent).abs())} ${spent <= limit ? "left" : "over"}',
-              14,
-              blue,
-            ),
-          ),
-        ],
+      gap,
+      breakdown(),
+      gap,
+      box(
+        txt(
+          'You spent ${cash(spent)} across ${rows.length} expenses in $label. Your average was ${cash((spent / rows.length).round())}.',
+        ),
       ),
-    ),
-    gap,
-    breakdown(),
-    gap,
-    box(
-      Column(
-        children: [
-          line(
-            txt('Recent transactions', 18),
-            raised(Icons.add, 'New expense', add),
-          ),
-          ...rows.take(3).map(tile),
-          TextButton(
-            onPressed: () => go(4),
-            child: const Text('View all transactions ↗'),
-          ),
-        ],
-      ),
-    ),
-    gap,
-    ...circles(),
-    gap,
-    ...budgets(),
+      gap,
+      ...rows.take(3).map(tile),
+    ] else
+      txt('No expenses in $label'),
   ];
   Widget tile(Entry e) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 9),
@@ -736,7 +1164,7 @@ class _Dashboard extends State<Dashboard> {
             children: [
               txt(e.name, 15, Colors.white, 6),
               txt(
-                '${categories[e.cat]} · ${e.group < 0 ? "Private" : groups[e.group]}',
+                '${categories[e.cat]} · ${e.group < 0 ? "Private" : db.books[e.group]['name']}',
                 12,
                 muted,
               ),
@@ -747,139 +1175,6 @@ class _Dashboard extends State<Dashboard> {
       ],
     ),
   );
-  List<Widget> history() => [
-    line(
-      txt('Transaction history', 22, Colors.white, 7),
-      raised(Icons.add, 'Add expense', add, active: true),
-    ),
-    gap,
-    box(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          txt('Search expenses', 14),
-          TextField(
-            onChanged: (v) => setState(() => query = v.toLowerCase()),
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              hintText: 'Name or budget',
-            ),
-          ),
-          gap,
-          txt('June 2026 · Personal expenses', 13, muted),
-          gap,
-          ...rows
-              .where(
-                (r) => ('${r.name} ${categories[r.cat]}')
-                    .toLowerCase()
-                    .contains(query),
-              )
-              .map(tile),
-          if (!rows.any(
-            (r) => ('${r.name} ${categories[r.cat]}').toLowerCase().contains(
-              query,
-            ),
-          ))
-            txt('No matching expenses', 14, muted),
-        ],
-      ),
-    ),
-  ];
-  List<Widget> circles() {
-    final shared = rows.where((e) => e.group == group);
-    return [
-      line(
-        txt(tab == 1 ? 'My groups' : 'Group spending', 22, Colors.white, 7),
-        raised(Icons.add, 'Share expense', () => add(group), active: true),
-      ),
-      gap,
-      Wrap(
-        spacing: 6,
-        children: [
-          for (int i = 0; i < 3; i++)
-            ChoiceChip(
-              showCheckmark: false,
-              selectedColor: Colors.white,
-              backgroundColor: panel,
-              shape: const StadiumBorder(),
-              label: txt(groups[i], 13, group == i ? ink : Colors.white),
-              selected: group == i,
-              onSelected: (_) => setState(() => group = i),
-            ),
-        ],
-      ),
-      gap,
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xff242a40), panel]),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            txt('Total shared spending', 14, muted),
-            gap,
-            txt(cash(sum(shared)), 32, Colors.white, 7),
-            gap,
-            txt('${groups[group]}   ·   ${shared.length} expenses'),
-            gap,
-            FilledButton.icon(
-              onPressed: () => add(group),
-              icon: const Icon(Icons.add),
-              label: const Text('Share expense'),
-            ),
-          ],
-        ),
-      ),
-      gap,
-      box(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            line(
-              txt('Group map', 18, Colors.white, 7),
-              txt(['3 cities', '2 cities', '2 cities'][group], 13, mint),
-            ),
-            Center(
-              child: FutureBuilder<List>(
-                future: land,
-                builder:
-                    (_, snap) => CustomPaint(
-                      size: const Size.square(200),
-                      painter: Globe(snap.data ?? [], group),
-                    ),
-              ),
-            ),
-            Center(
-              child: txt(
-                [
-                  'Delhi  •  Patna  •  Varanasi',
-                  'Delhi  •  Jaipur',
-                  'Mumbai  •  Panaji',
-                ][group],
-                13,
-                blue,
-              ),
-            ),
-            gap,
-            const Divider(color: Colors.white12),
-            gap,
-            line(
-              txt('You shared', 15, muted),
-              txt(cash(sum(shared)), 23, Colors.white, 7),
-            ),
-          ],
-        ),
-      ),
-      gap,
-      txt('Shared by you', 19, Colors.white, 7),
-      gap,
-      ...shared.map(tile),
-    ];
-  }
-
   List<Widget> budgets() => [
     line(
       txt('My budgets (4)', 22, Colors.white, 7),
@@ -897,7 +1192,11 @@ class _Dashboard extends State<Dashboard> {
               children: [
                 Row(
                   children: [
-                    Icon(icons[i], color: tones[i]),
+                    IconButton(
+                      tooltip: "Edit limit",
+                      onPressed: () => create(budget: i),
+                      icon: Icon(icons[i], color: tones[i]),
+                    ),
                     space,
                     Expanded(child: txt(categories[i], 17, Colors.white, 7)),
                     txt(cash(v), 17, tones[i], 7),
@@ -928,132 +1227,16 @@ class _Dashboard extends State<Dashboard> {
       gap,
     ],
   ];
-  Future<void> add([int target = -1]) async {
-    int cat = 0, share = target;
-    final form = GlobalKey<FormState>();
-    String name = '', amount = '';
-    final entry = await showModalBottomSheet<Entry>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder:
-          (ctx) => StatefulBuilder(
-            builder:
-                (ctx, refresh) => SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    20,
-                    18,
-                    20,
-                    MediaQuery.viewInsetsOf(ctx).bottom + 30,
-                  ),
-                  child: Form(
-                    key: form,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        line(
-                          txt('Add expense', 24, Colors.white, 7),
-                          IconButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            icon: const Icon(Icons.close),
-                          ),
-                        ),
-                        gap,
-                        TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Amount (₹)',
-                            prefixText: '₹ ',
-                          ),
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(7),
-                          ],
-                          style: const TextStyle(fontSize: 34),
-                          onChanged: (v) => amount = v,
-                          validator:
-                              (v) =>
-                                  (int.tryParse(v ?? '') ?? 0) > 0
-                                      ? null
-                                      : 'Enter a positive amount',
-                        ),
-                        TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Expense name',
-                          ),
-                          onChanged: (v) => name = v.trim(),
-                          validator:
-                              (v) => name.isEmpty ? 'Enter a name' : null,
-                        ),
-                        gap,
-                        Wrap(
-                          spacing: 6,
-                          children: [
-                            for (int i = 0; i < 4; i++)
-                              ChoiceChip(
-                                label: Text(categories[i]),
-                                selected: cat == i,
-                                onSelected: (_) => refresh(() => cat = i),
-                              ),
-                          ],
-                        ),
-                        gap,
-                        DropdownButtonFormField<int>(
-                          value: share,
-                          decoration: const InputDecoration(
-                            labelText: 'Share with',
-                          ),
-                          items: [
-                            for (int i = -1; i < 3; i++)
-                              DropdownMenuItem(
-                                value: i,
-                                child: Text(i < 0 ? 'Private' : groups[i]),
-                              ),
-                          ],
-                          onChanged: (v) => share = v!,
-                        ),
-                        gap,
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 54),
-                          ),
-                          onPressed: () {
-                            if (form.currentState!.validate())
-                              Navigator.pop(ctx, (
-                                name: name,
-                                day: 24,
-                                cost: int.parse(amount),
-                                cat: cat,
-                                group: share,
-                              ));
-                          },
-                          child: const Text('Save expense'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-          ),
-    );
-    if (entry != null && mounted)
-      setState(() {
-        rows.insert(0, entry);
-        if (entry.group >= 0) group = entry.group;
-        tab = 4;
-        query = '';
-      });
-  }
-
   void wrapped() {
     final top = rows.reduce((a, b) => a.cost > b.cost ? a : b);
     final totals = List.generate(4, (i) => sum(rows.where((r) => r.cat == i)));
     final best = totals.indexOf(totals.reduce(math.max));
     final days = rows.map((e) => e.day).toSet();
-    int amount(int n) => daily(DateTime.utc(2026, 6, n));
+    int amount(int n) => daily(month(0).add(Duration(days: n - 1)));
     final peak = days.reduce((a, b) => amount(a) > amount(b) ? a : b);
     final slides = [
       (
-        'Your spending in June 2026',
+        'Your spending in $label',
         cash(spent),
         '${rows.length} expenses across ${days.length} days of tracking.',
       ),
@@ -1062,7 +1245,11 @@ class _Dashboard extends State<Dashboard> {
         categories[best],
         '${cash(totals[best])} · ${(totals[best] * 100 / spent).round()}% of your spending',
       ),
-      ('Your biggest day', '$peak June', 'You logged ${cash(amount(peak))}.'),
+      (
+        'Your biggest day',
+        '$peak ${months[date.month - 1]}',
+        'You logged ${cash(amount(peak))}.',
+      ),
       (
         'Your largest expense',
         cash(top.cost),
@@ -1075,17 +1262,21 @@ class _Dashboard extends State<Dashboard> {
       ),
       (
         'Money Wrapped',
-        'June 2026',
+        '$label',
         '${cash(spent)} spent   ·   ${rows.length} expenses\nTop category   ·   ${categories[best]}',
       ),
     ];
-    Navigator.push(context, MaterialPageRoute(builder: (_) => Story(slides)));
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => Story(slides, label)),
+    );
   }
 }
 
 class Story extends StatefulWidget {
   final List<(String, String, String)> slides;
-  const Story(this.slides, {super.key});
+  final String label;
+  const Story(this.slides, this.label, {super.key});
   @override
   State<Story> createState() => _Story();
 }
@@ -1188,7 +1379,7 @@ class _Story extends State<Story> with SingleTickerProviderStateMixin {
                 Row(
                   children: [
                     Expanded(
-                      child: txt('June 2026  ·  ${i + 1}/6', 16, ink, 7),
+                      child: txt('${widget.label}  ·  ${i + 1}/6', 16, ink, 7),
                     ),
                     if (i != 5)
                       control(
@@ -1337,26 +1528,27 @@ class Globe extends CustomPainter {
       final pos = project(f[0], f[1]);
       if (pos != null) c.drawCircle(pos, 1.15, p..color = blue);
     }
-    for (final city
-        in [
-          [
-            [28, 77],
-            [25, 85],
-            [25, 83],
-          ],
-          [
-            [28, 77],
-            [27, 76],
-          ],
-          [
-            [19, 73],
-            [15, 74],
-          ],
-        ][group]) {
-      final pos = project(city[0], city[1])!;
-      c.drawCircle(pos, 9, p..color = mint.withAlpha(65));
-      c.drawCircle(pos, 3, p..color = mint);
-    }
+    if (group >= 0)
+      for (final city
+          in [
+            [
+              [28, 77],
+              [25, 85],
+              [25, 83],
+            ],
+            [
+              [28, 77],
+              [27, 76],
+            ],
+            [
+              [19, 73],
+              [15, 74],
+            ],
+          ][group]) {
+        final pos = project(city[0], city[1])!;
+        c.drawCircle(pos, 9, p..color = mint.withAlpha(65));
+        c.drawCircle(pos, 3, p..color = mint);
+      }
   }
 
   @override

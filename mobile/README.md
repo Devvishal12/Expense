@@ -1,14 +1,12 @@
-# Expense for mobile
+# Expense · mobile
 
-Flutter UI prototype for personal spending and family groups. The views below are rendered by Flutter at a 390 × 844 logical viewport.
+A local Flutter ledger for Android and iOS. The app starts with an empty Personal book and three zero-balance accounts. The screenshots use test fixtures.
 
-![Expense app mobile previews](screens.png)
+![Mobile screens](screens.png)
 
-[Add expense](test/preview/Add.png) · [Overview](test/preview/Home.png)
+## Run
 
-## Run locally
-
-With Flutter 3.29.3 and a configured Android emulator or iOS simulator, open the mobile folder and run
+Use Flutter 3.29.3, a configured Android emulator or an iOS simulator on macOS, and run these commands inside mobile.
 
 ```sh
 flutter pub get
@@ -16,14 +14,17 @@ flutter test
 flutter run
 ```
 
-The iOS target needs macOS and Xcode. If the Android wrapper is missing, Flutter normally generates it on first run.
+## Walkthrough
 
-Open Transactions and tap + to enter a whole-rupee amount and choose a category. The default visibility is private. Selecting a group simulates sharing in this session. Check Transactions and Personal to see the entry and totals. Tap Money Wrapped and swipe through the six highlights. Groups switches between three sample circles.
+- **Records** shows your income, personal payments and transfers for the selected month. Use + to enter a calculation such as 1250+50. Choose the account, book, category and date, then save. Tap a record to review or delete it.
+- **Books** lets you create Family, Trip, Recurring and Collection books. Add member names separated by commas. They are labels on this device. On Family and Trip expenses choose the payer and select who shares equally. The first selected members take any extra paise. Record settlement suggests one payment at a time. Mark it paid after the actual payment. This never moves money.
+- **Collection** shows gross contributions against an all-time target. Choose Income and a contributor. Your own entries affect your wallet, other people's entries do not. For **Recurring**, advance to the following month and tap Repeat on a previous expense to post it on the first day. This is manual.
+- **Analysis** has a weekly, monthly and trailing-year chart. The calendar, category breakdown and six-slide Money Wrapped use personal payments for the selected month. Transfers and settlements are excluded from spending.
+- **Budgets** lets you tap a category icon to edit its monthly limit across months. **Accounts** shows current balances including transfers and recorded settlements. Add accounts with opening balances. Negative balances are allowed.
+- The globe is a decorative Natural Earth public-domain land rendering. No location is collected. Inter is bundled under the SIL Open Font License in assets/OFL.txt.
 
-## Design notes
+## Data and scope
 
-The Android and iOS layouts use Material 3 with Inter, a dark canvas (#080809), rounded surfaces (#121214), blue actions (#78AAFF) and mint balances (#73E3BE). Navigation follows the two-row mobile website header. The chart supports weekly, monthly and trailing twelve-month periods. Color is paired with icons and labels. The dotted map is drawn locally from Natural Earth public domain land data. Inter is bundled under the SIL Open Font License in assets/OFL.txt.
+INR amounts are stored as integer paise. The app writes a local JSON snapshot in the application support directory via temporary file and rename. No app-level encryption, online accounts, invitations, remote backup, server sync, scheduled jobs or payment processing are included. Uninstalling may remove records. Use test data until device security and backup requirements are addressed.
 
-All data are fixtures. The calendar uses June 2026 itemized records plus one illustrative aggregate on the 15th of each preceding month from July 2025. Transactions, breakdown and Wrapped show June only. The insights card is a local summary. State resets when the app restarts. No authentication, GPS, real sharing or database calls are included. Before production, replace fixtures with authenticated server endpoints and keep database credentials on the server.
-
-To regenerate screenshots run `flutter test --dart-define=PREVIEW=true --update-goldens`.
+Regenerate the screen captures with `flutter test test/mobile_test.dart --dart-define=PREVIEW=true --update-goldens`.
