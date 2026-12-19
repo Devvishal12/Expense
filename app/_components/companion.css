@@ -1,0 +1,24 @@
+.paisaFloat{position:fixed;z-index:42;width:64px;height:64px;font:600 14px/1.45 'DM Sans Variable',sans-serif;color:var(--pen)}
+.floatCoin{position:relative;touch-action:none;cursor:grab;user-select:none;width:64px;height:64px;filter:drop-shadow(1px 4px 1px #231a1430);border-radius:50%}
+.floatCoin img{pointer-events:none;width:100%}
+.floatCoin span{position:absolute;right:0;bottom:0;background:#c9b8ff;color:#1b1b1f;border:2px solid;border-radius:50%;width:21px;line-height:17px}
+.floatCoin:hover{transform:rotate(-9deg)}
+.floatCoin:active{cursor:grabbing;transform:rotate(8deg)}
+.floatCoin[data-speaking=true] i{position:absolute;left:42%;top:52%;width:15%;height:12%;border-radius:50%;background:#1b1b1f;animation:talking .23s infinite alternate}
+.floatCoin[data-speaking=true]{animation:cheer .55s infinite alternate}
+@keyframes talking{to{transform:scaleY(.2)}}
+@keyframes cheer{to{transform:translateY(-4px) rotate(7deg)}}
+.talkPanel,.voiceError{position:fixed;width:min(296px,100vw - 16px);background:var(--card);border:var(--paisa-outline);box-shadow:var(--drop);border-radius:20px;padding:15px;overflow:auto}
+.talkPanel :is(header,footer,.quick),.talkPanel :is(button,a),.listenPaisa{display:flex;align-items:center;gap:7px}
+.talkPanel strong{font-size:19px;margin-right:auto}
+.talkPanel p{margin:12px 0;padding:12px;border-radius:14px;background:var(--sand)}
+.talkPanel :is(button,a){justify-content:center;cursor:pointer;min-height:36px;padding:5px 9px}
+.talkPanel :is(footer,.quick)>*{flex:1;border:var(--paisa-outline);border-radius:13px;font-size:13px}
+.talkPanel footer{margin:10px 0}
+.talkPanel footer button{background:var(--butter);color:#1b1b1f}
+.talkPanel footer a{background:var(--lav);color:#1b1b1f}
+.talkPanel small,.listenPaisa{color:var(--faint);font-size:12px}
+.listenPaisa{min-height:36px;cursor:pointer}
+.voiceError{bottom:12px;left:12px}
+@media print{.paisaFloat,.listenPaisa{display:none}}
+@media(prefers-reduced-motion:reduce){.paisaFloat *{animation:none!important;transform:none!important}}
