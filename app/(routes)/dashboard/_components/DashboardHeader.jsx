@@ -1,14 +1,14 @@
 import Notifications from './Notifications'
+import { Navigation } from './SideNav'
 import { UserButton } from '@clerk/nextjs'
 import Link from 'next/link'
 
 export default function DashboardHeader() {
-  return <header className="p-5 border-b flex flex-wrap justify-between gap-4 items-center">
-    <Link href="/dashboard/groups" className="font-semibold text-teal-800">Family & friends</Link>
-    <Notifications/><UserButton/>
-    <nav className="md:hidden flex w-full gap-5 text-sm">
-      <Link href="/dashboard/groups">Groups</Link><Link href="/dashboard">Personal</Link>
-      <Link href="/dashboard/budgets">Budgets</Link>
-    </nav>
+  return <header className="border-b border-stone-200 bg-white px-4 pb-2 md:px-6 md:pb-0 lg:px-8">
+    <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 md:h-[72px]">
+      <Link href="/dashboard/groups" className="inline-flex min-h-11 items-center font-medium tracking-tight">Family &amp; friends</Link>
+      <Notifications/><UserButton appearance={{elements:{avatarBox:'size-10'}}}/>
+    </div>
+    <Navigation mobile/>
   </header>
 }
