@@ -24,3 +24,12 @@ CREATE INDEX IF NOT EXISTS shared_feed ON shared_expenses(circle_id,posted DESC)
 ALTER TABLE shared_expenses ADD COLUMN IF NOT EXISTS source_expense_id integer
  REFERENCES expenses(id) ON DELETE CASCADE;
 CREATE UNIQUE INDEX IF NOT EXISTS shared_once ON shared_expenses(source_expense_id,circle_id);
+
+CREATE TABLE IF NOT EXISTS invoice_links (
+  token uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id text NOT NULL,
+  issued timestamptz NOT NULL DEFAULT now(),
+  expires timestamptz NOT NULL DEFAULT now() + interval '7 days',
+  entries jsonb NOT NULL CHECK (jsonb_array_length(entries)>0)
+);
+CREATE INDEX IF NOT EXISTS invoice_owner ON invoice_links(owner_id,expires);
