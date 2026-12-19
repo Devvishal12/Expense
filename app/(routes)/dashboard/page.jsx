@@ -79,7 +79,7 @@ function Overview({userId}){
       </section>
     </div>
     <section className="box">
-      <div className="flex justify-between gap-3"><h2>Group spending</h2><Link className="text-sm" href="/dashboard/groups">Open groups ↗</Link></div>
+      <div className="flex justify-between gap-3"><h2>Group spending</h2><Link className="inline-flex items-center gap-1 text-sm" href="/dashboard/groups">Open groups <ArrowUpRight size={15}/></Link></div>
       <div className="tiles mt-4">
         {totals.map(g=><Link key={g.id} className="inset" href={'/dashboard/groups?g='+g.id}>
           <p className="flex items-center gap-2"><Users size={16}/>{g.title}</p>
