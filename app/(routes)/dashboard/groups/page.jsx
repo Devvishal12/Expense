@@ -2,7 +2,7 @@ import { auth } from '@clerk/nextjs/server'
 import Link from 'next/link'
 import { database } from '@/lib/database'
 import { circles } from '@/lib/ledger.mjs'
-import { Form, Invite, SetupDialog } from './Forms'
+import { Form, Invite, SetupDialog, DeleteGroup } from './Forms'
 
 const rupees = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'})
 const date = new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})
@@ -39,7 +39,10 @@ async function Diary({group,account}) {
   return <>
     <section data-group={id} data-count={rows.length} data-latest={rows.reduce((max,r)=>Math.max(max,r.id),0)} className="relative isolate overflow-hidden rounded-2xl bg-zinc-900 px-5 py-6 text-white sm:px-8 sm:py-7">
       <div aria-hidden className="pointer-events-none absolute -right-14 top-1/2 -z-10 size-64 -translate-y-1/2 rounded-full border border-white/10 shadow-[0_0_0_38px_#ffffff06,0_0_0_78px_#ffffff05,0_0_0_118px_#ffffff04]"/>
-      <p className="flex items-center gap-2 text-sm text-zinc-300"><Wallet size={17}/> Total shared spending</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm text-zinc-300"><Wallet size={17}/> Total shared spending</p>
+        {creator && <DeleteGroup group={id} title={title}/>}
+      </div>
       <h2 className="my-3 break-words text-3xl font-semibold tracking-tight sm:text-4xl">{rupees.format(total/100)}</h2>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-zinc-300">
         <span className="break-all font-medium text-white">{title}</span>

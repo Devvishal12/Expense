@@ -18,15 +18,18 @@ export async function updateGroup(previous, form) {
       case 'invite': await account.invite(group); break
       case 'share': await account.share(group,{name:get('name'),amount:get('amount')}); break
       case 'unshare': await account.unshare(group,get('expense')); break
+      case 'deleteGroup': await account.deleteGroup(group,get('confirmation')); break
       case 'remove': await account.remove(group,get('member')); break
       default: return 'Unknown action'
     }
   } catch (error) {
+    if (get('action') === 'deleteGroup') return 'Could not delete this group. Check the name and refresh.'
     if (get('action') === 'join') return error.code === '23505'
       ? 'Already a member or nickname taken.' : 'Check your invite code. It may have expired or been used.'
     return 'Could not save. Check your details and refresh.'
   }
   revalidatePath('/dashboard/groups')
+  if (get('action') === 'deleteGroup') redirect('/dashboard/groups')
   if (target) redirect('/dashboard/groups?g='+target.circle_id)
   return ''
 }

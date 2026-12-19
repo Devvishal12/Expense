@@ -1,7 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { useActionState, useState } from 'react'
 import { updateGroup } from './actions'
@@ -44,6 +44,49 @@ export function SetupDialog({children,activeId}) {
       <DialogTitle>Create or join a group</DialogTitle>
       <DialogDescription>Members can see the full group history. Personal budgets stay private.</DialogDescription>
       {children}
+    </DialogContent>
+  </Dialog>
+}
+
+export function DeleteGroup({group,title}) {
+  const [open,setOpen] = useState(false)
+  const [confirmation,setConfirmation] = useState('')
+  const [error,submit,pending] = useActionState(updateGroup,'')
+  function toggle(next) {
+    if (pending) return
+    setConfirmation('')
+    setOpen(next)
+  }
+
+  return <Dialog open={open} onOpenChange={toggle}>
+    <DialogTrigger className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-zinc-200 hover:bg-white/10 hover:text-rose-200">
+      <Trash2 size={16}/> Delete group
+    </DialogTrigger>
+    <DialogContent>
+      <DialogTitle className="break-all">Delete “{title}”?</DialogTitle>
+      <DialogDescription>
+        This permanently deletes the group, its shared expenses and invite code for everyone.
+        Personal budgets and expenses stay private and intact. This cannot be undone.
+      </DialogDescription>
+      <form action={submit} className="space-y-4">
+        <input type="hidden" name="action" value="deleteGroup"/>
+        <input type="hidden" name="group" value={group}/>
+        <label className="block text-sm">
+          Type <strong className="break-all whitespace-pre-wrap">{title}</strong> to confirm
+          <input required autoComplete="off" name="confirmation" maxLength={60}
+            className="mt-2 w-full rounded-lg border border-stone-300 p-3"
+            value={confirmation} onChange={e=>setConfirmation(e.target.value)}/>
+        </label>
+        {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+        <div className="flex flex-wrap justify-end gap-2 text-sm font-medium">
+          <button type="button" disabled={pending} onClick={()=>toggle(false)}
+            className="min-h-11 cursor-pointer rounded-lg border px-4">Cancel</button>
+          <button disabled={pending || confirmation.trim()!==title}
+            className="min-h-11 cursor-pointer rounded-lg bg-rose-700 px-4 text-white disabled:cursor-not-allowed disabled:opacity-40">
+            {pending?'Deleting…':'Delete permanently'}
+          </button>
+        </div>
+      </form>
     </DialogContent>
   </Dialog>
 }
