@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useState} from 'react'
+import MoneyWrapped from './_components/MoneyWrapped'
 import GroupGlobe from './_components/GroupGlobe'
 import {useUser} from '@clerk/nextjs'
 import {Plus,Trash2,ArrowUpRight,Users} from 'lucide-react'
@@ -57,6 +58,7 @@ function Overview({userId}){
         select={b=>{setDay(null);setFilter(b);setAll(false)}}/>
       <Calendar data={data} anchor={anchor} day={day} choose={choose}/>
     </div>
+    <MoneyWrapped rows={data}/>
     <div className="lower">
       <Assistant key={[period,dateKey(anchor),view.spent,budgets.length,data.length].join('-')} view={view} budgets={budgets} period={period} anchor={anchor}/>
       <Breakdown view={view}/>

@@ -1,0 +1,42 @@
+.banner{--ink2:#dfcfff;--paper:#221d37;--accent:#8c61ff;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 20px;border-radius:22px;background:linear-gradient(110deg,#372454,#181626 60%,#211737);border:1px solid #594778;color:white}
+.banner>div{margin-right:auto}
+.banner>div b{font-size:20px;letter-spacing:-.05em}
+.banner>div p{font-size:13px;color:#dbcff2}
+.banner>button,.banner>select{border-radius:30px;padding:0 16px;min-height:44px;font-size:14px}
+.banner>select{background:#29223d;color:white;border:1px solid #6e608e;max-width:100%;min-width:0}
+.banner>button{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;background:#ded2ff;color:#211735}
+.banner>button:hover{background:white}
+.banner>.art{width:64px;animation:spin 24s linear infinite}
+.story[open]{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;background:var(--paper);color:var(--ink2);transition:background .4s;overflow:auto;font-variant-numeric:tabular-nums}
+.story::backdrop{background:#101014}
+:global(body):has(.story[open]){overflow:hidden}
+.frame{margin:auto;width:min(100%,660px);min-height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 20px max(14px,env(safe-area-inset-bottom))}
+.progress,.frame header,.frame footer,.stat,.bar div{display:flex;align-items:center;gap:6px}
+.progress span{flex:1;background:#0002;border-radius:5px;overflow:hidden}
+.progress i,.bar i{display:block;background:var(--ink2);height:4px}
+.fill{animation:advance 7s linear forwards;animation-play-state:var(--motion)}
+.frame header{margin-top:8px}
+.frame header b{margin-right:auto}
+.frame button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:inherit;background:#ffffff40}
+.frame button:hover{background:#ffffff90}
+.frame button:disabled{opacity:.3}
+.frame footer,.stat,.bar div{justify-content:space-between}
+.frame footer button:last-child{background:var(--ink2);color:var(--paper)}
+.frame article{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3dvh;padding:16px 0;touch-action:pan-y;animation:enter .55s both}
+.frame .art{width:min(34dvh,65vw,340px);animation:spin 14s linear infinite;animation-play-state:var(--motion)}
+.copy{width:100%;text-align:center;overflow-wrap:anywhere}
+.copy>strong{display:block;font-size:clamp(36px,12vmin,92px);line-height:1;letter-spacing:-.065em;font-weight:900;margin:12px 0;animation:enter .65s .1s both}
+.copy>b{text-transform:uppercase;letter-spacing:.1em;font-size:14px}
+.copy>p{font-size:clamp(16px,3vmin,22px);font-weight:500;margin-bottom:15px}
+.bar,.stat{margin:8px auto;max-width:440px}
+.stat{border-top:1px solid #0003;padding-top:6px;text-align:right}
+.stat span{flex-shrink:0}
+.bar div{font-weight:650;font-size:14px}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar i{height:9px;border-radius:10px;transform-origin:left;animation:grow 1s .25s both}
+@keyframes enter{from{opacity:0;transform:translateY(28px) scale(.85) rotate(-4deg)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes advance{to{width:100%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:560px){.banner{padding:12px;gap:8px}.banner>.art{width:42px}.banner>select,.banner>button{padding:0 8px;flex:1 1 42%;font-size:13px}.banner>div p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.banner .art,.frame article,.copy>strong,.bar i{animation:none}.story[open]{transition:none}}
