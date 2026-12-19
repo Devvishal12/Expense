@@ -26,12 +26,31 @@ void main() {
     }
 
     await snap('Home');
-    expect(find.text('₹18,420'), findsOneWidget);
+    await t.tap(find.text('Weekly'));
+    await t.pumpAndSettle();
+    expect(find.text('₹2,450'), findsOneWidget);
+    await t.tap(find.text('Monthly'));
+    await t.pumpAndSettle();
+    expect(find.text('₹18,420'), findsWidgets);
+    await t.drag(find.byType(ListView).first, const Offset(0, -700));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Money Wrapped'));
     await t.tap(find.text('Money Wrapped'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 450));
+    await t.tap(find.byTooltip('Pause'));
     await snap('Wrapped');
+    for (int i = 0; i < 5; i++) {
+      await t.tap(find.byTooltip('Next'));
+      await t.pumpAndSettle();
+    }
+    await t.tap(find.byTooltip('Replay'));
+    await t.pumpAndSettle();
     await t.tap(find.byIcon(Icons.close));
     await t.pumpAndSettle();
-    for (final name in ['Groups', 'Budgets', 'Activity']) {
+    await t.drag(find.byType(ListView).first, const Offset(0, 1200));
+    await t.pumpAndSettle();
+    for (final name in ['Groups', 'Budgets', 'Analytics', 'Transactions']) {
       await t.tap(find.text(name).last);
       await snap(name);
     }
@@ -42,8 +61,8 @@ void main() {
     await t.tap(find.text('Save expense'));
     await t.pumpAndSettle();
     expect(find.text('Petrol'), findsOneWidget);
-    await t.tap(find.text('Home'));
+    await t.tap(find.text('Personal'));
     await t.pumpAndSettle();
-    expect(find.text('₹18,570'), findsOneWidget);
+    expect(find.text('₹18,570'), findsWidgets);
   });
 }
