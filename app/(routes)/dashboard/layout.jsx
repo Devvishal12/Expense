@@ -1,3 +1,4 @@
+import CloudLive from './CloudLive'
 import '@fontsource-variable/inter'
 import './dashboard.css'
 import SideNav from './_components/SideNav'
@@ -8,6 +9,7 @@ export default function Layout({children}) {
     <SideNav/>
     <div className="min-w-0 flex-1">
       <DashboardHeader/>
+      <CloudLive/>
       {children}
     </div>
   </div>

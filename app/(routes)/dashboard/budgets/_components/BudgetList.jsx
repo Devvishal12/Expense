@@ -12,10 +12,11 @@ function BudgetList() {
 
   useEffect(() => {
     if (user) getBudgetlist();
+    const reload=()=>getBudgetlist(true); window.addEventListener('ledger-refresh',reload);return ()=>window.removeEventListener('ledger-refresh',reload)
   }, [user]);
 
-  const getBudgetlist = async () => {
-    setIsLoading(true);
+  const getBudgetlist = async (quiet) => {
+    if(!quiet)setIsLoading(true);
     try {
       const result = await api.budgets();
       setBudgetList(result);

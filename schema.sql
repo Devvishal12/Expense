@@ -40,3 +40,12 @@ CREATE TABLE IF NOT EXISTS assistant_usage (
   requests integer NOT NULL
 );
 ALTER TABLE circle_members ADD COLUMN IF NOT EXISTS city varchar(60);
+
+CREATE TABLE IF NOT EXISTS mobile_ledgers (
+ owner_id text PRIMARY KEY, version bigint NOT NULL DEFAULT 0, data jsonb NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS mobile_access (
+ digest text PRIMARY KEY, owner_id text NOT NULL, sid text NOT NULL,
+ pairing boolean NOT NULL, expires timestamptz NOT NULL, checked timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS mobile_expiry ON mobile_access(expires);

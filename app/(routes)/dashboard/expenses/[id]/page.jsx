@@ -24,10 +24,11 @@ function ExpensesScreen({ params: route }) {
       getBudgetInfo();
       getExpensesList();
     }
+    const reload=()=>{getBudgetInfo(true);getExpensesList()};window.addEventListener('ledger-refresh',reload);return ()=>window.removeEventListener('ledger-refresh',reload)
   }, [user, params]);
 
-  const getBudgetInfo = async () => {
-    setIsLoading(true);
+  const getBudgetInfo = async (quiet) => {
+    if(!quiet)setIsLoading(true);
     try {
       const result = await api.budgets(params.id);
       setBudgetInfo(result[0]);

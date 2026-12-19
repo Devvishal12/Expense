@@ -40,7 +40,7 @@ function Overview({userId}){
       setError(false)
     } catch { setError(true) }
   }
-  useEffect(()=>{refresh()},[])
+  useEffect(()=>{refresh();window.addEventListener('ledger-refresh',refresh);return ()=>window.removeEventListener('ledger-refresh',refresh)},[])
   async function remove(e){
     if(!window.confirm(e.shared.length?'Delete this expense and its group shares?':'Delete this expense?'))return
     try{await api.removeExpense(e.id);await refresh();toast.success('Expense deleted')}
