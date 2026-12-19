@@ -28,3 +28,12 @@ test('Changes on other devices survive imports and stale edits',()=>{
  assert.equal(doc.goal.name,'Bike')
  assert.equal(doc.limits[7],123)
 })
+test('A member cannot set or import a budget for a group they do not administer',()=>{
+ const doc=empty(),admins=new Set(['7'])
+ assert.throws(()=>apply(doc,{kind:'limit',id:9,value:500,previous:null,admin:true},admins))
+ assert.equal(apply(doc,{kind:'import',value:{limits:{9:500}}},admins).skipped,1)
+ assert.deepEqual(doc.limits,{})
+ apply(doc,{kind:'limit',id:7,value:500,previous:null},admins)
+ assert.ok(apply(doc,{kind:'limit',id:7,value:300,previous:null},admins).conflict)
+ assert.equal(doc.limits[7],500)
+})

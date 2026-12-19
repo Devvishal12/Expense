@@ -13,24 +13,31 @@ export async function websitePaisa(expected,op=null){
    await db.query('INSERT INTO website_paisa(owner_id) VALUES ($1) ON CONFLICT DO NOTHING',[userId])
   }
   const {rows:[row]}=await db.query('SELECT payload,revision FROM website_paisa WHERE owner_id=$1'+(op?' FOR UPDATE':''),[userId])
-  if(!row)return {revision:0,notes:[],limits:{}}
-  const doc=row.payload
-  let revision=Number(row.revision),result={}
-  const membership=new Set()
-  if(Object.keys(doc.limits).length||op?.kind==='import'||op?.kind==='limit'){
-   const {rows}=await db.query('SELECT circle_id FROM circle_members WHERE member_id=$1',[userId])
-   for(const r of rows)membership.add(String(r.circle_id))
-  }
+  const doc=row?.payload??{notes:[],limits:{}}
+  let revision=Number(row?.revision??0),result={}
   if(op){
-   result=applyWebsiteChange(doc,op,membership)
+   const admins=new Set()
+   if(op.kind==='limit'||op.kind==='import'){
+    const {rows}=await db.query(`SELECT c.id FROM circles c
+     JOIN circle_members m ON m.circle_id=c.id
+     WHERE c.owner_id=$1 AND m.member_id=$1 FOR SHARE OF c,m`,[userId])
+    for(const r of rows)admins.add(String(r.id))
+   }
+   result=applyWebsiteChange(doc,op,admins)
    if(!result.conflict){
     await db.query('UPDATE website_paisa SET payload=$2, revision=revision+1 WHERE owner_id=$1',[userId,JSON.stringify(doc)])
     revision++
    }
-   await db.query('COMMIT')
   }
-  return {...result,revision,notes:doc.notes,goal:doc.goal??null,
-   limits:Object.fromEntries(Object.entries(doc.limits).filter(([id])=>membership.has(id)))}
+  // Project only the owner's limit for each group this viewer still belongs to.
+  const {rows:shared}=await db.query(`SELECT c.id,
+    p.payload->'limits'->(c.id::text) AS amount
+    FROM circle_members m JOIN circles c ON c.id=m.circle_id
+    JOIN website_paisa p ON p.owner_id=c.owner_id
+    WHERE m.member_id=$1`,[userId])
+  const limits=Object.fromEntries(shared.filter(r=>Number.isSafeInteger(r.amount)&&r.amount>0).map(r=>[r.id,r.amount]))
+  if(op)await db.query('COMMIT')
+  return {...result,revision,notes:doc.notes,goal:doc.goal??null,limits}
  }catch(e){
   if(op)await db.query('ROLLBACK')
   throw e

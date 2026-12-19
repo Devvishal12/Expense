@@ -43,7 +43,7 @@ async function Diary({group,account}) {
       {creator&&<a className="press" href="#invite">Invite</a>}
       <Export id={id}/>{creator&&<DeleteGroup group={id} title={title}/>}
     </div>
-    <div className="duo detail"><div className="stack"><Stats id={id} spent={total}/>
+    <div className="duo detail"><div className="stack"><Stats id={id} spent={total} admin={creator}/>
         <section className={panel}>
           <div className="flex flex-wrap gap-2 justify-between"><h2 className="font-semibold">Recent expenses</h2>
             <span className="inline-flex items-center gap-2 text-xs text-zinc-600 before:size-1.5 before:rounded-full before:bg-emerald-600">Auto-updating</span></div>
@@ -107,7 +107,7 @@ export default async function Groups({searchParams}) {
       {groups.length===0 ? <>
         <p className="text-zinc-600">Share expenses with family and friends. Your personal budgets stay private.</p>
         <Setup initial/>
-      </> : !g && <Board groups={stats.map(({id,title,members})=>({id,title,members,spent:Math.round(Number(totals.rows.find(r=>r.circle_id===id)?.spent||0)*100)}))}/>}
+      </> : !g && <Board groups={stats.map(({id,title,members})=>({id,title,members,admin:groups.some(g=>g.id===id&&g.creator),spent:Math.round(Number(totals.rows.find(r=>r.circle_id===id)?.spent||0)*100)}))}/>}
       {active ? <Diary key={active.id} group={active} account={account}/> : g && <p>Group unavailable.</p>}
     </div>
   </main>
