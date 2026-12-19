@@ -37,8 +37,8 @@ export default function Assistant({view,budgets,anchor,period}){
       <button disabled={busy||!draft.trim()} aria-label="Send question"><Send size={17}/></button>
     </form>
   }
-  const answer=<div aria-live="polite" className="text-sm leading-relaxed break-words">
-    {busy?'Checking your spending…':reply?.error || reply?.answer || (reply?.fallback?'AI unavailable. Calculated summary: '+reply.fallback:recap)}
+  const answer=<div data-status={reply?.reason} aria-live="polite" className="text-sm leading-relaxed break-words">
+    {busy?'Checking your spending…':reply?.error || reply?.answer || (reply?.fallback?'AI unavailable. Calculated locally: '+reply.fallback:recap)}
   </div>
   const notice=<small>AI uses your question and spending totals via Vercel AI Gateway and Google. Avoid sensitive details. 20 requests/day.</small>
   const summary=<button onClick={()=>send('Summarize my spending and suggest one practical step.')} disabled={busy} className="text-xs font-medium text-blue-400 hover:underline">Generate AI summary</button>
