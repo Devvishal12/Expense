@@ -61,7 +61,7 @@ export default function DashboardHeader() {
           <small className="block truncate">{user?.primaryEmailAddress?.emailAddress}</small>
         </div>
       </div>
-      <button className="tool" onClick={change} title={light?'Dark mode':'Light mode'}>{light?<Moon size={18}/>:<Sun size={18}/>}</button>
+      <button className="tool raisedAction" onClick={change} title={light?'Dark mode':'Light mode'}>{light?<Moon size={18}/>:<Sun size={18}/>}</button>
       <Notifications/>
       <span data-mode={light?'light':'dark'} hidden/>
     </div>

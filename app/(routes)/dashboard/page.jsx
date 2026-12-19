@@ -61,7 +61,7 @@ function Overview({userId}){
       <section className="box" id="transactions">
         <div className="flex items-center justify-between gap-2">
           <h2>{day||filter?'Transactions':'Recent transactions'}</h2>
-          <Link className="tool" href="/dashboard/budgets" title="Choose a budget to add an expense"><Plus size={17}/></Link>
+          <Link className="tool raisedAction" href="/dashboard/budgets" title="Choose a budget to add an expense"><Plus size={17}/></Link>
         </div>
         {(day||filter) && <button className="pill mini mt-2" onClick={()=>choose(anchor)}>{day??filter.label} · Clear filter ×</button>}
         {!shown.length && <p className="muted py-8 text-sm">No expenses here yet. Choose a budget to add one.</p>}

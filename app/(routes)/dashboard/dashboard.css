@@ -193,13 +193,66 @@ body:has(.workspace) [data-slot=dialog-content]{background:var(--panel);border-c
 .workspace .pill.iconOnly{width:34px;min-height:34px;padding:0}
 :is(.workspace,body:has(.workspace) [data-slot=dialog-content]) .pill.danger{color:#e85b66}
 body:has(.workspace) [data-slot=dialog-content] .pill.destructive{color:white;background:#bf2544}
-:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) :is(.pill,.groupTab,.tool):not(:disabled):hover{
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) :is(.pill,.groupTab,.tool):not(.raisedAction):not(:disabled):hover{
   filter:brightness(1.13);box-shadow:var(--lift),inset 0 0 0 1px var(--rim)
 }
-:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) :is(button.pill,.groupTab,button.tool,.navLink,.dates button,.segments button):not(:disabled):active{
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) :is(button.pill,.groupTab,button.tool,.navLink,.dates button,.segments button):not(.raisedAction):not(:disabled):active{
   transform:translateY(1px);box-shadow:inset 0 2px 5px #0003
 }
 :is(.workspace,body:has(.workspace) [data-slot=dialog-content]) button:disabled{cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){
   .workspace :is(.tool,.pill,.navLink,.groupTab,.segments button){transition:none}
+}
+
+/* Directional edges only on opted-in actions. */
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) :is(.pill,.tool).raisedAction {
+  --depth:4px;
+  --edge-tone:color-mix(in srgb,var(--blue) 65%,#17254b);
+  --face-tone:color-mix(in srgb,var(--blue) 84%,white);
+  --text-tone:#07182f;
+  --offset:0px;
+  --rotation:0deg;
+  --distance:calc(var(--depth) - var(--offset));
+  background:radial-gradient(ellipse at 24% 0%,#ffffff2e,transparent 70%),var(--face-tone);
+  color:var(--text-tone);
+  border:1px solid color-mix(in srgb,var(--edge-tone) 75%,black);
+  border-radius:15px;
+  font-weight:600;
+  box-shadow:inset 1px 1px 0 #ffffff42,
+    1px 1px var(--edge-tone),
+    var(--distance) var(--distance) var(--edge-tone),
+    3px 7px 12px #0002;
+  transform:perspective(420px) translate(var(--offset),var(--offset)) rotateX(var(--rotation));
+  transition:transform .15s ease-out,box-shadow .15s ease-out,filter .15s;
+  touch-action:manipulation;
+}
+.workspace:has([data-mode=light]) .raisedAction.pill,
+body:has(.workspace [data-mode=light]) [data-slot=dialog-content] .raisedAction.pill {
+  --face-tone:#bad5ff;
+}
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) .tool.raisedAction {
+  --depth:2px;
+  --face-tone:var(--face);
+  --text-tone:var(--ink);
+  --edge-tone:color-mix(in srgb,var(--line),var(--dim) 30%);
+  border-radius:50%;
+}
+@media (hover:hover) {
+  :is(.workspace,body:has(.workspace) [data-slot=dialog-content]) .raisedAction:not(:disabled):hover {
+    --offset:-1px;
+    --rotation:4deg;
+    filter:brightness(1.07);
+  }
+}
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) .raisedAction:not(:disabled):active {
+  --offset:calc(var(--depth) - 1px);
+  --rotation:0deg;
+  filter:brightness(.96);
+  transition-duration:60ms;
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.workspace,body:has(.workspace) [data-slot=dialog-content]) .raisedAction:is(.pill,.tool) {
+    transform:none;
+    transition:none;
+  }
 }

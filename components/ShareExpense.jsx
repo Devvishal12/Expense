@@ -67,7 +67,7 @@ export default function ShareExpense({expense,groups,refresh}) {
         <Link key={g.id} className="text-sm text-teal-800 underline" href={'/dashboard/groups?g='+g.id}>Shared with {g.title} · #{g.id}</Link>)}
       {groups?.length && !available.length ? <p>Shared with all your current groups.</p> :
         <GroupPicker groups={available} value={target} onChange={setTarget}/>}
-      <button disabled={!target || busy} onClick={send} className="pill primaryPill disabled:opacity-40">{busy?'Sharing…':'Share expense'}</button>
+      <button disabled={!target || busy} onClick={send} className="pill primaryPill raisedAction disabled:opacity-40">{busy?'Sharing…':'Share expense'}</button>
     </DialogContent>
   </Dialog>
 }

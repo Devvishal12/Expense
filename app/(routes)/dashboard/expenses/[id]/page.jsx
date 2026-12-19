@@ -125,7 +125,7 @@ function ExpensesScreen({ params: route }) {
           <GroupPicker groups={groups} value={group} onChange={setGroup} privateOption/>
           <Button disabled={saving}
             type="submit"
-            className="pill primaryPill bg-indigo-600 text-white hover:bg-indigo-700"
+            className="pill primaryPill raisedAction bg-indigo-600 text-white hover:bg-indigo-700"
           >
             {saving ? 'Saving…' : group ? 'Add & share' : 'Add Expense'}
           </Button>

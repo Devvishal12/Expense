@@ -91,7 +91,7 @@ function CreateBudget({ refreshData }) {
         <DialogFooter className="mt-6">
           <DialogClose asChild>
             <Button
-              className="pill primaryPill w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
+              className="pill primaryPill raisedAction w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
               disabled={!name || !amount}
               onClick={onCreateBudget}
             >

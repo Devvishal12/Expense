@@ -15,7 +15,7 @@ export function Form({action,group,children,label,confirmText}) {
     <input type="hidden" name="group" value={group ?? ''}/>
     <fieldset disabled={pending} className={(action==="share"?"grid gap-3 @lg:grid-cols-[minmax(0,1fr)_8rem_auto] ":action==="create"||action==="join"?"grid gap-2 ":"flex flex-wrap gap-2 ")+"items-center text-sm disabled:opacity-60 [&_input]:p-3 [&_input]:border [&_input]:rounded-lg [&_input]:min-w-0 [&_input]:w-full [&_input]:border-stone-300 [&_input]:bg-white"}>
       {children}
-      <button className={confirmText ? 'pill mini danger' : 'pill primaryPill'}>{pending?'Saving…':label}</button>
+      <button className={confirmText ? 'pill mini danger' : action==='invite' ? 'pill primaryPill' : 'pill primaryPill raisedAction'}>{pending?'Saving…':label}</button>
     </fieldset>
     {error && <p role="alert" className="text-rose-700 text-sm">{error}</p>}
   </form>
@@ -37,7 +37,7 @@ export function SetupDialog({children,activeId}) {
   const path=useSearchParams().toString()
   useEffect(()=>setOpen(false),[path,activeId])
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger className="pill flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium hover:bg-stone-100">
+    <DialogTrigger className="pill raisedAction flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium hover:bg-stone-100">
       <Plus size={16}/> Create or join
     </DialogTrigger>
     <DialogContent className="max-h-[90dvh] overflow-y-auto">
