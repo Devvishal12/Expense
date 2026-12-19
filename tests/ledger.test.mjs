@@ -132,3 +132,15 @@ test('only the creator can delete a confirmed group, preserving personal data an
   assert.deepEqual(kept.shared,[])
   await assert.rejects(owner.deleteGroup(g,'Home'))
 })
+
+test('overview keeps contributions and group spending separate',async()=>{
+  const a=circles(db,'viewer1'), b=circles(db,'viewer2')
+  const {circle_id:g}=await a.create('Diary','A')
+  await b.join((await a.invite(g)).invite,'B')
+  await a.share(g,data)
+  await b.share(g,data)
+  const [group]=await ledger(db,'viewer1').groupTotals()
+  assert.equal(Number(group.total),200.5)
+  assert.equal(Number(group.mine),100.25)
+  assert.deepEqual(await ledger(db,'outsider').groupTotals(),[])
+})

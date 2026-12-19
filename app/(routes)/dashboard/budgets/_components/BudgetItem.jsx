@@ -20,8 +20,8 @@ import { Pencil, Trash2 } from 'lucide-react';
 
 function BudgetItem({ budget, isLoading = false, refreshData }) {
   const Skeleton = () => (
-    <div className="p-5 border border-gray-200 rounded-lg bg-white animate-pulse">
-      <div className="flex items-center justify-between gap-4">
+    <div className="budgetCard p-5 border border-gray-200 rounded-lg bg-white animate-pulse">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-gray-200 rounded-full" />
           <div className="space-y-2">
@@ -80,8 +80,8 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
   return (
     <div className="relative">
       <NextLink href={`/dashboard/expenses/${budget?.id}`} className="block">
-        <div className="p-5 border border-gray-200 rounded-lg bg-white hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between gap-4">
+        <div className="budgetCard p-5 border border-gray-200 rounded-lg bg-white hover:shadow-md transition-shadow">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="text-3xl p-3 bg-gray-100 rounded-full">{budget?.icon || '💰'}</div>
               <div>
@@ -96,7 +96,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
           <div className="mt-5">
             <div className="flex justify-between items-center gap-4 mb-3">
               <h2 className="text-xs text-gray-500">₹{budget.totalSpend || 0} Spent</h2>
-              <h2 className="text-xs text-gray-500">₹{(budget.amount || 0) - (budget.totalSpend || 0)} Remaining</h2>
+              <h2 className="text-xs text-gray-500">₹{Number((Number(budget.amount) - Number(budget.totalSpend || 0)).toFixed(2))} Remaining</h2>
             </div>
             <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
               <div
@@ -107,7 +107,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
           </div>
         </div>
       </NextLink>
-      <div className="absolute top-2 right-2 flex gap-2">
+      <div className="absolute top-1 right-2 flex gap-2">
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="ghost" size="sm" className="text-gray-600 hover:text-indigo-600">
@@ -117,7 +117,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
           <DialogContent className="bg-white rounded-lg shadow-md">
             <DialogHeader>
               <DialogTitle className="text-xl font-semibold text-gray-900">Edit Budget</DialogTitle>
-              <DialogDescription className="text-gray-600">
+              <DialogDescription asChild className="text-gray-600">
                 <div className="mt-5 space-y-4">
                   <Button
                     size="lg"

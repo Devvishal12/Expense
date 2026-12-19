@@ -63,9 +63,9 @@ function BarChartDashboard({ budgetList }) {
           </div>
           <ResponsiveContainer width="100%" height={400}>
             <BarChart data={normalizedBudgetList} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis dataKey="name" angle={-45} textAnchor="end" height={70} tick={{ fill: '#6b7280' }} />
-              <YAxis tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}K`} tick={{ fill: '#6b7280' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+              <XAxis dataKey="name" angle={-45} textAnchor="end" height={70} tick={{ fill: 'var(--dim)' }} />
+              <YAxis tickFormatter={(value) => `₹${value.toLocaleString('en-IN')}`} tick={{ fill: 'var(--dim)' }} />
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" height={36} />
               <Bar dataKey="amount" fill="#93c5fd" radius={[4, 4, 0, 0]} name="Total Budget" />

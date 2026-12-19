@@ -1,257 +1,100 @@
-"use client";
-import { useUser } from '@clerk/nextjs';
-import React, { useEffect, useState } from 'react';
-import Cardinfo from './_components/CardInfo';
-import ShareExpense, { useGroups } from '@/components/ShareExpense'
-import * as api from '@/app/actions';
-import BarChartDashboard from './_components/BarChartDashboard';
-import BudgetItem from './budgets/_components/BudgetItem';
-import { motion } from 'framer-motion';
-import { Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+'use client'
+import {useEffect,useState} from 'react'
+import {useUser} from '@clerk/nextjs'
+import {Plus,Trash2,ArrowUpRight,Users} from 'lucide-react'
+import Link from 'next/link'
+import dynamic from 'next/dynamic'
+import {toast} from 'sonner'
+import {Chart,Calendar,Breakdown,Insights} from './_components/Analytics'
+import {analyze,dateKey,indiaDate,format,money} from '@/lib/spending.mjs'
+import ShareExpense,{useGroups} from '@/components/ShareExpense'
+import BudgetItem from './budgets/_components/BudgetItem'
+import CreateBudget from './budgets/_components/CreateBudget'
+import * as api from '@/app/actions'
 
-function Dashboard() {
-  const { user } = useUser();
-  const groups = useGroups(user?.id);
-  const [budgetList, setBudgetList] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [expensesList, setExpensesList] = useState([]);
-  const [showAllExpenses, setShowAllExpenses] = useState(false); // State to toggle full expense list
+const Comparison=dynamic(()=>import("./_components/BarChartDashboard"),{ssr:false})
 
-  useEffect(() => {
-    if (user) {
-      getBudgetList();
-    }
-  }, [user]);
-
-  const getBudgetList = async () => {
-    setIsLoading(true);
-    try {
-      const result = await api.budgets();
-
-      setBudgetList(result);
-      await getRecentExpenses();
-    } catch (error) {
-      console.error('Error fetching budget list:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const getRecentExpenses = async () => {
-    try {
-      const result = await api.expenses();
-      setExpensesList(result); // Store full list
-    } catch (error) {
-      console.error('Error fetching recent expenses:', error);
-    }
-  };
-
-  const deleteExpense = async (expenseId) => {
-    if (expensesList.find(item=>item.id===expenseId)?.shared?.length &&
-        !window.confirm('Delete this expense and remove it from all shared groups?')) return
-    try {
-      await api.removeExpense(expenseId);
-      await getBudgetList();
-      toast.success('Expense deleted successfully');
-    } catch (error) {
-      toast.error('Failed to delete expense');
-    }
-  };
-
-  // Skeleton Components
-  const SkeletonCard = () => (
-    <div className="animate-pulse grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-      {[...Array(3)].map((_, i) => (
-        <div key={i} className="h-32 bg-gray-200 rounded-xl"></div>
-      ))}
-    </div>
-  );
-
-  const SkeletonBudgetItem = () => (
-    <div className="space-y-4">
-      {[...Array(3)].map((_, i) => (
-        <div key={i} className="animate-pulse">
-          <div className="h-24 bg-gray-200 rounded-xl"></div>
-        </div>
-      ))}
-    </div>
-  );
-
-  const SkeletonExpenseList = () => (
-    <div className="space-y-4">
-      {[...Array(3)].map((_, i) => (
-        <div key={i} className="animate-pulse">
-          <div className="h-16 bg-gray-200 rounded-xl"></div>
-        </div>
-      ))}
-    </div>
-  );
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="p-6 md:p-8 min-h-screen bg-gray-50"
-    >
-      {/* Header */}
-      <div className="mb-6">
-        {isLoading ? (
-          <div className="animate-pulse">
-            <div className="h-8 w-48 bg-gray-200 rounded"></div>
-            <div className="h-4 w-64 bg-gray-200 rounded mt-2"></div>
-          </div>
-        ) : (
-          <div>
-            <h2 className="font-bold text-3xl text-gray-800">
-              Hi, {user?.fullName} ✌️
-            </h2>
-            <p className="text-gray-600 mt-1">
-              Here's what's happening with your money. Let's manage your expenses!
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* Cards */}
-      {isLoading ? <SkeletonCard /> : <Cardinfo budgetList={budgetList} />}
-
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-        <div className="lg:col-span-2 space-y-6">
-          {/* Bar Chart */}
-          <BarChartDashboard budgetList={budgetList} />
-
-          {/* Recent Expenses */}
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Expenses</h3>
-            {isLoading ? (
-              <SkeletonExpenseList />
-            ) : expensesList.length > 0 ? (
-              <div className="space-y-4">
-                {/* Top 3 Expenses */}
-                {expensesList.slice(0, 3).map((expense, index) => (
-                  <motion.div
-                    key={expense.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex flex-wrap gap-2 justify-between items-center p-4 border border-gray-200 rounded-lg"
-                  >
-                    <div>
-                      <p className="font-medium text-gray-900">{expense.name}</p>
-                      <p className="text-sm text-gray-500">
-                        {new Date(expense.createdAt).toLocaleString()}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <p className="font-bold text-gray-900">₹{expense.amount}</p>
-                  <ShareExpense expense={expense} groups={groups} refresh={getRecentExpenses}/>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-red-500 hover:text-red-700"
-                        onClick={() => deleteExpense(expense.id)}
-                      >
-                        <Trash2 size={16} />
-                      </Button>
-                    </div>
-                  </motion.div>
-                ))}
-
-                {/* Remaining Expenses under "See More" */}
-                {expensesList.length > 3 && (
-                  <>
-                    {!showAllExpenses ? (
-                      <button
-                        className="text-indigo-600 hover:underline mt-2"
-                        onClick={() => setShowAllExpenses(true)}
-                      >
-                        See More ({expensesList.length - 3} more)
-                      </button>
-                    ) : (
-                      <>
-                        {expensesList.slice(3).map((expense, index) => (
-                          <motion.div
-                            key={expense.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="flex flex-wrap gap-2 justify-between items-center p-4 border border-gray-200 rounded-lg"
-                          >
-                            <div>
-                              <p className="font-medium text-gray-900">{expense.name}</p>
-                              <p className="text-sm text-gray-500">
-                                {new Date(expense.createdAt).toLocaleString()}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-4">
-                              <p className="font-bold text-gray-900">₹{expense.amount}</p>
-                  <ShareExpense expense={expense} groups={groups} refresh={getRecentExpenses}/>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-red-500 hover:text-red-700"
-                                onClick={() => deleteExpense(expense.id)}
-                              >
-                                <Trash2 size={16} />
-                              </Button>
-                            </div>
-                          </motion.div>
-                        ))}
-                        <button
-                          className="text-indigo-600 hover:underline mt-2"
-                          onClick={() => setShowAllExpenses(false)}
-                        >
-                          Show Less
-                        </button>
-                      </>
-                    )}
-                  </>
-                )}
-              </div>
-            ) : (
-              <p className="text-gray-500 text-center py-4">No expenses recorded yet.</p>
-            )}
-          </div>
-        </div>
-
-        {/* Budget Items */}
-        <div className="lg:col-span-1">
-          {isLoading ? (
-            <SkeletonBudgetItem />
-          ) : (
-            <div className="space-y-4">
-              {budgetList.length > 0 ? (
-                budgetList.map((budget, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                    <BudgetItem budget={budget} refreshData={getBudgetList} />
-                  </motion.div>
-                ))
-              ) : (
-                <div className="text-center py-12 bg-white rounded-xl shadow-md">
-                  <p className="text-gray-500">No budgets created yet</p>
-                  <button
-                    onClick={getBudgetList}
-                    className="mt-2 text-indigo-600 hover:underline"
-                  >
-                    Refresh
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </motion.div>
-  );
+export default function Dashboard(){
+  const {user}=useUser()
+  return user ? <Overview key={user.id} userId={user.id}/> : null
 }
 
-export default Dashboard;
+function Overview({userId}){
+  const groups=useGroups(userId)
+  const [info,setInfo]=useState(null)
+  const [error,setError]=useState(false)
+  const [period,setPeriod]=useState('Yearly')
+  const [anchor,setAnchor]=useState(null)
+  const [filter,setFilter]=useState(null)
+  const [day,setDay]=useState(null)
+  const [all,setAll]=useState(false)
+  async function refresh(){
+    try {
+      const [budgets,expenses,totals]=await Promise.all([api.budgets(),api.expenses(),api.groupTotals()])
+      const data=expenses.map(e=>({...e,paise:Math.round(Number(e.amount)*100),day:dateKey(indiaDate(e.createdAt))}))
+      setAnchor(old=>old??indiaDate(data[0]?.createdAt??Date.now()))
+      setInfo({budgets,data,totals})
+      setError(false)
+    } catch { setError(true) }
+  }
+  useEffect(()=>{refresh()},[])
+  async function remove(e){
+    if(!window.confirm(e.shared.length?'Delete this expense and its group shares?':'Delete this expense?'))return
+    try{await api.removeExpense(e.id);await refresh();toast.success('Expense deleted')}
+    catch{toast.error('Could not delete expense')}
+  }
+  if(error)return <button className="tool px-4" onClick={refresh}>Unable to load · Retry</button>
+  if(!info)return <p role="status" className="p-6">Loading your overview…</p>
+  const {budgets,data,totals}=info
+  const view=analyze(data,anchor,period)
+  const shown=day?data.filter(e=>e.day===day):filter?data.filter(e=>e.day>=filter.day&&e.day<filter.end):data
+  function choose(d,single=false){setAnchor(d);setDay(single?dateKey(d):null);setFilter(null);setAll(false)}
+  return <main className="overview">
+    <div className="feature" id="analytics">
+      <Chart view={view} period={period} setPeriod={p=>{setPeriod(p);choose(anchor)}} focus={filter}
+        select={b=>{setDay(null);setFilter(b);setAll(false)}}/>
+      <Calendar data={data} anchor={anchor} day={day} choose={choose}/>
+    </div>
+    <div className="lower">
+      <Insights view={view} budgets={budgets}/>
+      <Breakdown view={view}/>
+      <section className="box" id="transactions">
+        <div className="flex items-center justify-between gap-2">
+          <h2>{day||filter?'Transactions':'Recent transactions'}</h2>
+          <Link className="tool" href="/dashboard/budgets" title="Choose a budget to add an expense"><Plus size={17}/></Link>
+        </div>
+        {(day||filter) && <button className="mt-2 text-sm text-blue-400" onClick={()=>choose(anchor)}>{day??filter.label} · Clear filter ×</button>}
+        {!shown.length && <p className="muted py-8 text-sm">No expenses here yet. Choose a budget to add one.</p>}
+        {(all?shown:shown.slice(0,3)).map(e=><div key={e.id} className="transaction">
+          <Link className="min-w-0 flex-1" href={'/dashboard/expenses/'+e.budgetId}>
+            <p className="truncate text-sm">{e.name}</p>
+            <small className="block truncate">{format(indiaDate(e.createdAt),{day:'numeric',month:'short',year:'numeric'})} · {e.category}</small>
+          </Link>
+          <div className="text-right text-sm"><span>{money(e.paise)}</span>
+            <ShareExpense expense={e} groups={groups} refresh={refresh}/>
+          </div>
+          <button title="Delete expense" className="p-2 hover:text-rose-400" onClick={()=>remove(e)}><Trash2 size={15}/></button>
+        </div>)}
+        {shown.length>3 && <button className="mt-4 flex items-center gap-1 text-sm" onClick={()=>setAll(!all)}>{all?'Show less':'View all transactions'} <ArrowUpRight size={15}/></button>}
+      </section>
+    </div>
+    <section className="box">
+      <div className="flex justify-between gap-3"><h2>Group spending</h2><Link className="text-sm" href="/dashboard/groups">Open groups ↗</Link></div>
+      <div className="tiles mt-4">
+        {totals.map(g=><Link key={g.id} className="inset" href={'/dashboard/groups?g='+g.id}>
+          <p className="flex items-center gap-2"><Users size={16}/>{g.title}</p>
+          <strong>{money(Math.round(g.total*100))}</strong><small>Your contribution · {money(Math.round(g.mine*100))}</small>
+        </Link>)}
+        {!totals.length && <Link href="/dashboard/groups" className="muted text-sm">Create or join a group →</Link>}
+      </div>
+    </section>
+    <section id="budgets" className="box"><h2>My budgets ({budgets.length})</h2>
+      <p className="muted my-2">Total spend · {money(budgets.reduce((n,b)=>n+Math.round(b.totalSpend*100),0))}</p>
+      {budgets.length>0 && <details><summary className="cursor-pointer text-sm">Compare budgets and spending</summary><Comparison budgetList={budgets}/></details>}
+      <div className="tiles mt-4">
+        {budgets.map(b=><BudgetItem key={b.id} budget={b} refreshData={refresh}/>)}
+        <CreateBudget refreshData={refresh}/>
+      </div>
+    </section>
+  </main>
+}

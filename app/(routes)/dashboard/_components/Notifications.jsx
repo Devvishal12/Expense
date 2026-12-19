@@ -109,10 +109,10 @@ function Inbox({user}) {
   }
   const count=items.filter(e=>e.id>read).length
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger aria-label="Group notifications" className="relative ml-auto rounded-full bg-teal-50 text-teal-900 p-2 cursor-pointer">
+    <DialogTrigger aria-label="Group notifications" className="relative tool">
       <Bell size={20}/>
       {count>0 && <span className="absolute -right-1 -top-1 text-xs rounded-full px-1.5 bg-rose-600 text-white">{count}</span>}
-      {offline && <span className="text-xs">Reconnecting…</span>}
+      {offline && <span className="sr-only">Reconnecting…</span>}
     </DialogTrigger>
     <DialogContent className="max-h-[85vh] overflow-y-auto">
       <DialogTitle>Group notifications</DialogTitle>

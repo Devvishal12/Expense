@@ -41,3 +41,7 @@ export async function destinations() {
 export async function shareExpense(expense, group) {
   return (await account()).shareExpense(expense, group)
 }
+
+export async function groupTotals() {
+  return (await account()).groupTotals()
+}

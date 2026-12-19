@@ -46,7 +46,7 @@ function CreateBudget({ refreshData }) {
       <DialogContent className="bg-white rounded-lg shadow-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold text-gray-900">Create New Budget</DialogTitle>
-          <DialogDescription className="text-gray-600">
+          <DialogDescription asChild className="text-gray-600">
             <div className="mt-5 space-y-4">
               <Button
                 size="lg"

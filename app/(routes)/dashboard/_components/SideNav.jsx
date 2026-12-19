@@ -2,25 +2,26 @@
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
-import Image from 'next/image'
+import { SignOutButton } from '@clerk/nextjs'
 import Link from 'next/link'
-import { LayoutGrid, PanelLeft, PiggyBank, Users } from 'lucide-react'
+import { House, PanelLeft, Wallet, Users, LogOut, ChartNoAxesCombined, ReceiptText } from 'lucide-react'
 
 const links = [
+  ['Personal','/dashboard',House],
   ['Groups','/dashboard/groups',Users],
-  ['Personal','/dashboard',LayoutGrid],
-  ['Budgets','/dashboard/budgets',PiggyBank],
+  ['Budgets','/dashboard/budgets',Wallet],
+  ['Analytics','/dashboard#analytics',ChartNoAxesCombined],
+  ['Transactions','/dashboard#transactions',ReceiptText],
 ]
 
 export function Navigation({compact=false,mobile=false}) {
   const path = usePathname()
-  return <nav aria-label="Dashboard" className={mobile?'grid w-full grid-cols-3 md:hidden':'space-y-1'}>
-    {links.map(([label,href,Icon])=>{
+  return <nav aria-label="Dashboard" className={mobile?'grid grid-cols-3 md:hidden':'my-auto space-y-2'}>
+    {links.slice(0,mobile?3:links.length).map(([label,href,Icon])=>{
       const active=path===href || (label==='Budgets' && path.startsWith('/dashboard/expenses/'))
       return <Link key={href} href={href} aria-current={active?'page':undefined} title={label}
-        className={'flex min-h-11 items-center rounded-lg font-medium transition-colors hover:bg-stone-100 aria-[current=page]:bg-zinc-900 aria-[current=page]:text-white '+
-          (mobile?'justify-center gap-1 text-xs':compact?'justify-center text-sm':'gap-3 px-4 text-sm text-zinc-600')}>
-        <Icon size={mobile?16:18} aria-hidden/>
+        className={'navLink '+(mobile?'justify-center text-xs':compact?'justify-center':'px-4 text-sm')}>
+        <Icon size={mobile?16:19} strokeWidth={1.6} aria-hidden/>
         <span className={compact?'sr-only':''}>{label}</span>
       </Link>
     })}
@@ -28,18 +29,20 @@ export function Navigation({compact=false,mobile=false}) {
 }
 
 export default function SideNav(){
-  const [compact,setCompact]=useState(false)
-  return <aside className={'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-stone-200 bg-white px-3 md:flex '+(compact?'w-20':'w-56 lg:w-60')}>
-    <div className={'mb-5 flex items-center '+(compact?'flex-col py-3':'h-[72px] justify-between pl-3')}>
-      <Link href="/" className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight">
-        <Image src="/logo.svg" alt="" width={24} height={28} className="brightness-0"/>
-        <span className={compact?'sr-only':''}>Expense</span>
-      </Link>
-      <button type="button" aria-label={compact?'Expand sidebar':'Collapse sidebar'} aria-expanded={!compact}
-        onClick={()=>setCompact(!compact)} className="grid size-11 cursor-pointer place-items-center rounded-lg text-zinc-500 hover:bg-stone-100">
-        <PanelLeft size={18}/>
-      </button>
-    </div>
+  const [compact,setCompact]=useState(true)
+  return <aside className={'rail sticky top-4 hidden shrink-0 flex-col overflow-y-auto p-2 md:flex '+(compact?'w-[68px]':'w-52')}>
+    <Link href="/" className="navLink justify-center" title="Expense home">
+      <svg width="30" height="32" viewBox="0 0 30 32" fill="currentColor" aria-hidden>
+        <path d="M1 8 15 16 1 24ZM29 8 15 16 29 24Z"/>
+        <path opacity=".38" d="M1 8 15 0 29 8 15 16ZM1 24 15 16 29 24 15 32Z"/>
+        <path opacity=".55" d="M15 0 29 8 15 16ZM15 16 1 24 15 32Z"/>
+      </svg>
+      <span className={compact?'sr-only':''}>Expense</span>
+    </Link>
     <Navigation compact={compact}/>
+    <button className="navLink justify-center" title={compact?'Expand sidebar':'Collapse sidebar'} aria-expanded={!compact} onClick={()=>setCompact(!compact)}>
+      <PanelLeft size={18}/>{!compact && 'Collapse'}
+    </button>
+    <SignOutButton redirectUrl="/"><button className="navLink justify-center" title="Sign out"><LogOut size={18}/>{!compact && 'Sign out'}</button></SignOutButton>
   </aside>
 }

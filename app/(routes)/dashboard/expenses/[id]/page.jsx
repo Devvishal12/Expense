@@ -88,7 +88,7 @@ function ExpensesScreen({ params: route }) {
   if (!isLoading && !budgetInfo) return <Link href="/dashboard/budgets">Budget unavailable. Return to budgets</Link>
   return (
     <div className="p-6">
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex flex-wrap items-center gap-4 mb-6">
         <Link href="/dashboard/budgets">
           <Button variant="outline" className="flex items-center gap-2 border-gray-300 text-gray-700 hover:bg-gray-100">
             <ArrowLeft size={20} />
@@ -147,7 +147,7 @@ function ExpensesScreen({ params: route }) {
                     {new Date(expense.createdAt).toLocaleString()}
                   </p>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3">
                   <p className="font-bold text-gray-900">₹{expense.amount}</p>
                   <ShareExpense expense={expense} groups={groups} refresh={getExpensesList}/>
                   <Button
