@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><base href="$FLUTTER_BASE_HREF">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080809"><title>Expense · Mobile</title>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+html,body{height:100%;margin:0;background:#080809;color:white;font:15px system-ui}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at top,#1a273c,#08090c 78%)}
+main{width:min(100%,464px);height:100dvh;overflow:hidden;background:#080809;position:relative}
+@media(min-width:560px){main{height:min(94dvh,960px);border-radius:30px;box-shadow:0 0 0 1px #383940,0 18px 75px #0007}}
+#wait{position:absolute;inset:40% 0 auto;text-align:center}#wait img{border-radius:18px}
+</style></head><body><main id="app"><div id="wait"><img src="icon.png" width="68" alt=""><p>Opening Expense…</p></div></main>
+<script src="flutter_bootstrap.js" async></script></body></html>

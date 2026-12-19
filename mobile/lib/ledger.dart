@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 typedef RowData = Map<String, dynamic>;
 const types = ['Personal', 'Family', 'Trip', 'Recurring', 'Collection'];
@@ -30,9 +29,9 @@ int? calculate(String input) {
 }
 
 class Ledger {
-  final File? file;
+  final void Function(String)? save;
   RowData state;
-  Ledger({this.file})
+  Ledger({this.save, String? initial})
     : state = {
         'wallets': {'Cash': 0, 'Bank': 0, 'Savings': 0},
         'books': <RowData>[
@@ -46,8 +45,7 @@ class Ledger {
         'records': <RowData>[],
         'limits': [650000, 450000, 1000000, 400000],
       } {
-    if (file != null && file!.existsSync())
-      state = jsonDecode(file!.readAsStringSync());
+    if (initial != null) state = jsonDecode(initial);
   }
   List<RowData> get books => (state['books'] as List).cast<RowData>();
   List<RowData> get records => (state['records'] as List).cast<RowData>();
@@ -56,11 +54,7 @@ class Ledger {
     final before = jsonEncode(state);
     try {
       action();
-      if (file != null) {
-        final temp = File('${file!.path}.part');
-        temp.writeAsStringSync(jsonEncode(state), flush: true);
-        temp.renameSync(file!.path);
-      }
+      save?.call(jsonEncode(state));
     } catch (_) {
       state = jsonDecode(before);
       rethrow;

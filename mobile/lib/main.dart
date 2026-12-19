@@ -1,5 +1,6 @@
-import 'dart:io';
-import 'package:path_provider/path_provider.dart';
+import 'storage_native.dart'
+    if (dart.library.js_interop) 'storage_browser.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'ledger.dart';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -64,8 +65,7 @@ Widget line(Widget a, Widget b) => Row(children: [Expanded(child: a), b]);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    final dir = await getApplicationSupportDirectory();
-    runApp(Expense(Ledger(file: File('${dir.path}/records.json'))));
+    runApp(Expense(await openLedger()));
   } catch (_) {
     runApp(
       const MaterialApp(
@@ -161,7 +161,9 @@ class _Dashboard extends State<Dashboard> {
       setState(action);
     } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save. Check device storage.')),
+        const SnackBar(
+          content: Text('Could not save. Reload or check storage.'),
+        ),
       );
     }
   }
@@ -671,7 +673,12 @@ class _Dashboard extends State<Dashboard> {
       appBar: AppBar(
         backgroundColor: ink,
         title: txt(names[tab], 23, Colors.white, 7),
-        actions: [if (tab == 2) raised(Icons.add, 'Add record', add), space],
+        actions: [
+          if (kIsWeb && tab != 2)
+            Center(child: txt('Saved in this browser', 11, muted)),
+          if (tab == 2) raised(Icons.add, 'Add record', add),
+          space,
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'New record',

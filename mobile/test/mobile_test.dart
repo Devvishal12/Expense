@@ -1,3 +1,4 @@
+import 'package:expense_mobile/storage_native.dart';
 import 'dart:io';
 import 'package:expense_mobile/main.dart';
 import 'package:expense_mobile/ledger.dart';
@@ -14,7 +15,7 @@ void main() {
     final dir = Directory.systemTemp.createTempSync();
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/ledger.json');
-    final l = Ledger(file: file);
+    final l = fileLedger(file);
     l.books.add({
       'name': 'Home',
       'members': ['You', 'A', 'B'],
@@ -36,7 +37,7 @@ void main() {
       'split': ['You', 'A', 'B'],
       'cost': 101,
     });
-    final db = Ledger(file: file);
+    final db = fileLedger(file);
     expect(db.balance('Bank'), 499);
     db.post({
       'mode': 3,

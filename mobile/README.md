@@ -28,3 +28,7 @@ flutter run
 INR amounts are stored as integer paise. The app writes a local JSON snapshot in the application support directory via temporary file and rename. No app-level encryption, online accounts, invitations, remote backup, server sync, scheduled jobs or payment processing are included. Uninstalling may remove records. Use test data until device security and backup requirements are addressed.
 
 Regenerate the screen captures with `flutter test test/mobile_test.dart --dart-define=PREVIEW=true --update-goldens`.
+
+## Web
+
+Run bash vercel-build.sh from mobile and serve build/web at the domain root. Vercel uses the flutter-mobile branch with mobile as its project root. The browser uses localStorage per origin and profile. Clearing site data removes records. In case of simultaneous edits, reload the older tab before saving. Native builds keep their original device storage.
