@@ -36,3 +36,22 @@ test('An unclear correction cannot authorize the previous expense',()=>{
  for(const text of ['200 nahi 0','200 nahi -100','200 nahi 300.123','Car nahi Unknown','300 या 400','200 nahi 300 haan'])assert.equal(decision(text,draft),null,text)
  assert.equal(decision('हाँ',{...draft,unclear:true}),null)
 })
+import {editIntent,editPatch,edited,candidates,editReview} from '../lib/voice-expense.mjs'
+test('Saved edits distinguish new payments and require a real change',()=>{
+ const original={id:3,name:'Petrol',amount:'200.00',shared:[7],createdAt:'2026-01-02'}
+ const d={...draft,name:'Petrol',original,group:'keep'}
+ assert.equal(editIntent('आज 200 रुपये का पेट्रोल डलवाया'),false)
+ for(const q of ['पिछला खर्च बदलो','edit last expense','200 nahi 300 rupaye the'])assert.ok(editIntent(q))
+ assert.equal(edited(d),false)
+ assert.deepEqual(editPatch('पिछला खर्च 300 कर दो',d),{amount:'300.00'})
+ assert.deepEqual(editPatch('change last expense to 300',d),{amount:'300.00'})
+ assert.deepEqual(editPatch('change last expense group to Family',d),{group:9})
+ assert.deepEqual(editPatch('Car नहीं Family में',d),{group:9})
+ assert.equal(edited({...d,group:7}),false)
+ assert.equal(edited({...d,group:null}),true)
+ assert.match(editReview({...d,group:9},false),/Car.*Family/)
+ const rows=[original,{...original,id:4}]
+ assert.equal(candidates('edit petrol',rows).length,2)
+ assert.deepEqual(candidates('edit last petrol',rows),[original])
+ assert.equal(candidates('2000 nahi 3000',rows).length,0)
+})

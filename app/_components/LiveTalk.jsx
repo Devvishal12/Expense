@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import * as api from '@/app/actions'
 import ExpenseReview from './ExpenseReview'
-import {purchase,decision,review} from '@/lib/voice-expense.mjs'
+import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
 import {connectLive} from './geminiLive'
 import {converse} from '@/app/voice'
@@ -58,9 +58,33 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    else end('Voice unavailable.')
   })
  }
+ function selectExpense(s,list,row){
+  if(row.shared.some(id=>!list.groups.some(g=>g.id===id))){
+   s.draft=null;display(null);promptReview(s,hi?'इस ग्रुप की सदस्यता बदल गई है।':'Group membership has changed.');return
+  }
+  const draft={original:row,name:row.name,amount:row.amount,budget:row.budgetId,group:'keep',groups:list.groups,budgets:[]}
+  s.draft={...draft,...editPatch(list.command,draft)}
+  display(s.draft)
+  promptReview(s,editReview(s.draft,hi))
+ }
+ async function findSaved(s,q){
+  s.saving=true
+  try{
+   const [rows,groups]=await Promise.all([api.expenses(),api.destinations()])
+   if(s.ended)return
+   const options=candidates(q,rows)
+   if(!options.length){promptReview(s,hi?'ऐसा सेव किया हुआ खर्च नहीं मिला।':'No matching saved expense.');return}
+   const list={options,groups,command:q}
+   if(options.length===1)return selectExpense(s,list,options[0])
+   s.draft=list;display(list)
+   promptReview(s,(hi?'कौन सा खर्च? पहला, दूसरा या तीसरा बोलें। ':'Which expense? Say first, second or third. ')+options.slice(0,3).map((r,i)=>(i+1)+'. '+r.name+', ₹'+Number(r.amount)).join('. '))
+  }catch{end('Could not load saved expenses. Nothing changed.')}
+  finally{s.saving=false}
+ }
  async function expense(s,q,action){
   if(s.ended||s.saving)return true
   if(!s.draft){
+   if(editIntent(q)){await findSaved(s,q);return true}
    const parsed=purchase(q)
    if(!parsed)return false
    s.saving=true
@@ -74,7 +98,16 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    finally{s.saving=false}
   }else{
    const d=s.draft
-   const choice=action||decision(q,d)
+   if(d.options&&action!=='cancel'&&!/^(cancel|no|नहीं|रद्द करो|nahi|कैंसिल)$/.test(clean(q))){
+    const ordinal=['1|first|पहला|pehla','2|second|दूसरा|dusra','3|third|तीसरा|teesra'].findIndex(part=>new RegExp('^('+part+')( वाला| one)?$').test(clean(q)))
+    const row=d.options.find(r=>r.id===action?.id)||d.options[ordinal]||d.options.find(r=>String(r.id)===clean(q).replace(/^(id|नंबर) /,''))
+    if(row)selectExpense(s,d,row)
+    else promptReview(s,hi?'खर्च चुनें या रद्द करें।':'Choose an expense or say cancel.')
+    return true
+   }
+   let choice=action||decision(q,{...d,budgets:d.budgets||[],groups:d.groups||[]})
+   if(d.original&&!choice)choice=editPatch(q,d)
+   if(d.original&&choice==='save'&&!edited(d)){promptReview(s,editReview(d,hi));return true}
    if(choice==='cancel'){
     s.draft=null;display(null)
     promptReview(s,hi?'रद्द कर दिया।':'Cancelled. Nothing saved.')
@@ -84,6 +117,13 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     s.saving=true;s.draft=null;display(null)
     status(hi?'सेव हो रहा है…':'Saving…')
     try{
+     if(d.original){
+      await api.editSavedExpense(d.original,d.amount,d.group)
+      window.dispatchEvent(new Event('ledger-refresh'))
+      router.refresh()
+      promptReview(s,hi?'पुराना खर्च अपडेट हो गया।':'Saved expense updated.')
+      return true
+     }
      if(d.date!==today()){end('The day changed. Please repeat the expense.');return true}
      await api.addExpense(d.budget,{name:d.name,amount:d.amount},d.group)
      window.dispatchEvent(new Event('ledger-refresh'))
@@ -102,7 +142,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    if(typeof choice==='object')s.draft={...d,...choice,unclear:false}
   }
   display(s.draft)
-  promptReview(s,!s.draft.budgets.length?(hi?'पहले एक बजट बनाइए।':'Create a budget first.'):review(s.draft,hi))
+  promptReview(s,s.draft.original?editReview(s.draft,hi):!s.draft.budgets.length?(hi?'पहले एक बजट बनाइए।':'Create a budget first.'):review(s.draft,hi))
   return true
  }
  function act(choice){
@@ -174,7 +214,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
    s.live=connectLive(hi,{ready:listening,heard:show,reply:say,end,fail:backup,
-    reviewing:q=>!!s.draft||s.saving||!!purchase(q),
+    reviewing:q=>!!s.draft||s.saving||editIntent(q)||!!purchase(q),
     blocked:()=>s.prompting||s.saving,
     onTurn:q=>expense(s,q),speaking:on=>{
     if(s.ended||s.prompting)return
@@ -190,7 +230,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  {local&&<small>Gemini unavailable · Basic spending mode</small>}
  {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;stop();if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return s.live.interrupt();clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
- <small>Try “आज 200 रुपये का पेट्रोल डलवाया”. Choose a group or Private, then confirm to save. Review prompts use your browser voice.</small>
+ <small>Try “आज 200 रुपये का पेट्रोल डलवाया”. For a saved entry say “पिछला खर्च बदलो” or “Edit last expense”. Review prompts use your browser voice.</small>
  <small>Gemini Live uses Kore’s voice. Starting shares microphone audio and personal spending totals with Google. If Live fails, browser speech and Gemini text take over.</small>
  <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
  <button onClick={()=>start(true)}>Use browser voice</button></>}
