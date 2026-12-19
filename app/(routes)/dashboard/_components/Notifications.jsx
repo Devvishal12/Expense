@@ -1,0 +1,128 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useAuth } from '@clerk/nextjs'
+import { usePathname, useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { Bell } from 'lucide-react'
+import { toast } from 'sonner'
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog'
+
+const link = id => '/dashboard/groups?g='+id
+const signature = groups => JSON.stringify(groups.map(g=>[g.id,g.members,g.total,g.latest]))
+const key = user => 'expense-alerts:'+user
+
+export default function Notifications() {
+  const {userId} = useAuth()
+  return userId ? <Inbox key={userId} user={userId}/> : null
+}
+
+function Inbox({user}) {
+  const router = useRouter()
+  const path = usePathname()
+  const [items,setItems] = useState([])
+  const [read,setRead] = useState(0)
+  const [open,setOpen] = useState(false)
+  const [enabled,setEnabled] = useState(false)
+  const [offline,setOffline] = useState(false)
+
+  useEffect(()=>{
+    let stopped=false, timer, busy=false, previous
+    const controller=new AbortController()
+    const pref=key(user)
+    setEnabled(window.Notification?.permission==='granted' && localStorage.getItem(pref)==='on')
+    async function sync(){
+      if (stopped || busy) return
+      busy=true
+      clearTimeout(timer)
+      try {
+        const res=await fetch('/api/activity',{cache:'no-store',signal:controller.signal})
+        if(!res.ok) throw new Error('Unavailable')
+        const data=await res.json()
+        if(stopped || data.userId!==user) return
+        const groups=data.activity
+        const next=groups.flatMap(g=>g.events.map(e=>({...e,group:g.id,title:g.title})))
+          .sort((a,b)=>b.id-a.id).slice(0,20)
+        const last=next[0]?.id ?? 0
+        const seen=Number(localStorage.getItem(pref+':seen') ?? last)
+        const notified=Number(localStorage.getItem(pref+':notified') ?? last)
+        localStorage.setItem(pref+':seen',String(seen))
+        localStorage.setItem(pref+':notified',String(Math.max(last,notified)))
+        setRead(seen)
+        setItems(next)
+        setOffline(false)
+        if(path==='/dashboard/groups'){
+          const current=document.querySelector('[data-group]')?.dataset
+          const active=groups.find(g=>g.id===Number(current?.group))
+          const stale=current && (!active || active.total!==Number(current.count) ||
+            (active.latest ?? 0)!==Number(current.latest))
+          if(stale || (previous!==undefined && previous!==signature(groups))) router.refresh()
+        }
+        previous=signature(groups)
+        const fresh=next.filter(e=>e.id>notified)
+        if(fresh.length){
+          const e=fresh[0]
+          const title=fresh.length===1 ? e.nickname+' shared an expense in '+e.title : fresh.length+' new group expenses'
+          toast(title,{description:e.purpose+' · ₹'+e.amount,duration:8000,
+            action:{label:'View',onClick:()=>router.push(link(e.group))}})
+          if(localStorage.getItem(pref)==='on' && window.Notification?.permission==='granted'){
+            try {
+              const alert=new Notification('New group expense',{body:'Open Expense to see the update.',tag:'expense-'+e.id})
+              alert.onclick=()=>{window.focus();router.push(link(e.group));alert.close()}
+            } catch { setEnabled(false) }
+          }
+        }
+      } catch {
+        if(!stopped) setOffline(true)
+      } finally {
+        busy=false
+        if(!stopped) timer=setTimeout(sync,document.hidden?15000:5000)
+      }
+    }
+    sync()
+    window.addEventListener('online',sync)
+    document.addEventListener('visibilitychange',sync)
+    return ()=>{
+      stopped=true
+      controller.abort()
+      clearTimeout(timer)
+      window.removeEventListener('online',sync)
+      document.removeEventListener('visibilitychange',sync)
+    }
+  },[user,router,path])
+
+  useEffect(()=>{
+    if(open && items.length){
+      const latest=Math.max(read,items[0].id)
+      localStorage.setItem(key(user)+':seen',String(latest))
+      setRead(latest)
+    }
+  },[open,items,user,read])
+
+  async function toggle(){
+    if(!enabled && (!window.Notification || await Notification.requestPermission()!=='granted')){
+      toast.error('Browser alerts unavailable. In-app alerts are still on.')
+      return
+    }
+    localStorage.setItem(key(user),enabled?'off':'on')
+    setEnabled(!enabled)
+  }
+  const count=items.filter(e=>e.id>read).length
+  return <Dialog open={open} onOpenChange={setOpen}>
+    <DialogTrigger aria-label="Group notifications" className="relative ml-auto rounded-full bg-teal-50 text-teal-900 p-2 cursor-pointer">
+      <Bell size={20}/>
+      {count>0 && <span className="absolute -right-1 -top-1 text-xs rounded-full px-1.5 bg-rose-600 text-white">{count}</span>}
+      {offline && <span className="text-xs">Reconnecting…</span>}
+    </DialogTrigger>
+    <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogTitle>Group notifications</DialogTitle>
+      <DialogDescription>Recent expenses shared by other members. Browser alerts work while the dashboard is open.</DialogDescription>
+      <button onClick={toggle} className="rounded-lg border p-2 text-sm text-teal-800 cursor-pointer">{enabled?'Turn off':'Enable'} browser alerts</button>
+      {!items.length && <p className="text-sm">No shared expenses from others yet.</p>}
+      {items.map(e=><Link key={e.id} href={link(e.group)} onClick={()=>setOpen(false)} className="border-t pt-3 break-words">
+        <p className="text-sm text-slate-600">{e.nickname} · {e.title}</p>
+        <p className="font-semibold">{e.purpose} · ₹{e.amount}</p>
+      </Link>)}
+    </DialogContent>
+  </Dialog>
+}

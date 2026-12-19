@@ -36,7 +36,7 @@ async function Diary({group,account}) {
     totals.set(row.author,person)
   }
   return <>
-    <section className="bg-teal-950 text-white p-6 rounded-2xl">
+    <section data-group={id} data-count={rows.length} data-latest={rows.reduce((max,r)=>Math.max(max,r.id),0)} className="bg-teal-950 text-white p-6 rounded-2xl">
       <p className="text-teal-100 break-words">{title} · {members.length} members</p>
       <h2 className="text-4xl font-semibold my-3 break-words">{rupees.format(total/100)}</h2>
       <p className="text-teal-100 text-sm">All shared spending · {rows.length} entries</p>
@@ -52,7 +52,7 @@ async function Diary({group,account}) {
         </section>
         <section className={panel}>
           <div className="flex justify-between"><h2 className="font-semibold">Group activity</h2>
-            <a href={'?g='+id} className="text-sm text-teal-800 underline">Refresh</a></div>
+            <span className="text-xs text-teal-700">Auto-updates on</span></div>
           {!rows.length && <p className="text-slate-600">Your group’s first shared expense will appear here.</p>}
           {rows.map(row=><article key={row.id} className="border-t pt-4 flex flex-wrap justify-between gap-2">
             <div className="min-w-0 break-words"><h3 className="font-medium">{row.purpose}</h3>
