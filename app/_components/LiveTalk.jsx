@@ -80,7 +80,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     promptReview(s,hi?'रद्द कर दिया।':'Cancelled. Nothing saved.')
     return true
    }
-   if(choice==='save'&&d.budget&&d.group!==undefined){
+   if(choice==='save'&&!d.unclear&&d.budget&&d.group!==undefined){
     s.saving=true;s.draft=null;display(null)
     status(hi?'सेव हो रहा है…':'Saving…')
     try{
@@ -93,7 +93,13 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     finally{s.saving=false}
     return true
    }
-   if(choice&&typeof choice==='object')s.draft={...d,...choice}
+   if(!choice){
+    s.draft={...d,unclear:true}
+    display(s.draft)
+    promptReview(s,hi?'बदलाव समझ नहीं आया। सिर्फ सही रकम, बजट या ग्रुप का नाम फिर से बोलें।':'Please repeat just the correct amount, budget or group name. Nothing saved.')
+    return true
+   }
+   if(typeof choice==='object')s.draft={...d,...choice,unclear:false}
   }
   display(s.draft)
   promptReview(s,!s.draft.budgets.length?(hi?'पहले एक बजट बनाइए।':'Create a budget first.'):review(s.draft,hi))

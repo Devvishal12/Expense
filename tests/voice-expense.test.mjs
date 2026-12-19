@@ -18,3 +18,21 @@ test('Never confirm without a separate explicit decision and destination',()=>{
  assert.equal(decision('हाँ।',{...d,group:7}),'save')
  assert.equal(decision('no',{...d,group:null}),'cancel')
 })
+const draft={budget:1,amount:'200.00',group:7,groups:[{title:'Car',id:7},{title:'Family',id:9}],budgets:[]}
+test('Correcting an amount never confirms or changes sharing',()=>{
+ for(const text of ['200 nahi 300 rupaye the','₹200 नहीं, ₹300 थे।','दो सौ नहीं तीन सौ रुपये थे','२०० नहीं ३००','change amount to 300','three hundred rupees','300 not 200','300 instead of 200']){
+  assert.deepEqual(decision(text,draft),{amount:'300.00'},text)
+ }
+ assert.deepEqual(decision('amount 1,250.75',draft),{amount:'1250.75'})
+})
+test('Group corrections resolve a single available group or private',()=>{
+ for(const text of ['Car nahi Family group me share karo','कार नहीं फैमिली में शेयर करो','पहला ग्रुप नहीं दूसरा ग्रुप','Switch to Family','Family instead of Car']){
+  assert.deepEqual(decision(text,draft),{group:9},text)
+ }
+ assert.deepEqual(decision('Car nahi private rakho',draft),{group:null})
+ assert.equal(decision('Family',{...draft,groups:[...draft.groups,{title:'Family',id:10}]}),null)
+})
+test('An unclear correction cannot authorize the previous expense',()=>{
+ for(const text of ['200 nahi 0','200 nahi -100','200 nahi 300.123','Car nahi Unknown','300 या 400','200 nahi 300 haan'])assert.equal(decision(text,draft),null,text)
+ assert.equal(decision('हाँ',{...draft,unclear:true}),null)
+})
