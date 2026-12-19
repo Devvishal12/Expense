@@ -168,3 +168,17 @@ test('invoice snapshots only expose selected owned rows and respect expiry and r
   assert.equal(await openInvoice(db,exp.token),null)
   assert.deepEqual(await links.list(),[])
 })
+
+import {allowQuestion,factsFor} from '../lib/assistant.mjs'
+test('assistant caps requests per account and keeps ledger identifiers and names out of model context',async()=>{
+  for(let i=0;i<20;i++) assert.equal(await allowQuestion(db,'a'),true)
+  assert.equal(await allowQuestion(db,'a'),false)
+  assert.equal(await allowQuestion(db,'b'),true)
+  const {facts,prompt,restore}=factsFor([{name:'Food (home)',amount:'500'}],
+    [{id:24,name:'Private merchant',amount:'39.50',category:'Food (home)',createdAt:'2026-02-01T01:00:00Z'}],
+    'Monthly','2026-02-02','Food (home) par kitna kharch hua?')
+  assert.equal(facts.spent,'₹39.5')
+  assert.equal(facts.allTime.remaining,'₹460.5')
+  assert.doesNotMatch(JSON.stringify({facts,prompt}),/Food|merchant/i)
+  assert.equal(restore('B1'),'Food (home)')
+})

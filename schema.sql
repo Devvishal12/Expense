@@ -33,3 +33,9 @@ CREATE TABLE IF NOT EXISTS invoice_links (
   entries jsonb NOT NULL CHECK (jsonb_array_length(entries)>0)
 );
 CREATE INDEX IF NOT EXISTS invoice_owner ON invoice_links(owner_id,expires);
+
+CREATE TABLE IF NOT EXISTS assistant_usage (
+  owner_id text PRIMARY KEY,
+  usage_day date NOT NULL,
+  requests integer NOT NULL
+);

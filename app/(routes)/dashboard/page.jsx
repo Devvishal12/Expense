@@ -5,7 +5,8 @@ import {Plus,Trash2,ArrowUpRight,Users} from 'lucide-react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import {toast} from 'sonner'
-import {Chart,Calendar,Breakdown,Insights} from './_components/Analytics'
+import {Chart,Calendar,Breakdown} from './_components/Analytics'
+import Assistant from './_components/Assistant'
 import {analyze,dateKey,indiaDate,format,money} from '@/lib/spending.mjs'
 import ShareExpense,{useGroups} from '@/components/ShareExpense'
 import BudgetItem from './budgets/_components/BudgetItem'
@@ -56,7 +57,7 @@ function Overview({userId}){
       <Calendar data={data} anchor={anchor} day={day} choose={choose}/>
     </div>
     <div className="lower">
-      <Insights view={view} budgets={budgets}/>
+      <Assistant key={[period,dateKey(anchor),view.spent,budgets.length,data.length].join('-')} view={view} budgets={budgets} period={period} anchor={anchor}/>
       <Breakdown view={view}/>
       <section className="box" id="transactions">
         <div className="flex items-center justify-between gap-2">

@@ -1,4 +1,4 @@
-import {ChevronLeft,ChevronRight,ChartColumn, Sparkles, ArrowUpRight} from 'lucide-react'
+import {ChevronLeft,ChevronRight,ChartColumn} from 'lucide-react'
 import {dateKey,indiaDate,shift,monthStart,money,total,format} from '@/lib/spending.mjs'
 
 const shades=['#ff9347','#57cb97','#ffcd4b','#79a8ff','#b699ff','#74747e']
@@ -89,24 +89,5 @@ export function Breakdown({view}){
         </li>)}</ul>
     </div>
     <p className="inset">{spent?parts[0][0]+' leads with '+money(parts[0][1])+' this period.':'Add an expense to see your spending mix.'}</p>
-  </section>
-}
-
-export function Insights({view,budgets}){
-  const limit=budgets.reduce((sum,b)=>sum+Math.round(Number(b.amount)*100),0)
-  const used=budgets.reduce((sum,b)=>sum+Math.round(b.totalSpend*100),0)
-  const over=budgets.filter(b=>b.totalSpend>Number(b.amount))
-  const {spent,previous,items}=view
-  return <section className="box flex flex-col gap-4">
-    <h2 className="flex items-center gap-2"><Sparkles size={19} color="#83afff"/> Spending insights</h2>
-    <p className="muted text-sm leading-relaxed">{!items.length?'Select a month with expenses to explore your spending.':previous===spent?"Spending matches the previous period.":previous?
-      'You spent '+money(Math.abs(previous-spent))+(spent>previous?' more':' less')+' than in the previous period.':
-      'You averaged '+money(Math.round(spent/items.length))+' per expense this period.'}
-      {' '}{over.length?'Review '+over[0].name+' — it’s above its limit.':limit?'All budgets are within their limits.':'Create a budget to track a spending limit.'}</p>
-    <div className="grid grid-cols-2 gap-2 mt-auto">
-      <div className="inset"><small>All budgets</small><strong>{money(limit)}</strong></div>
-      <div className="inset"><small>{used>limit?'Over budget':'Remaining'}</small><strong>{money(Math.abs(limit-used))}</strong></div>
-    </div>
-    <a className="flex items-center gap-1 text-sm" href="#budgets">Manage budgets <ArrowUpRight size={15}/></a>
   </section>
 }
