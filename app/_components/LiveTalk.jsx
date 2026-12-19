@@ -142,6 +142,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
       await api.editSavedExpense(d.original,d.amount,d.group)
       const shared=d.group==="keep"?d.original.shared:d.group===null?[]:[d.group]
       const updated={...d.original,amount:d.amount,shared}
+      s.loadedAt=Date.now()
       s.data=Promise.resolve([s.reviewRows.map(row=>row.id===updated.id?updated:row),d.groups])
       window.dispatchEvent(new Event('ledger-refresh'))
       router.refresh()
