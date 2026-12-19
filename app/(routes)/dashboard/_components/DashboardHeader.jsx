@@ -52,7 +52,7 @@ export default function DashboardHeader() {
   }
   return <header className="dashHeader">
     <div className="flex min-h-20 items-center gap-1 sm:gap-2">
-      <span className="text-lg font-medium tracking-tight sm:text-2xl">{path.endsWith('/groups')?'Groups':path.endsWith('/budgets')?'Budgets':path.includes('/expenses/')?'Expenses':'Overview'}</span>
+      <span className="text-sm font-medium tracking-tight min-[380px]:text-lg sm:text-2xl">{path.endsWith('/analytics')?'Analytics':path.endsWith('/transactions')?'Transactions':path.endsWith('/groups')?'Groups':path.endsWith('/budgets')?'Budgets':path.includes('/expenses/')?'Expenses':'Overview'}</span>
       <Lookup/>
       <div className="tool gap-2 lg:pr-4">
         <UserButton appearance={{elements:{avatarBox:'size-9'}}}/>
