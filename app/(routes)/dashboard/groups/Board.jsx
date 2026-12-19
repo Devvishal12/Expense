@@ -22,8 +22,8 @@ export function Stats({id,spent}){
  const {state,save}=usePaisa()
  const limit=state.limits?.[id]
  function edit(){
- const amount=prompt('Trip budget in ₹ · saved in this browser',limit?limit/100:'')
- if(amount&&/^\d{1,10}(\.\d{1,2})?$/.test(amount)&&+amount>0)save({limits:{...state.limits,[id]:Math.round(amount*100)}})
+ const amount=prompt('Trip budget in ₹ · your account limit',limit?limit/100:'')
+ if(amount&&/^\d{1,10}(\.\d{1,2})?$/.test(amount)&&+amount>0)save({kind:"limit",id,previous:limit??null,value:Math.round(amount*100)})
  }
  return <div className="trio">{['Total Group Budget','Total Spent','Remaining Balance'].map((name,i)=><div className="tile" key={name}>{name}<h2>{i===1?cash(spent):i===0?<button onClick={edit}>{limit?cash(limit):'Set limit'} ✎</button>:limit?cash(limit-spent):'—'}</h2></div>)}</div>
 }

@@ -49,3 +49,9 @@ CREATE TABLE IF NOT EXISTS mobile_access (
  pairing boolean NOT NULL, expires timestamptz NOT NULL, checked timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS mobile_expiry ON mobile_access(expires);
+
+CREATE TABLE IF NOT EXISTS website_paisa (
+ owner_id text PRIMARY KEY,
+ payload jsonb NOT NULL DEFAULT '{"notes":[],"limits":{},"imported":[]}',
+ revision bigint NOT NULL DEFAULT 0
+);

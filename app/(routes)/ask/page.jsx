@@ -6,7 +6,7 @@ import {usePathname} from 'next/navigation'
 import {reply} from '@/lib/paisa.mjs'
 import {options} from '@/lib/nano.mjs'
 export default function Ask(){
- const {state,save,data,hi}=usePaisa(), notes=state.notes||[]
+ const {state,save,data,hi,busy:saving}=usePaisa(), notes=state.notes||[]
  const [history,log]=useState([]),[question,type]=useState(''),[scope,choose]=useState(0),[edit,set]=useState(null),[busy,wait]=useState(false)
  const ref=useRef(null),notesFirst=usePathname()==='/notes'
  useEffect(()=>{if(ref.current)ref.current.scrollTop=ref.current.scrollHeight},[history,busy])
@@ -41,11 +41,11 @@ export default function Ask(){
  <section className="stack" style={{order:notesFirst?-1:0}}><div className="row"><h2 className="headline mr-auto">Money notes</h2>
  <button className="tag" disabled={!notes.length||busy||!data} onClick={()=>send('Summarise my notes',true)}><Sparkles size={15}/>Summarise</button>
  <button className="press black" onClick={()=>set({title:'',body:'',tag:'Goal'})}>New note</button></div>
- {edit&&<form className="tile stack" onSubmit={e=>{e.preventDefault();save({notes:[{...edit,id:edit.id||Date.now()},...notes.filter(n=>n.id!==edit.id)]});set(null)}}>
+ {edit&&<form className="tile stack" onSubmit={async e=>{e.preventDefault();const {original,...draft}=edit;if(await save({kind:'note',previous:original??null,value:{...draft,id:draft.id||Date.now()}}))set(null)}}>
  <input className="field" required placeholder="Note title" maxLength={70} value={edit.title} onChange={e=>set({...edit,title:e.target.value})}/>
  <textarea className="field" required placeholder="Write a note" maxLength={1500} value={edit.body} onChange={e=>set({...edit,body:e.target.value})}/>
- <div className="row"><select className="tag" value={edit.tag} onChange={e=>set({...edit,tag:e.target.value})}><option>Goal</option><option>Idea</option><option>Bill</option></select><button className="press black">Save</button><button type="button" onClick={()=>set(null)}>Cancel</button>
- {edit.id&&<button type="button" onClick={()=>{if(confirm('Delete this note?')){save({notes:notes.filter(n=>n.id!==edit.id)});set(null)}}}>Delete</button>}</div></form>}
- <div className="noteGrid">{notes.map((n,i)=><button className="tile stack text-left" key={n.id} onClick={()=>set(n)} style={{background:['var(--butter)','var(--mint)','var(--peach)','var(--sky)'][i%4],color:'#1b1b1f'}}><strong>{n.title}</strong><p>{n.body}</p><span className="tag w-fit">{n.tag}</span></button>)}</div>
- <small>Goals, ideas and bills are saved in this browser for your account.</small></section></main>
+ <div className="row"><select className="tag" value={edit.tag} onChange={e=>set({...edit,tag:e.target.value})}><option>Goal</option><option>Idea</option><option>Bill</option></select><button disabled={saving} className="press black">Save</button><button type="button" onClick={()=>set(null)}>Cancel</button>
+ {edit.id&&<button type="button" disabled={saving} onClick={async()=>{if(confirm('Delete this note?')&&await save({kind:'note',previous:edit.original,value:null}))set(null)}}>Delete</button>}</div></form>}
+ <div className="noteGrid">{notes.map((n,i)=><button className="tile stack text-left" key={n.id} onClick={()=>set({...n,original:n})} style={{background:['var(--butter)','var(--mint)','var(--peach)','var(--sky)'][i%4],color:'#1b1b1f'}}><strong>{n.title}</strong><p>{n.body}</p><span className="tag w-fit">{n.tag}</span></button>)}</div>
+ <small>Goals, ideas and bills are synced across your signed-in devices.</small></section></main>
 }

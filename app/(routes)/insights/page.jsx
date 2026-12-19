@@ -22,9 +22,9 @@ export default function Insights(){
  <div className="duo"><Link href="/dashboard#wrapped" className="tile lav row"><img src="/paisa.svg" className="bob" width="90" alt="Paisa"/><div className="flex-1">Paisa Wrapped<h2 className="py-2">{rows.length} expenses this month. {spent?'Top spend: '+cats.reduce((a,b)=>a.value>=b.value?a:b).name+'.':''}</h2>{streak(all)} day streak · Open recap →</div></Link>
  <div className="stack"><div className="tile yellow"><strong>Smart nudge</strong><p>{left<=0?'Review your limits before the next purchase.':cash(left)+' left across all budgets. '+(total(week)?'At this week’s pace, that covers about '+Math.floor(left*7/total(week))+' days.':'')}</p></div>
  <button className="tile text-left" onClick={()=>{
- const name=prompt('Goal name · saved in this browser',goal.name);if(!name)return
+ const name=prompt('Goal name · synced to your account',goal.name);if(!name)return
  const amount=+prompt('Target ₹',goal.amount/100)*100;if(!(amount>0))return
- const saved=prompt('Saved ₹',goal.saved/100);if(saved!==null&&+saved>=0)save({goal:{name,amount:Math.round(amount),saved:Math.round(+saved*100)}})
+ const saved=prompt('Saved ₹',goal.saved/100);if(saved!==null&&+saved>=0)save({kind:"goal",previous:state.goal??null,value:{name,amount:Math.round(amount),saved:Math.round(+saved*100)}})
  }}><strong>{goal.name} ✎</strong> · {cash(goal.saved)} of {cash(goal.amount)}<meter max={goal.amount||1} value={goal.saved}/></button></div></div>
  <Link href="/dashboard/analytics">View detailed analytics →</Link></main>
 }
