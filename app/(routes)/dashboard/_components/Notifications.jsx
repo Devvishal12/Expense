@@ -117,7 +117,7 @@ function Inbox({user}) {
     <DialogContent className="max-h-[85vh] overflow-y-auto">
       <DialogTitle>Group notifications</DialogTitle>
       <DialogDescription>Recent expenses shared by other members. Browser alerts work while the dashboard is open.</DialogDescription>
-      <button onClick={toggle} className="rounded-lg border p-2 text-sm text-teal-800 cursor-pointer">{enabled?'Turn off':'Enable'} browser alerts</button>
+      <button onClick={toggle} className="pill">{enabled?'Turn off':'Enable'} browser alerts</button>
       {!items.length && <p className="text-sm">No shared expenses from others yet.</p>}
       {items.map(e=><Link key={e.id} href={link(e.group)} onClick={()=>setOpen(false)} className="border-t pt-3 break-words">
         <p className="text-sm text-slate-600">{e.nickname} · {e.title}</p>

@@ -90,7 +90,7 @@ function ExpensesScreen({ params: route }) {
     <div className="p-6">
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <Link href="/dashboard/budgets">
-          <Button variant="outline" className="flex items-center gap-2 border-gray-300 text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" className="pill flex items-center gap-2 border-gray-300 text-gray-700 hover:bg-gray-100">
             <ArrowLeft size={20} />
             Back to Budgets
           </Button>
@@ -125,7 +125,7 @@ function ExpensesScreen({ params: route }) {
           <GroupPicker groups={groups} value={group} onChange={setGroup} privateOption/>
           <Button disabled={saving}
             type="submit"
-            className="bg-indigo-600 text-white hover:bg-indigo-700"
+            className="pill primaryPill bg-indigo-600 text-white hover:bg-indigo-700"
           >
             {saving ? 'Saving…' : group ? 'Add & share' : 'Add Expense'}
           </Button>
@@ -153,7 +153,7 @@ function ExpensesScreen({ params: route }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-red-500 hover:text-red-700"
+                    aria-label="Delete expense" className="pill iconOnly danger"
                     onClick={() => deleteExpense(expense.id, expense.name)}
                   >
                     <Trash2 size={16} />

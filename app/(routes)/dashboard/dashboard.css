@@ -1,9 +1,11 @@
 .workspace,body:has(.workspace) [data-slot=dialog-content] {
+  --rim:rgba(255,255,255,.62);--face:#19191c;--lift:0 5px 10px #0006,0 1px 2px #0005;
   --canvas:#080809; --panel:#121214; --raised:#1c1c1f; --line:#303033;
   --ink:#fafafa; --dim:#aaaab2; --blue:#78aaff; --edge:#ffffff14;
   font-family:"Inter Variable",sans-serif;color:var(--ink);color-scheme:dark;
 }
 .workspace:has([data-mode=light]),body:has(.workspace [data-mode=light]) [data-slot=dialog-content]{
+  --rim:#b5b8c1;--face:#fff;--lift:0 3px 8px #15172314;
   --canvas:#f4f5f7;--panel:white;--raised:#f0f1f4;--line:#dedfe4;--ink:#17181c;--dim:#626571;--blue:#2764ce;--edge:#fff;
   color-scheme:light;
 }
@@ -19,10 +21,6 @@
 .navLink,.workspace .tool{display:flex;align-items:center;min-height:44px;gap:9px;color:var(--dim);border-radius:15px;transition:.18s}
 .rail .navLink{height:50px}
 .navLink:hover,.workspace .tool:hover{color:var(--ink);background:var(--raised)}
-.navLink[aria-current],.segments button[aria-pressed=true]{color:var(--canvas);background:var(--ink)}
-.workspace .tool,.segments,.dates button{
-  background:linear-gradient(145deg,var(--raised),var(--panel));box-shadow:inset 1px 1px 0 var(--edge),0 4px 8px #00000012;border:1px solid var(--line);
-}
 .workspace .tool{border-radius:99px;min-width:44px;justify-content:center;font-size:13px;gap:8px}
 .dashHeader .tool:nth-child(2){justify-content:flex-start;padding-inline:14px}
 .dashHeader{padding:6px 8px}
@@ -129,21 +127,79 @@ body:has(.workspace) [data-slot=dialog-content]{background:var(--panel);border-c
 .workspace .budgetCard .text-gray-500{overflow-wrap:anywhere}
 .workspace .text-gray-700{color:var(--ink)}
 .workspace .text-zinc-600{color:var(--dim)}
-.workspace .tool:hover,.segments button:hover{outline:1px solid var(--dim)}
+
 .workspace .transaction [data-slot=dialog-trigger]{min-height:26px}
 @media(max-width:560px){
   .workspace .dashHeader .tool{min-width:40px}
   .workspace .dashHeader .tool:nth-child(2){width:40px}
-  .workspace .dashHeader .tool:nth-child(3){border:0;background:none;box-shadow:none}
+
   .workspace .mb-8.bg-white,.workspace .bg-white.shadow-md{padding:14px}
   .workspace .transaction button{min-height:36px}
 }
 .workspace .rail>nav a,.workspace .rail>button{color:var(--dim)}
 .workspace .rail>nav a[aria-current]{color:var(--canvas)}
-.workspace .rail>nav a:hover,.workspace .rail>button:hover{color:var(--blue)}
+.workspace .rail>nav a:not([aria-current]):hover,.workspace .rail>button:hover{color:var(--ink)}
 .workspace .split ul{min-width:92px}
 .workspace .dates button[aria-current=date]{outline:1px solid var(--blue)}
 .workspace .daySum strong{overflow-wrap:anywhere}
 .workspace .daySum>div{min-width:0}
 .workspace .bg-slate-100{background:var(--raised)}
 .workspace .bg-teal-600{background:#74a4ff}
+
+/* A narrow, directional rim gives the toolbar and action buttons a raised edge. */
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) :is(.tool,.segments,.pill,.groupTab){
+  border:1px solid transparent;
+  background:
+    linear-gradient(135deg,color-mix(in srgb,var(--face),white 4%),var(--face) 55%,var(--panel)) padding-box,
+    linear-gradient(145deg,var(--rim),var(--line) 28%,var(--panel) 70%,var(--line)) border-box;
+  box-shadow:var(--lift),inset 0 1px 2px var(--edge);
+  color:var(--ink);
+  border-radius:999px;
+  transition:box-shadow .18s,filter .18s,transform .15s;
+}
+.workspace .dashHeader .tool:nth-child(2){color:var(--dim)}
+.workspace .dashHeader .tool:nth-child(3){padding-left:4px}
+.workspace .tool{min-height:46px;min-width:46px}
+.workspace .calendar .tool,.workspace #transactions .tool{width:44px;height:44px;min-height:44px;min-width:44px}
+.workspace .dates button:not([aria-pressed=true]){
+  border:1px solid transparent;
+  background:linear-gradient(145deg,var(--raised),var(--panel)) padding-box,
+    linear-gradient(135deg,color-mix(in srgb,var(--rim),transparent 65%),var(--line) 38%,var(--panel)) border-box;
+  box-shadow:inset 0 1px 2px var(--edge),0 2px 4px #0001;
+}
+.workspace .dates button[aria-pressed=true]{
+  background:linear-gradient(145deg,#94baff,#4877dd);
+  color:#fff;text-shadow:0 1px 3px #123a88;
+  box-shadow:inset 1px 1px 2px #ffffff66,0 3px 12px #3974db40;
+}
+.workspace .segments button{color:var(--ink);font-weight:400;transition:background .18s,color .18s}
+.workspace .segments button:not([aria-pressed=true]):hover{background:var(--line)}
+.workspace .navLink[aria-current],.workspace .segments button[aria-pressed=true],
+.workspace nav .groupTab[aria-current=page],:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) button.primaryPill{
+  background:var(--ink);
+  color:var(--canvas);
+  border-color:transparent;
+  box-shadow:0 3px 9px #0003,inset 0 1px 1px #ffffff4d;
+  font-weight:500;
+}
+.workspace .rail .navLink[aria-current] svg{fill:currentColor;stroke-width:1.5}
+.workspace .rail .navLink[aria-current] svg path+path{stroke:var(--ink)}
+.workspace .rail .navLink[aria-current] svg:not(.lucide-house){fill:none}
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) .pill{
+  min-height:44px;padding-inline:18px;font-size:13px;font-weight:500;
+  display:inline-flex;justify-content:center;align-items:center;gap:7px;text-decoration:none;
+}
+.workspace .pill.mini{padding-inline:11px;min-height:32px;font-size:12px}
+.workspace .pill.iconOnly{width:34px;min-height:34px;padding:0}
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) .pill.danger{color:#e85b66}
+body:has(.workspace) [data-slot=dialog-content] .pill.destructive{color:white;background:#bf2544}
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) :is(.pill,.groupTab,.tool):not(:disabled):hover{
+  filter:brightness(1.13);box-shadow:var(--lift),inset 0 0 0 1px var(--rim)
+}
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) :is(button.pill,.groupTab,button.tool,.navLink,.dates button,.segments button):not(:disabled):active{
+  transform:translateY(1px);box-shadow:inset 0 2px 5px #0003
+}
+:is(.workspace,body:has(.workspace) [data-slot=dialog-content]) button:disabled{cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){
+  .workspace :is(.tool,.pill,.navLink,.groupTab,.segments button){transition:none}
+}

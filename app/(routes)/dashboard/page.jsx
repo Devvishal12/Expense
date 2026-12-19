@@ -63,7 +63,7 @@ function Overview({userId}){
           <h2>{day||filter?'Transactions':'Recent transactions'}</h2>
           <Link className="tool" href="/dashboard/budgets" title="Choose a budget to add an expense"><Plus size={17}/></Link>
         </div>
-        {(day||filter) && <button className="mt-2 text-sm text-blue-400" onClick={()=>choose(anchor)}>{day??filter.label} · Clear filter ×</button>}
+        {(day||filter) && <button className="pill mini mt-2" onClick={()=>choose(anchor)}>{day??filter.label} · Clear filter ×</button>}
         {!shown.length && <p className="muted py-8 text-sm">No expenses here yet. Choose a budget to add one.</p>}
         {(all?shown:shown.slice(0,3)).map(e=><div key={e.id} className="transaction">
           <Link className="min-w-0 flex-1" href={'/dashboard/expenses/'+e.budgetId}>
@@ -73,7 +73,7 @@ function Overview({userId}){
           <div className="text-right text-sm"><span>{money(e.paise)}</span>
             <ShareExpense expense={e} groups={groups} refresh={refresh}/>
           </div>
-          <button title="Delete expense" className="p-2 hover:text-rose-400" onClick={()=>remove(e)}><Trash2 size={15}/></button>
+          <button title="Delete expense" className="pill iconOnly danger" onClick={()=>remove(e)}><Trash2 size={15}/></button>
         </div>)}
         {shown.length>3 && <button className="mt-4 flex items-center gap-1 text-sm" onClick={()=>setAll(!all)}>{all?'Show less':'View all transactions'} <ArrowUpRight size={15}/></button>}
       </section>

@@ -110,7 +110,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
       <div className="absolute top-1 right-2 flex gap-2">
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="text-gray-600 hover:text-indigo-600">
+            <Button variant="ghost" size="sm" aria-label="Edit budget" className="pill iconOnly">
               <Pencil size={16} />
             </Button>
           </DialogTrigger>
@@ -122,7 +122,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
                   <Button
                     size="lg"
                     variant="outline"
-                    className="border-gray-300 text-gray-700 hover:bg-gray-100"
+                    className="pill border-gray-300 text-gray-700 hover:bg-gray-100"
                     onClick={() => setOpenEmojiPicker(!openEmojiPicker)}
                   >
                     {emojiIcon}
@@ -162,7 +162,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
             <DialogFooter className="mt-6">
               <DialogClose asChild>
                 <Button
-                  className="w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
+                  className="pill primaryPill w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
                   disabled={!name || !amount}
                   onClick={onEditBudget}
                 >
@@ -174,7 +174,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
         </Dialog>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
+            <Button variant="ghost" size="sm" aria-label="Delete budget" className="pill iconOnly danger">
               <Trash2 size={16} />
             </Button>
           </DialogTrigger>
@@ -187,14 +187,14 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
             </DialogHeader>
             <DialogFooter className="mt-6 flex gap-2">
               <DialogClose asChild>
-                <Button variant="outline" className="border-gray-300 text-gray-700 hover:bg-gray-100">
+                <Button variant="outline" className="pill border-gray-300 text-gray-700 hover:bg-gray-100">
                   Cancel
                 </Button>
               </DialogClose>
               <DialogClose asChild>
                 <Button
                   variant="destructive"
-                  className="bg-red-600 text-white hover:bg-red-700"
+                  className="pill destructive bg-red-600 text-white hover:bg-red-700"
                   onClick={onDeleteBudget}
                 >
                   Delete

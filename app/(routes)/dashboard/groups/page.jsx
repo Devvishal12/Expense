@@ -118,7 +118,7 @@ export default async function Groups({searchParams}) {
         <Setup initial/>
       </> : <nav aria-label="Your groups" className="flex flex-wrap gap-2">{groups.map(item=>
         <Link key={item.id} href={'?g='+item.id} aria-current={active===item?'page':undefined}
-          className="inline-flex min-h-11 max-w-full items-center gap-2 break-all rounded-full border border-stone-200 bg-white px-4 text-sm font-medium hover:bg-stone-100 aria-[current=page]:border-emerald-700 aria-[current=page]:bg-emerald-50 aria-[current=page]:text-emerald-900">
+          className="groupTab inline-flex min-h-11 max-w-full items-center gap-2 break-all rounded-full border border-stone-200 bg-white px-4 text-sm font-medium hover:bg-stone-100 aria-[current=page]:border-emerald-700 aria-[current=page]:bg-emerald-50 aria-[current=page]:text-emerald-900">
           <Users size={16} className="shrink-0"/>{item.title}
         </Link>)}</nav>}
       {active ? <Diary key={active.id} group={active} account={account}/> : g && <p>Group unavailable.</p>}

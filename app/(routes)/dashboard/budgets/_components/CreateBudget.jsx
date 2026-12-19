@@ -51,7 +51,7 @@ function CreateBudget({ refreshData }) {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-gray-300 text-gray-700 hover:bg-gray-100"
+                className="pill border-gray-300 text-gray-700 hover:bg-gray-100"
                 onClick={() => setOpenEmojiPicker(!openEmojiPicker)}
               >
                 {emojiIcon}
@@ -91,7 +91,7 @@ function CreateBudget({ refreshData }) {
         <DialogFooter className="mt-6">
           <DialogClose asChild>
             <Button
-              className="w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
+              className="pill primaryPill w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
               disabled={!name || !amount}
               onClick={onCreateBudget}
             >
