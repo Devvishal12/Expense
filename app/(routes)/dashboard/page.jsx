@@ -58,7 +58,7 @@ function Overview({userId}){
         select={b=>{setDay(null);setFilter(b);setAll(false)}}/>
       <Calendar data={data} anchor={anchor} day={day} choose={choose}/>
     </div>
-    <MoneyWrapped rows={data}/>
+    <div id="wrapped"><MoneyWrapped rows={data}/></div>
     <div className="lower">
       <Assistant key={[period,dateKey(anchor),view.spent,budgets.length,data.length].join('-')} view={view} budgets={budgets} period={period} anchor={anchor}/>
       <Breakdown view={view}/>

@@ -1,4 +1,5 @@
 'use client'
+import {usePaisa} from './_components/Paisa'
 import {useEffect,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import Link from 'next/link'
@@ -6,7 +7,7 @@ import {accountView} from '@/app/mobile'
 
 export default function CloudLive(){
  const router=useRouter()
- const [data,set]=useState(null)
+ const {data,update:set}=usePaisa()
  useEffect(()=>{
  let stopped=false,last,busy=false
  async function read(){
@@ -23,8 +24,8 @@ export default function CloudLive(){
  read()
  const timer=setInterval(read,5000)
  return ()=>{stopped=true;clearInterval(timer)}
- },[router])
- return <div className="px-5 py-2 text-sm flex gap-4 justify-end">
+ },[router,set])
+ return <div className="order-last mt-8 text-sm flex gap-4 justify-end">
  {data&&<details className="min-w-0 flex-1"><summary className="cursor-pointer">Synced books & accounts</summary>
  <div className="py-4 space-y-2 max-h-72 overflow-auto break-words">
  {data.books.map(b=><p key={b.name}>{b.name} · {b.members.join(', ')}</p>)}

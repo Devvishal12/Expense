@@ -59,6 +59,7 @@ export default function Assistant({view,budgets,anchor,period}){
     </div>
     {composer()}
     {notice}
+    <a href="/ask" className="press lav">Ask Paisa →</a>
     <GeminiChat view={view} budgets={budgets} range={range}/>
     <a className="flex items-center gap-1 text-sm" href="#budgets">Manage budgets <ArrowUpRight size={15}/></a>
     <Dialog open={open} onOpenChange={toggle}>

@@ -1,3 +1,6 @@
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/bricolage-grotesque'
+import './paisa.css'
 import { ClerkProvider } from '@clerk/nextjs'
 import './globals.css'
 import { Toaster } from '@/components/ui/sonner'
@@ -6,6 +9,6 @@ export const metadata = { title: 'Expense | Family & friends', description: 'Sha
 
 export default function RootLayout({ children }) {
   return <ClerkProvider signInFallbackRedirectUrl="/dashboard/groups" signUpFallbackRedirectUrl="/dashboard/groups">
-    <html lang="en"><body className="antialiased"><Toaster />{children}</body></html>
+    <html lang="en" suppressHydrationWarning><body className="antialiased"><script dangerouslySetInnerHTML={{__html:"try{document.documentElement.dataset.theme=localStorage.getItem('expense-mode')??'light'}catch{}"}}/><Toaster />{children}</body></html>
   </ClerkProvider>
 }

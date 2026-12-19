@@ -2,6 +2,7 @@
 
 import {useEffect,useState} from 'react'
 import {usePathname} from 'next/navigation'
+import {usePaisa} from './Paisa'
 import {Moon, Sun, Search} from 'lucide-react'
 import Notifications from './Notifications'
 import { Navigation } from './SideNav'
@@ -44,27 +45,17 @@ function Lookup(){
 export default function DashboardHeader() {
   const {user}=useUser()
   const path=usePathname()
-  const [light,setLight]=useState(false)
-  useEffect(()=>{setLight(localStorage.getItem('expense-mode')==='light')},[])
-  function change(){
-    localStorage.setItem('expense-mode',light?'dark':'light')
-    setLight(!light)
-  }
-  return <header className="dashHeader">
-    <div className="flex min-h-20 items-center gap-1 sm:gap-2">
-      <span className="text-sm font-medium tracking-tight min-[380px]:text-lg sm:text-2xl">{path.endsWith('/analytics')?'Analytics':path.endsWith('/transactions')?'Transactions':path.endsWith('/groups')?'Groups':path.endsWith('/budgets')?'Budgets':path.includes('/expenses/')?'Expenses':'Overview'}</span>
-      <Lookup/>
-      <div className="tool gap-2 lg:pr-4">
-        <UserButton appearance={{elements:{avatarBox:'size-9'}}}/>
-        <div className="hidden max-w-40 text-xs lg:block">
-          <p className="truncate font-medium">{user?.fullName || user?.username}</p>
-          <small className="block truncate">{user?.primaryEmailAddress?.emailAddress}</small>
-        </div>
-      </div>
-      <button className="tool raisedAction" onClick={change} title={light?'Dark mode':'Light mode'}>{light?<Moon size={18}/>:<Sun size={18}/>}</button>
-      <Notifications/>
-      <span data-mode={light?'light':'dark'} hidden/>
-    </div>
-    <Navigation mobile/>
-  </header>
+  const {theme,change,hi}=usePaisa()
+ const titles={'/ask':['Ask Paisa','पैसा से पूछें'],'/notes':['Money notes','नोट्स'],'/settings':['Settings','सेटिंग्स'],'/insights':['Insights','इनसाइट्स'],'/dashboard/groups':['Your groups','आपके समूह']}
+ const title=titles[path]?.[hi?1:0]||path.split('/').pop()
+ return <header className="dashHeader">
+  <div className="row py-6">
+  <div className="mr-auto"><small>{path==='/ask'?'Your AI money buddy':path==='/settings'?'Make it yours':new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',weekday:'long'})}</small>
+  <h1 className="headline">{path.match(/groups\/\d+/)?'Group':path==='/dashboard'?'Overview':/^\d+$/.test(title)?'Expenses':title}</h1></div>
+  <Lookup/>
+  <select className="tag" aria-label="Appearance" value={theme} onChange={e=>change(e.target.value)}>{['light','dark','system'].map(t=><option key={t} value={t}>{t[0].toUpperCase()+t.slice(1)}</option>)}</select>
+  <Link className="tag" href="/settings">{hi?'हि':'EN'}</Link>
+  <Notifications/><UserButton appearance={{elements:{avatarBox:'size-10'}}}/>
+  </div><Navigation mobile/>
+ </header>
 }

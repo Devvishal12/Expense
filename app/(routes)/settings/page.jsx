@@ -1,0 +1,22 @@
+'use client'
+import {SignOutButton,useUser,UserButton} from '@clerk/nextjs'
+import Link from 'next/link'
+import {usePaisa} from '../dashboard/_components/Paisa'
+import {cash} from '@/lib/paisa.mjs'
+export default function Settings(){
+ const {user}=useUser()
+ const {theme,change,state,save,hi,data}=usePaisa()
+ const t=(en,h)=>hi?h:en
+ function csv(){
+ const lines=[['Date','Name','Amount INR','Type','Account'],...data.records.map(r=>[r.date,r.name,(r.cost/100).toFixed(2),['Income','Expense','Transfer','Settlement'][r.mode],r.wallet])]
+ const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map(v=>'"'+String(v).replace(/^[\s=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}))
+ const a=document.createElement('a');a.href=url;a.download='expense.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+ }
+ const option=(name,description)=><div className="row py-3 border-b" key={name}><div className="flex-1">{name}<small>{description}</small></div><input type="checkbox" disabled aria-label={name}/></div>
+ return <main className="duo"><section className="stack">
+ <section className="tile stack"><h2>{t('Appearance','थीम')}</h2><div className="row">{['light','dark','system'].map((v,i)=><button className="flex-1 capitalize" key={v} aria-pressed={theme===v} onClick={()=>change(v)}><div style={{height:66,background:['#fff8ee','#15131a','linear-gradient(90deg,#fff8ee 50%,#15131a 50%)'][i],border:'var(--border)',borderRadius:13,boxShadow:theme===v?'0 0 0 4px #ffd65c':'none',marginBottom:10}}/>{v}</button>)}</div></section>
+ <section className="tile stack"><h2>{t('Language','भाषा')}</h2><div className="row">{['English','हिन्दी'].map((v,i)=><button key={v} className="tag" aria-pressed={i===Number(hi)} onClick={()=>save({lang:i?'hi':'en'})}>{v}</button>)}</div></section>
+ <section className="tile stack"><h2>{t('Account','खाता')}</h2><div className="row"><UserButton/><div className="flex-1">{user.fullName||user.username}<small>{user.primaryEmailAddress?.emailAddress}</small></div><SignOutButton redirectUrl="/"><button className="press">{t('Log out','लॉग आउट')}</button></SignOutButton></div></section></section>
+ <section className="stack"><section className="tile"><h2>{t('Automation','ऑटोमेशन')}</h2>{option('UPI / SMS auto-read','Unavailable on this website')}{option('Recurring bills','Automatic posting unavailable')}{option('Receipt scan','Unavailable on this website')}</section>
+ <section className="tile"><h2>{t('Security and data','सुरक्षा और डेटा')}</h2>{option('App lock','Use your device lock')}{option('Offline sync','Online connection required')}<div className="row mt-4"><button disabled={!data} className="press" onClick={csv}>Export CSV</button><Link className="press" href="/dashboard/transactions">Export PDF</Link></div></section></section></main>
+}

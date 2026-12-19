@@ -38,7 +38,7 @@ export function SetupDialog({children,activeId}) {
   useEffect(()=>setOpen(false),[path,activeId])
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger className="pill raisedAction flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium hover:bg-stone-100">
-      <Plus size={16}/> Create or join
+      <Plus size={16}/> New group
     </DialogTrigger>
     <DialogContent className="max-h-[90dvh] overflow-y-auto">
       <DialogTitle>Create or join a group</DialogTitle>
