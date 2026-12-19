@@ -1,5 +1,6 @@
 'use client'
 
+import GeminiChat from './GeminiChat'
 import {useState} from 'react'
 import {ArrowUpRight,Maximize2,Send, Sparkles} from 'lucide-react'
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
@@ -58,6 +59,7 @@ export default function Assistant({view,budgets,anchor,period}){
     </div>
     {composer()}
     {notice}
+    <GeminiChat view={view} budgets={budgets} range={range}/>
     <a className="flex items-center gap-1 text-sm" href="#budgets">Manage budgets <ArrowUpRight size={15}/></a>
     <Dialog open={open} onOpenChange={toggle}>
       <DialogContent>

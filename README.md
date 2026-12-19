@@ -48,3 +48,5 @@ Run npm test for disposable PGlite tests. Browser sign-in and live connectivity 
 The local intent classifier runs on the server by default. It uses personal spending aggregates for the chart period and all-time budget limits. The assistant_usage table stores a daily request count per Clerk user, reset at midnight IST. The app role requires SELECT, INSERT and UPDATE on this table.
 
 Set GEMINI_API_KEY as a sensitive Production variable for optional generic Gemini tips. npm run build generates bilingual tips from a fixed prompt. No questions or account data are passed to Gemini. The local assistant selects relevant tips and answers using personal totals. Without the key or on API errors the build uses local answers only. Use an unbilled free-tier project to avoid paid usage.
+
+Chat with Gemini uses the browser Prompt API on devices with Gemini Nano. It includes the current chart totals, up to 50 entries, lifetime budgets and four previous exchanges. Closing the dialog clears history. Unsupported devices offer a reviewed clipboard summary for manual use in the Gemini app.
