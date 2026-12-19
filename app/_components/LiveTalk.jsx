@@ -5,6 +5,7 @@ import * as api from '@/app/actions'
 import ExpenseReview from './ExpenseReview'
 import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
+import {mixedDecision} from '@/lib/live-input.mjs'
 import {connectLive} from './geminiLive'
 import {converse} from '@/app/voice'
 import {accountView} from '@/app/mobile'
@@ -83,6 +84,14 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  }
  async function expense(s,q,action){
   if(s.ended||s.saving)return true
+  if(!action&&(s.draft||editIntent(q)||purchase(q))&&mixedDecision(q)){
+   if(s.draft&&!s.draft.options){
+    s.draft={...s.draft,unclear:true}
+    display(s.draft)
+   }
+   promptReview(s,hi?'दो बातें साथ सुनाई दीं। कुछ सेव नहीं हुआ। एक बार में एक बदलाव बताइए, फिर अलग से पुष्टि करें।':'I heard multiple commands. Nothing saved. Repeat one change, then confirm separately.')
+   return true
+  }
   if(!s.draft){
    if(editIntent(q)){await findSaved(s,q);return true}
    const parsed=purchase(q)
