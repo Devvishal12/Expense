@@ -1,4 +1,5 @@
 "use client";
+import ShareExpense, { useGroups, GroupPicker } from '@/components/ShareExpense'
 import * as api from '@/app/actions';
 import { useUser } from '@clerk/nextjs';
 import React, { useEffect, useState } from 'react';
@@ -12,6 +13,7 @@ import { Input } from '@/components/ui/input';
 function ExpensesScreen({ params: route }) {
   const params = React.use(route);
   const { user } = useUser();
+  const groups = useGroups(user?.id);
   const [budgetInfo, setBudgetInfo] = useState(null);
   const [expensesList, setExpensesList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,22 +47,30 @@ function ExpensesScreen({ params: route }) {
     }
   };
 
+  const [group,setGroup] = useState('')
+  const [saving,setSaving] = useState(false)
   const addExpense = async (e) => {
     e.preventDefault();
-    if (!newExpense.name || !newExpense.amount) return;
+    if (saving || !newExpense.name || !newExpense.amount) return;
+    setSaving(true)
 
     try {
 
-      await api.addExpense(params.id,newExpense);
+      await api.addExpense(params.id,newExpense,group || null)
+      setGroup('')
       setNewExpense({ name: '', amount: '' });
       await Promise.all([getBudgetInfo(), getExpensesList()]);
-      toast.success('Expense added successfully');
+      toast.success(group ? 'Expense added and shared' : 'Private expense added');
     } catch (error) {
-      toast.error('Failed to add expense');
+      toast.error('Could not add expense. Check the amount and group.');
+    } finally {
+      setSaving(false)
     }
   };
 
   const deleteExpense = async (expenseId, expenseName) => {
+    if (expensesList.find(item=>item.id===expenseId)?.shared?.length &&
+        !window.confirm('Delete this expense and remove it from all shared groups?')) return
     try {
       await api.removeExpense(expenseId);
       await Promise.all([getBudgetInfo(), getExpensesList()]);
@@ -94,7 +104,7 @@ function ExpensesScreen({ params: route }) {
 
       <div className="mb-8 bg-white p-6 rounded-lg shadow-md">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Expense</h3>
-        <form onSubmit={addExpense} className="flex gap-4">
+        <form onSubmit={addExpense} className="grid gap-4 lg:grid-cols-2">
           <Input
             type="text"
             name="name"
@@ -110,13 +120,14 @@ function ExpensesScreen({ params: route }) {
             onChange={handleInputChange}
             placeholder="Amount"
             className="border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
-            step="0.01"
+            step="0.01" min="0.01"
           />
-          <Button
+          <GroupPicker groups={groups} value={group} onChange={setGroup} privateOption/>
+          <Button disabled={saving}
             type="submit"
             className="bg-indigo-600 text-white hover:bg-indigo-700"
           >
-            Add Expense
+            {saving ? 'Saving…' : group ? 'Add & share' : 'Add Expense'}
           </Button>
         </form>
       </div>
@@ -128,7 +139,7 @@ function ExpensesScreen({ params: route }) {
             {expensesList.map((expense) => (
               <div
                 key={expense.id}
-                className="flex justify-between items-center p-4 border border-gray-200 rounded-lg"
+                className="flex flex-wrap gap-2 justify-between items-center p-4 border border-gray-200 rounded-lg"
               >
                 <div>
                   <p className="font-medium text-gray-900">{expense.name}</p>
@@ -138,6 +149,7 @@ function ExpensesScreen({ params: route }) {
                 </div>
                 <div className="flex items-center gap-4">
                   <p className="font-bold text-gray-900">₹{expense.amount}</p>
+                  <ShareExpense expense={expense} groups={groups} refresh={getExpensesList}/>
                   <Button
                     variant="ghost"
                     size="sm"

@@ -182,7 +182,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
             <DialogHeader>
               <DialogTitle className="text-xl font-semibold text-gray-900">Delete Budget</DialogTitle>
               <DialogDescription className="text-gray-600">
-                Are you sure you want to delete "{budget.name}"? This action cannot be undone.
+                Are you sure you want to delete "{budget.name}"? Its expenses will also be removed from shared groups. This action cannot be undone.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter className="mt-6 flex gap-2">

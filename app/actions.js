@@ -33,3 +33,11 @@ export async function addExpense(...args) {
 export async function removeExpense(...args) {
   return (await account()).removeExpense(...args)
 }
+
+export async function destinations() {
+  return (await account()).destinations()
+}
+
+export async function shareExpense(expense, group) {
+  return (await account()).shareExpense(expense, group)
+}

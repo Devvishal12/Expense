@@ -2,6 +2,7 @@
 import { useUser } from '@clerk/nextjs';
 import React, { useEffect, useState } from 'react';
 import Cardinfo from './_components/CardInfo';
+import ShareExpense, { useGroups } from '@/components/ShareExpense'
 import * as api from '@/app/actions';
 import BarChartDashboard from './_components/BarChartDashboard';
 import BudgetItem from './budgets/_components/BudgetItem';
@@ -12,6 +13,7 @@ import { toast } from 'sonner';
 
 function Dashboard() {
   const { user } = useUser();
+  const groups = useGroups(user?.id);
   const [budgetList, setBudgetList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [expensesList, setExpensesList] = useState([]);
@@ -47,6 +49,8 @@ function Dashboard() {
   };
 
   const deleteExpense = async (expenseId) => {
+    if (expensesList.find(item=>item.id===expenseId)?.shared?.length &&
+        !window.confirm('Delete this expense and remove it from all shared groups?')) return
     try {
       await api.removeExpense(expenseId);
       await getBudgetList();
@@ -134,7 +138,7 @@ function Dashboard() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
-                    className="flex justify-between items-center p-4 border border-gray-200 rounded-lg"
+                    className="flex flex-wrap gap-2 justify-between items-center p-4 border border-gray-200 rounded-lg"
                   >
                     <div>
                       <p className="font-medium text-gray-900">{expense.name}</p>
@@ -144,6 +148,7 @@ function Dashboard() {
                     </div>
                     <div className="flex items-center gap-4">
                       <p className="font-bold text-gray-900">₹{expense.amount}</p>
+                  <ShareExpense expense={expense} groups={groups} refresh={getRecentExpenses}/>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -174,7 +179,7 @@ function Dashboard() {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.1 }}
-                            className="flex justify-between items-center p-4 border border-gray-200 rounded-lg"
+                            className="flex flex-wrap gap-2 justify-between items-center p-4 border border-gray-200 rounded-lg"
                           >
                             <div>
                               <p className="font-medium text-gray-900">{expense.name}</p>
@@ -184,6 +189,7 @@ function Dashboard() {
                             </div>
                             <div className="flex items-center gap-4">
                               <p className="font-bold text-gray-900">₹{expense.amount}</p>
+                  <ShareExpense expense={expense} groups={groups} refresh={getRecentExpenses}/>
                               <Button
                                 variant="ghost"
                                 size="sm"

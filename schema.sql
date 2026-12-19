@@ -20,3 +20,7 @@ CREATE TABLE IF NOT EXISTS shared_expenses (
  amount numeric(12,2) NOT NULL CHECK(amount>0), posted timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS shared_feed ON shared_expenses(circle_id,posted DESC);
+
+ALTER TABLE shared_expenses ADD COLUMN IF NOT EXISTS source_expense_id integer
+ REFERENCES expenses(id) ON DELETE CASCADE;
+CREATE UNIQUE INDEX IF NOT EXISTS shared_once ON shared_expenses(source_expense_id,circle_id);
