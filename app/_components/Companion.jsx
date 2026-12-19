@@ -2,6 +2,7 @@
 import {createContext,useContext,useEffect,useRef,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {useUser} from '@clerk/nextjs'
+import LiveTalk from "./LiveTalk"
 import Link from 'next/link'
 import {Volume2,Square,X,ArrowUpRight} from 'lucide-react'
 import {accountView} from '@/app/mobile'
@@ -9,10 +10,14 @@ import {today,total,cash} from '@/lib/paisa.mjs'
 import './companion.css'
 
 const Voice=createContext(null)
+export function VoiceLauncher(){
+ const {launch,running}=useContext(Voice)
+ return <button className="tag" disabled={running} onClick={launch}>🎙 Talk to Paisa</button>
+}
 export function Listen({answer}){
- const {active,talk,stop}=useContext(Voice)
+ const {active,talk,stop,running}=useContext(Voice)
  const playing=active===answer
- return <button className="listenPaisa" onClick={()=>playing?stop():talk(answer,/[अ-ह]/.test(answer)?'hi-IN':'en-IN')}>
+ return <button disabled={running} className="listenPaisa" onClick={()=>playing?stop():talk(answer,/[अ-ह]/.test(answer)?'hi-IN':'en-IN')}>
  {playing?<Square size={14}/>:<Volume2 size={16}/>}{playing?'Stop':'Listen'}</button>
 }
 function clamp(x,y){
@@ -25,6 +30,7 @@ export default function Companion({children}){
 function Host({children,path,signed}){
  const [pos,move]=useState(null),[open,show]=useState(false),[hi,language]=useState(false)
  const [active,set]=useState(''),[message,say]=useState(''),[notice,warn]=useState(''),[busy,wait]=useState(false)
+ const [running,setRunning]=useState(false)
  const drag=useRef(null),voice=useRef(null),request=useRef(0),coin=useRef(null)
  const greeting=hi?'नमस्ते! मैं पैसा हूँ। मुझे खींचकर कहीं भी रख सकते हैं।':'Hi, I’m Paisa! Drag me anywhere or ask about your spending.'
  function stop(){
@@ -48,21 +54,22 @@ function Host({children,path,signed}){
   document.addEventListener('keydown',escape)
   return ()=>{document.removeEventListener('keydown',escape);request.current++;if(voice.current)window.speechSynthesis?.cancel()}
  },[path])
- function talk(text,lang){
+ function talk(text,lang,done){
   stop();warn('')
   const engine=window.speechSynthesis
-  if(!engine||!window.SpeechSynthesisUtterance){warn('Speech is unavailable in this browser.');return}
+  if(!engine||!window.SpeechSynthesisUtterance){warn('Speech is unavailable in this browser.');done?.(false);return}
   const voices=engine.getVoices()
   const available=voices.filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)))
   const selected=available.find(v=>v.localService&&v.lang===lang)||available.find(v=>v.localService)||available[0]
-  if(!selected&&voices.length&&lang==='hi-IN'){warn('Install a Hindi voice on your device to hear Hindi.');return}
+  if(!selected&&voices.length&&lang==='hi-IN'){warn('Install a Hindi voice on your device to hear Hindi.');done?.(false);return}
   const sound=new SpeechSynthesisUtterance(text.replace(/₹([\d,.]+)/g,lang==='hi-IN'?'$1 रुपये':'$1 rupees'))
-  sound.lang=lang;sound.pitch=1.15;sound.rate=.98
+  sound.lang=lang;sound.pitch=1.42;sound.rate=1.04
   if(selected)sound.voice=selected
   voice.current=sound;set(text)
   sound.onend=sound.onerror=e=>{
    if(voice.current!==sound)return
    voice.current=null;set('')
+   done?.(e.type==='end')
    if(e.type==='error')warn('Voice unavailable. Check your browser’s speech settings.')
   }
   engine.speak(sound)
@@ -83,7 +90,7 @@ function Host({children,path,signed}){
   const p=clamp(x,y);move(p)
   try{localStorage.setItem('paisa-position',JSON.stringify(p))}catch{}
  }
- return <Voice.Provider value={{active,talk,stop}}>{children}
+ return <Voice.Provider value={{active,talk,stop,running,launch:()=>{show(true);language(true)}}}>{children}
  {pos&&<div className="paisaFloat" style={pos}>
  <button ref={coin} aria-expanded={open} aria-label="Paisa companion" title="Tap to talk · Drag to move" className="floatCoin" data-speaking={!!active}
  onPointerDown={e=>{
@@ -106,11 +113,13 @@ function Host({children,path,signed}){
  <img draggable="false" src="/paisa.svg" alt=""/><i/><span>✦</span>
  </button>
  {open&&<section className="talkPanel" aria-label="Talk with Paisa" style={{left:Math.max(8,Math.min(pos.left-110,innerWidth-304)),top:pos.top>innerHeight/2?'auto':pos.top+68,bottom:pos.top>innerHeight/2?innerHeight-pos.top+4:'auto',maxHeight:Math.max(pos.top,innerHeight-pos.top-64)-16}}>
- <header><strong>Paisa ✦</strong><button onClick={()=>{stop();say('');warn('');language(!hi)}} disabled={busy}>{hi?'English':'हिन्दी'}</button><button aria-label="Close companion" onClick={close}><X size={17}/></button></header>
+ <header><strong>Paisa ✦</strong><button onClick={()=>{stop();say('');warn('');language(!hi)}} disabled={busy||running}>{hi?'English':'हिन्दी'}</button><button aria-label="Close companion" onClick={close}><X size={17}/></button></header>
+ {signed&&!busy&&<LiveTalk hi={hi} talk={talk} stop={stop} running={running} setRunning={setRunning}/>}
+ {!running&&<>
  <p aria-live="polite">{busy?'…':message||greeting}</p>
  {signed&&<div className="quick"><button disabled={busy} onClick={()=>summary(false)}>{hi?'आज का खर्च':'Today’s spend'}</button><button disabled={busy} onClick={()=>summary(true)}>{hi?'सात दिन':'Last 7 days'}</button></div>}
  <footer><button disabled={busy} onClick={()=>active?stop():talk(message||greeting,hi?'hi-IN':'en-IN')}><Volume2 size={17}/>{active?'Stop':hi?'सुनें':'Listen'}</button><Link href="/ask" onClick={close}>Ask Paisa <ArrowUpRight size={16}/></Link></footer>
- <small>Uses your browser’s voice service.</small>
+ <small>Uses your browser’s voice service.</small></>}
  </section>}
  {notice&&<button role="status" className="voiceError" onClick={()=>warn('')}>{notice} ×</button>}
  </div>}

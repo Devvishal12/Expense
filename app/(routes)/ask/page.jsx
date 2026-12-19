@@ -1,5 +1,5 @@
 'use client'
-import {Listen} from '@/app/_components/Companion'
+import {Listen,VoiceLauncher} from '@/app/_components/Companion'
 import {useEffect,useRef,useState} from 'react'
 import Buddy from './Buddy'
 import {Mic,ArrowRight,Sparkles} from 'lucide-react'
@@ -34,7 +34,7 @@ export default function Ask(){
  }
  return <main className="duo">
  <section className="tile conversation">
- <div className="row"><strong className="mr-auto">✦ Ask Paisa</strong><select aria-label="Spending scope" className="tag" value={scope} onChange={e=>choose(+e.target.value)}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
+ <div className="row"><strong className="mr-auto">✦ Ask Paisa</strong><VoiceLauncher/><select aria-label="Spending scope" className="tag" value={scope} onChange={e=>choose(+e.target.value)}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
  <Buddy compact={history.length>0} busy={busy} suggest={q=>{type(q);ref.current.closest('section').querySelector('form input').focus()}}/>
  <div className="messages" role="log" ref={ref}>
  {history.map(([q,a],i)=><div key={i}><p className="bubble mine">{q}</p><div className="bubble">{a}<Listen answer={a}/></div></div>)}{busy&&'Thinking…'}</div>

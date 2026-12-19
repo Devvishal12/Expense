@@ -22,3 +22,8 @@
 .voiceError{bottom:12px;left:12px}
 @media print{.paisaFloat,.listenPaisa{display:none}}
 @media(prefers-reduced-motion:reduce){.paisaFloat *{animation:none!important;transform:none!important}}
+.liveTalk{display:grid;gap:9px;margin-block:10px}
+.liveTalk button{background:var(--lav);color:#1b1b1f;border:var(--paisa-outline);border-radius:14px;font-weight:750;min-height:44px}
+.liveTalk p{margin:0;overflow-wrap:anywhere;max-height:110px;overflow:auto}
+.liveTalk p+p{background:var(--mint);color:#1b1b1f}
+.liveTalk [role=status]{text-align:center}
