@@ -49,6 +49,7 @@ function Host({children,path,signed}){
   choose(prefs)
   try{localStorage.setItem('paisa-voices',JSON.stringify(prefs))}catch{}
  }
+ const [liveSpeaking,animate]=useState(false)
  const [running,setRunning]=useState(false)
  const drag=useRef(null),voice=useRef(null),request=useRef(0),coin=useRef(null)
  const greeting=hi?'नमस्ते! मैं पैसा हूँ। मुझे खींचकर कहीं भी रख सकते हैं।':'Hi, I’m Paisa! Drag me anywhere or ask about your spending.'
@@ -110,7 +111,7 @@ function Host({children,path,signed}){
  }
  return <Voice.Provider value={{active,talk,stop,running,launch:()=>{show(true);language(true)}}}>{children}
  {pos&&<div className="paisaFloat" style={pos}>
- <button ref={coin} aria-expanded={open} aria-label="Paisa companion" title="Tap to talk · Drag to move" className="floatCoin" data-speaking={!!active}
+ <button ref={coin} aria-expanded={open} aria-label="Paisa companion" title="Tap to talk · Drag to move" className="floatCoin" data-speaking={!!active||liveSpeaking}
  onPointerDown={e=>{
  if(e.button!==0)return
  e.currentTarget.setPointerCapture(e.pointerId)
@@ -133,13 +134,13 @@ function Host({children,path,signed}){
  {open&&<section className="talkPanel" aria-label="Talk with Paisa" style={{left:Math.max(8,Math.min(pos.left-110,innerWidth-304)),top:pos.top>innerHeight/2?'auto':pos.top+68,bottom:pos.top>innerHeight/2?innerHeight-pos.top+4:'auto',maxHeight:Math.max(pos.top,innerHeight-pos.top-64)-16}}>
  <header><strong>Paisa ✦</strong><button onClick={()=>{stop();say('');warn('');language(!hi)}} disabled={busy||running}>{hi?'English':'हिन्दी'}</button><button aria-label="Close companion" onClick={close}><X size={17}/></button></header>
  {!running&&<div className="voicePicker">
- <select aria-label="Paisa voice" value={list.some(v=>v.voiceURI===choices[locale])?choices[locale]:''} onChange={e=>pick(e.target.value)}>
+ <select aria-label="Browser backup voice" title="Browser backup voice" value={list.some(v=>v.voiceURI===choices[locale])?choices[locale]:''} onChange={e=>pick(e.target.value)}>
  <option value="">{hi?'स्वचालित':'Auto'} · {list[0]?.name||'Device voice'}</option>
  {list.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
  </select>
  <button onClick={()=>active?stop():talk(hi?'नमस्ते, मैं पैसा हूँ। बताइए, आज मैं आपकी क्या मदद कर सकती हूँ?':'Hi, I’m Paisa. How can I help you today?',locale)}>{active?'Stop':hi?'आवाज़ सुनें':'Preview'}</button>
  </div>}
- {signed&&!busy&&<LiveTalk hi={hi} talk={talk} stop={stop} running={running} setRunning={setRunning}/>}
+ {signed&&!busy&&<LiveTalk animate={animate} hi={hi} talk={talk} stop={stop} running={running} setRunning={setRunning}/>}
  {!running&&<>
  <p aria-live="polite">{busy?'…':message||greeting}</p>
  {signed&&<div className="quick"><button disabled={busy} onClick={()=>summary(false)}>{hi?'आज का खर्च':'Today’s spend'}</button><button disabled={busy} onClick={()=>summary(true)}>{hi?'सात दिन':'Last 7 days'}</button></div>}

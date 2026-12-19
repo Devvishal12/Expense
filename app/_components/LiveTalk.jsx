@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {Mic,PhoneOff} from 'lucide-react'
+import {connectLive} from './geminiLive'
 import {converse} from '@/app/voice'
 import {accountView} from '@/app/mobile'
 import {cash,today,total} from '@/lib/paisa.mjs'
@@ -24,12 +25,13 @@ async function answer(q,session,hi){
  return {text,local:true}
 }
 
-export default function LiveTalk({hi,talk,stop,running,setRunning}){
+export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
+ const [route,routeTo]=useState('')
  const current=useRef(null)
  const [phase,status]=useState(''),[heard,show]=useState(''),[reply,say]=useState(''),[error,warn]=useState(''),[local,fallback]=useState(false)
  function end(reason=''){
   const s=current.current
-  if(s){s.ended=true;current.current=null;clearTimeout(s.timer);s.mic?.abort();stop()}
+  if(s){s.ended=true;current.current=null;s.live?.close();animate(false);clearTimeout(s.timer);s.mic?.abort();stop()}
   setRunning(false);status('');warn(reason)
  }
  useEffect(()=>{
@@ -78,21 +80,40 @@ export default function LiveTalk({hi,talk,stop,running,setRunning}){
   }
   try{mic.start()}catch{end('Could not start microphone.')}
  }
- function start(){
-  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
-  if(!Speech||!window.speechSynthesis)return warn('Voice conversations need a supported browser, such as Chrome.')
+ function start(browserOnly=false){
   stop();warn('');show('');say('');fallback(false)
-  const s={Speech,silence:0,history:''}
-  current.current=s;setRunning(true);listen(s)
+  const s={ended:false,silence:0,history:''}
+  current.current=s;setRunning(true)
+  function backup(reason){
+   if(s.ended)return
+   s.live=null;animate(false)
+   if(reason==='permission')return end('Allow microphone access to start.')
+   s.Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+   if(!s.Speech||!window.speechSynthesis)return end('Browser voice unavailable. Try Chrome.')
+   routeTo('Browser voice'+(reason?' · Live unavailable ('+reason+')':''))
+   listen(s)
+  }
+  if(browserOnly||!window.AudioContext||!navigator.mediaDevices?.getUserMedia)return backup()
+  routeTo('Gemini Live · Kore')
+  status(hi?'जुड़ रही हूँ…':'Connecting…')
+  const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
+  try{
+   s.live=connectLive(hi,{ready:listening,heard:show,reply:say,end,fail:backup,speaking:on=>{
+    if(s.ended)return
+    animate(on)
+    if(on)status('speaking');else listening()
+   }})
+  }catch{backup('startup')}
  }
  return <div className="liveTalk">
- {running?<><strong role="status">{phase==='speaking'?(hi?'बोल रही हूँ…':'Speaking…'):phase}</strong>
+ {running?<><small>{route}</small><strong role="status">{phase==='speaking'?(hi?'बोल रही हूँ…':'Speaking…'):phase}</strong>
  {heard&&<p>{heard}</p>}{reply&&<p>{reply}</p>}
  {local&&<small>Gemini unavailable · Basic spending mode</small>}
- {phase==='speaking'&&<button onClick={()=>{const s=current.current;clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
+ {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.live)return s.live.interrupt();clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
- <small>Voice uses browser speech services. Starting shares your words, recent chat and personal spending totals with Gemini. Mic resumes after replies.</small>
- <button onClick={start}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'}</button></>}
+ <small>Gemini Live uses Kore’s voice. Starting shares microphone audio and personal spending totals with Google. If Live fails, browser speech and Gemini text take over.</small>
+ <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
+ <button onClick={()=>start(true)}>Use browser voice</button></>}
  {error&&<small role="alert">{error}</small>}
  </div>
 }

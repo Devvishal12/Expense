@@ -3,6 +3,7 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 // Define public routes
 const isPublicRoute = createRouteMatcher([
   '/invoice',
+  '/paisa-mic.js',
   '/api/mobile',
   '/',              // Add root route for homepage
   '/sign-in(.*)',   // Keep sign-in routes public
