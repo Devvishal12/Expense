@@ -32,9 +32,7 @@ export default function Page() {
             </h2>
 
             <p className="mt-4 leading-relaxed text-white/90">
-              Take control of your finances with Expense Tracker. Easily manage your budgets, 
-              track your spending, and visualize your expenses—all in one place. 
-              Sign in to start organizing your money today!
+              Submit expenses and track approvals with your team.
             </p>
           </div>
         </section>
@@ -67,9 +65,7 @@ export default function Page() {
               </h1>
 
               <p className="mt-4 leading-relaxed text-gray-500">
-                Take control of your finances with Expense Tracker. Easily manage your budgets, 
-                track your spending, and visualize your expenses—all in one place. 
-                Sign in to start organizing your money today!
+              Submit expenses and track approvals with your team.
               </p>
             </div>
 

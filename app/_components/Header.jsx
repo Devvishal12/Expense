@@ -18,7 +18,7 @@ function Header() {
       {isSignedIn ? (
         <UserButton />
       ) : (
-        <Link href={'/sign-in'}>
+        <Link href={'/dashboard/team'}>
           <Button>Get Started</Button>
         </Link>
       )}

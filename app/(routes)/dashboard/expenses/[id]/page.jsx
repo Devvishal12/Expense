@@ -1,8 +1,6 @@
 "use client";
-import { db } from '@/utils/db.config';
-import { Budgets, Expenses } from '@/utils/schema';
+import * as api from '@/app/actions';
 import { useUser } from '@clerk/nextjs';
-import { eq, getTableColumns, sql } from 'drizzle-orm';
 import React, { useEffect, useState } from 'react';
 import BudgetItem from '../../budgets/_components/BudgetItem';
 import { toast } from 'sonner';
@@ -11,7 +9,8 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-function ExpensesScreen({ params }) {
+function ExpensesScreen({ params: route }) {
+  const params = React.use(route);
   const { user } = useUser();
   const [budgetInfo, setBudgetInfo] = useState(null);
   const [expensesList, setExpensesList] = useState([]);
@@ -28,16 +27,7 @@ function ExpensesScreen({ params }) {
   const getBudgetInfo = async () => {
     setIsLoading(true);
     try {
-      const result = await db.select({
-        ...getTableColumns(Budgets),
-        totalSpend: sql`sum(${Expenses.amount})`.mapWith(Number),
-        totalItem: sql`count(${Expenses.id})`.mapWith(Number),
-      })
-        .from(Budgets)
-        .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-        .where(eq(Budgets.createdBy, user?.primaryEmailAddress?.emailAddress))
-        .where(eq(Budgets.id, params.id))
-        .groupBy(Budgets.id);
+      const result = await api.budgets(params.id);
       setBudgetInfo(result[0]);
     } catch (error) {
       console.error('Error fetching budget info:', error);
@@ -48,9 +38,7 @@ function ExpensesScreen({ params }) {
 
   const getExpensesList = async () => {
     try {
-      const expenses = await db.select()
-        .from(Expenses)
-        .where(eq(Expenses.budgetId, params.id));
+      const expenses = await api.expenses(params.id);
       setExpensesList(expenses);
     } catch (error) {
       console.error('Error fetching expenses:', error);
@@ -62,13 +50,8 @@ function ExpensesScreen({ params }) {
     if (!newExpense.name || !newExpense.amount) return;
 
     try {
-      const currentTime = new Date().toISOString();
-      await db.insert(Expenses).values({
-        name: newExpense.name,
-        amount: parseFloat(newExpense.amount),
-        budgetId: params.id,
-        createdAt: currentTime,
-      });
+
+      await api.addExpense(params.id,newExpense);
       setNewExpense({ name: '', amount: '' });
       await Promise.all([getBudgetInfo(), getExpensesList()]);
       toast.success('Expense added successfully');
@@ -79,7 +62,7 @@ function ExpensesScreen({ params }) {
 
   const deleteExpense = async (expenseId, expenseName) => {
     try {
-      await db.delete(Expenses).where(eq(Expenses.id, expenseId));
+      await api.removeExpense(expenseId);
       await Promise.all([getBudgetInfo(), getExpensesList()]);
       toast.success('Expense deleted successfully');
     } catch (error) {
@@ -92,6 +75,7 @@ function ExpensesScreen({ params }) {
     setNewExpense(prev => ({ ...prev, [name]: value }));
   };
 
+  if (!isLoading && !budgetInfo) return <Link href="/dashboard/budgets">Budget unavailable. Return to budgets</Link>
   return (
     <div className="p-6">
       <div className="flex items-center gap-4 mb-6">
@@ -105,7 +89,7 @@ function ExpensesScreen({ params }) {
       </div>
 
       <div className="mb-8">
-        <BudgetItem budget={budgetInfo} isLoading={isLoading} />
+        <BudgetItem key={budgetInfo?.id} budget={budgetInfo} isLoading={isLoading} refreshData={getBudgetInfo} />
       </div>
 
       <div className="mb-8 bg-white p-6 rounded-lg shadow-md">

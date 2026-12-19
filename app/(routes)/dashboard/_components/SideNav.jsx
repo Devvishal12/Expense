@@ -12,6 +12,7 @@ function SideNav({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const menulist = [
+    {id: 3, name: 'Approvals', icon: LayoutGrid, path: '/dashboard/team'},
     {
       id: 1,
       name: 'Dashboard',

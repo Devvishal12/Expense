@@ -1,17 +1,13 @@
-import { UserButton } from '@clerk/nextjs'
-import React from 'react'
+import { UserButton, OrganizationSwitcher } from '@clerk/nextjs'
+import Link from 'next/link'
 
-function DashboardHeader() {
-  return (
-    <div className='p-5 shadow-sm border-b flex justify-between ' >
-      <div>
-
-      </div>
-      <div>
-        <UserButton/>
-      </div>
-    </div>
-  )
+export default function DashboardHeader() {
+  return <header className="p-5 border-b flex flex-wrap justify-between gap-4 items-center">
+    <OrganizationSwitcher afterSelectOrganizationUrl="/dashboard/team" afterCreateOrganizationUrl="/dashboard/team" />
+    <UserButton/>
+    <nav className="md:hidden flex w-full gap-5 text-sm">
+      <Link href="/dashboard/team">Approvals</Link><Link href="/dashboard">Personal</Link>
+      <Link href="/dashboard/budgets">Budgets</Link>
+    </nav>
+  </header>
 }
-
-export default DashboardHeader

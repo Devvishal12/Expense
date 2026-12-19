@@ -14,11 +14,9 @@ import {
 import EmojiPicker from 'emoji-picker-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { db } from '@/utils/db.config';
-import { Budgets, Expenses } from '@/utils/schema';
+import * as api from '@/app/actions';
 import { toast } from 'sonner';
 import { Pencil, Trash2 } from 'lucide-react';
-import { eq } from 'drizzle-orm';
 
 function BudgetItem({ budget, isLoading = false, refreshData }) {
   const Skeleton = () => (
@@ -54,10 +52,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
 
   const onEditBudget = async () => {
     try {
-      const result = await db.update(Budgets)
-        .set({ name, amount: String(amount), icon: emojiIcon })
-        .where(eq(Budgets.id, budget.id))
-        .returning({ updatedId: Budgets.id });
+      const result = await api.saveBudget({name, amount, icon:emojiIcon},budget.id);
 
       if (result?.length > 0) {
         toast.success('Budget updated successfully');
@@ -70,11 +65,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
 
   const onDeleteBudget = async () => {
     try {
-      await db.delete(Expenses).where(eq(Expenses.budgetId, budget.id)).execute();
-      const result = await db.delete(Budgets)
-        .where(eq(Budgets.id, budget.id))
-        .returning({ deletedId: Budgets.id });
-
+      const result = await api.removeBudget(budget.id);
       if (result?.length > 0) {
         toast.success('Budget deleted successfully');
         refreshData?.();

@@ -1,4 +1,4 @@
-import { integer } from "drizzle-orm/gel-core";
+import { integer } from "drizzle-orm/pg-core";
 import { numeric, serial, varchar } from "drizzle-orm/pg-core";
 import { pgTable } from "drizzle-orm/pg-core";
 
