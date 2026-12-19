@@ -68,11 +68,19 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   display(s.draft)
   promptReview(s,editReview(s.draft,hi))
  }
+ // Short-lived session snapshot for rapid follow-ups. The write still
+ // locks and verifies the reviewed expense, shares and membership.
+ function prepareReview(s){
+  s.loadedAt=Date.now()
+  s.data=api.voiceReviewData().catch(()=>null)
+ }
  async function findSaved(s,q){
   s.saving=true
   try{
-   const [rows,groups]=await Promise.all([api.expenses(),api.destinations()])
+   const recent=Date.now()-s.loadedAt<20000?await s.data:null
+   const [rows,groups]=recent||await api.voiceReviewData()
    if(s.ended)return
+   s.reviewRows=rows
    const options=candidates(q,rows)
    if(!options.length){promptReview(s,hi?'ऐसा सेव किया हुआ खर्च नहीं मिला।':'No matching saved expense.');return}
    const list={options,groups,command:q}
@@ -132,6 +140,9 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     try{
      if(d.original){
       await api.editSavedExpense(d.original,d.amount,d.group)
+      const shared=d.group==="keep"?d.original.shared:d.group===null?[]:[d.group]
+      const updated={...d.original,amount:d.amount,shared}
+      s.data=Promise.resolve([s.reviewRows.map(row=>row.id===updated.id?updated:row),d.groups])
       window.dispatchEvent(new Event('ledger-refresh'))
       router.refresh()
       promptReview(s,hi?'पुराना खर्च अपडेट हो गया।':'Saved expense updated.')
@@ -139,6 +150,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
      }
      if(d.date!==today()){end('The day changed. Please repeat the expense.');return true}
      await api.addExpense(d.budget,{name:d.name,amount:d.amount},d.group)
+     prepareReview(s)
      window.dispatchEvent(new Event('ledger-refresh'))
      router.refresh()
      promptReview(s,hi?(d.group?'खर्च सेव और शेयर हो गया।':'खर्च प्राइवेट सेव हो गया।'):(d.group?'Saved and shared.':'Saved privately.'))
@@ -227,7 +239,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   status(hi?'जुड़ रही हूँ…':'Connecting…')
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
-   s.live=connectLive(hi,{ready:listening,heard:q=>{
+   s.live=connectLive(hi,{ready:()=>{listening();prepareReview(s)},heard:q=>{
      if(s.prompting){stop();s.prompting=false;listening()}
      show(q)
     },reply:say,end,fail:backup,

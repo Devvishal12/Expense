@@ -86,3 +86,8 @@ export async function editSavedExpense(previous,amount,destination){
   throw e
  }finally{db.release()}
 }
+
+export async function voiceReviewData(){
+ const user=await account()
+ return Promise.all([user.expenses(),user.destinations()])
+}
