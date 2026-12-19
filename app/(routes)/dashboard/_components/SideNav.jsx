@@ -14,10 +14,11 @@ const links = [
   ['Ask Paisa','/ask',Sparkles],
   ['Insights','/insights',ChartColumn],
   ['Settings','/settings',Settings],
-  ['Personal','/dashboard',House],
-  ['Budgets','/dashboard/budgets',Wallet],
   ['Analytics','/dashboard/analytics',ChartNoAxesCombined],
   ['Transactions','/dashboard/transactions',ReceiptText],
+  ['Personal','/dashboard',House],
+  ['Budgets','/dashboard/budgets',Wallet],
+
 ]
 
 export function Navigation({compact=false,mobile=false}) {
@@ -28,8 +29,8 @@ export function Navigation({compact=false,mobile=false}) {
       const active=path===href || (label==='Groups'&&path.startsWith('/dashboard/groups/')) || (label==='Budgets' && path.startsWith('/dashboard/expenses/'))
       return <Link key={href} href={href} aria-current={active?'page':undefined} title={label}
         className={'navLink '+(mobile?'justify-center text-xs '+(index<3?'col-span-2':'col-span-3'):compact?'justify-center':'px-4 text-sm')}>
-        <Icon size={mobile?16:19} strokeWidth={1.6} aria-hidden/>
-        <span className={compact?'sr-only':''}>{hi?['समूह','नोट्स','पैसा से पूछें','इनसाइट्स','सेटिंग्स','निजी','बजट','विश्लेषण','लेनदेन'][index]:label}</span>
+        {label==='Ask Paisa'?<img className="navCoin" width="24" src="/paisa.svg" alt=""/>:<Icon size={mobile?16:19} strokeWidth={1.8} aria-hidden/>}
+        <span className={compact?'sr-only':''}>{hi?['समूह','नोट्स','पैसा से पूछें','इनसाइट्स','सेटिंग्स','विश्लेषण','लेनदेन','निजी','बजट'][index]:label}</span>
       </Link>
     })}
   </nav>
@@ -43,10 +44,12 @@ export default function SideNav(){
       <span className={compact?'sr-only':''}>Expense</span>
     </Link>
     <Navigation compact={compact}/>
-    {!compact&&<Link href="/ask" className="tile lav mt-auto text-xs"><strong>Paisa tip</strong><br/>Set a Friday to Sunday limit to save more.</Link>}
+    {!compact&&<Link href="/ask" className="coinTip"><img width="45" src="/paisa.svg" alt=""/><span><strong>Ask Paisa ↗</strong><br/>Can I afford it?</span></Link>}
+    <div className="railActions">}
     <button className="navLink justify-center" title={compact?'Expand sidebar':'Collapse sidebar'} aria-expanded={!compact} onClick={()=>setCompact(!compact)}>
       <PanelLeft size={18}/>{!compact && 'Collapse'}
     </button>
     <SignOutButton redirectUrl="/"><button className="navLink justify-center" title="Sign out"><LogOut size={18}/>{!compact && 'Sign out'}</button></SignOutButton>
+    </div>
   </aside>
 }

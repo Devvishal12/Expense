@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
+import Buddy from './Buddy'
 import {Mic,ArrowRight,Sparkles} from 'lucide-react'
 import {usePaisa} from '../dashboard/_components/Paisa'
 import {usePathname} from 'next/navigation'
@@ -32,8 +33,9 @@ export default function Ask(){
  }
  return <main className="duo">
  <section className="tile conversation">
- <div className="row"><img width="40" className="bob" alt="Paisa" src="/paisa.svg"/><select aria-label="Spending scope" className="tag" value={scope} onChange={e=>choose(+e.target.value)}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
- <div className="messages" role="log" ref={ref}><div className="bubble">Ask about spending, savings or a purchase. Select a group to check shared expenses.</div>
+ <div className="row"><strong className="mr-auto">✦ Ask Paisa</strong><select aria-label="Spending scope" className="tag" value={scope} onChange={e=>choose(+e.target.value)}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
+ <Buddy compact={history.length>0} busy={busy} suggest={q=>{type(q);ref.current.closest('section').querySelector('form input').focus()}}/>
+ <div className="messages" role="log" ref={ref}>
  {history.map(([q,a],i)=><div key={i}><p className="bubble mine">{q}</p><p className="bubble">{a}</p></div>)}{busy&&'Thinking…'}</div>
  <div className="row">{['Cut my food bill','Weekly report','Can I afford ₹3,000?'].map(q=><button className="tag" key={q} disabled={!data||busy} onClick={()=>send(q)}>{q}</button>)}</div>
  <form className="row field" onSubmit={e=>{e.preventDefault();send(question)}}><input className="flex-1" aria-label="Ask Paisa" maxLength={450} placeholder="Ask anything…" value={question} onChange={e=>type(e.target.value)}/><button type="button" aria-label="Voice input" onClick={speak}><Mic size={19}/></button><button className="press lav" aria-label="Send" disabled={!data||busy}><ArrowRight size={18}/></button></form>

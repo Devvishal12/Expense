@@ -343,3 +343,49 @@ body .workspace.workspace{padding:0;gap:0;align-items:flex-start}
 .workspace .detail .press:disabled{opacity:.65}
 .workspace .detail .trio button{font-size:.8em}
 @container(max-width:450px){.workspace .tile.conversation{padding:13px}.workspace .tile .row{gap:6px}.workspace .tag{font-size:12px}.workspace .entry>b{width:35px;height:35px}.workspace .entry{gap:7px}.workspace .week{gap:7px}}
+
+/* Keep the complete menu within laptop height, with scrolling on short windows. */
+.workspace.workspace .rail {
+ border:0; background:var(--paper); gap:10px;
+ padding-block:14px; scrollbar-width:none; overflow-x:hidden;
+}
+.workspace .rail::-webkit-scrollbar,.dashHeader nav::-webkit-scrollbar{display:none}
+.workspace .rail>*{flex-shrink:0}
+.workspace .rail>.navLink:first-child{margin:0;justify-content:flex-start;padding:3px 10px;height:50px}
+.workspace .rail nav{display:grid;gap:clamp(3px, .65vh,8px)}
+.workspace.workspace .rail nav .navLink{
+ height:clamp(44px,5.55dvh,52px);min-height:44px;margin:0;
+ padding:6px 14px;gap:13px;font-size:15px;font-weight:650
+}
+.workspace .rail nav .navLink:not([aria-current]):hover{background:var(--card);transform:translateX(2px)}
+.workspace .rail nav .navLink:nth-child(5):not([aria-current]){background:var(--sand)}
+.navCoin{margin-inline:-2.5px;transition:transform .22s}
+.navLink:hover .navCoin{transform:rotate(-16deg) scale(1.25)}
+.railActions{margin-top:auto;display:flex;gap:6px}
+.workspace.workspace .railActions .navLink{font-size:12px;gap:5px;flex:1;padding:4px;min-height:44px;height:auto}
+.railActions svg{width:16px}
+.workspace .rail.w-\[68px\] .railActions{flex-direction:column}
+.workspace .rail.w-\[68px\] .navLink{justify-content:center;padding-inline:0}
+.workspace .rail.w-\[68px\] .navLink img{flex-shrink:0}
+.coinTip{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.45;font-size:13px;background:var(--lav);color:#1b1b1f;border:var(--paisa-outline);border-radius:18px;box-shadow:var(--drop);padding:13px 4px}
+.coinTip img{transition:transform .25s}
+.coinTip:hover img{transform:translateY(-4px) rotate(12deg)}
+.coinTip+.railActions{margin-top:4px}
+@media(max-height:715px){.coinTip{display:none}.workspace .rail nav{gap:3px}}
+@media(max-height:610px){.workspace.workspace .rail{position:static;height:auto;overflow:visible}}
+.dashHeader nav{scrollbar-width:none}
+.buddy{text-align:center;font-size:12px;font-weight:650;color:var(--faint);margin:auto 0}
+.playfield{position:relative;display:grid;place-items:center;height:clamp(112px,20dvh,185px);border-radius:18px;margin-bottom:6px;overflow:hidden;background:radial-gradient(circle,color-mix(in srgb,var(--pen) 17%,transparent) 1px,transparent 1.4px) center/15px 15px,radial-gradient(ellipse,var(--sand),transparent 73%)}
+.playfield button{width:clamp(92px,16dvh,147px);transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--lean,0deg));transition:transform .32s cubic-bezier(.2,.85,.3,1);border-radius:50%}
+.playfield svg{width:100%;overflow:visible}
+.coinBody{animation:bob 3s ease-in-out infinite}
+.coinHand{transform-origin:85px 54px}
+.playfield:hover .coinHand,.playfield button:focus-visible .coinHand{animation:hello .48s alternate infinite}
+.coinFace{transform:translateX(var(--look,0));transition:transform .16s}
+.playfield button:active svg{transform:scale(.91)}
+.compactBuddy{display:flex;align-items:center;gap:10px;margin:0}
+.compactBuddy .playfield{height:62px;width:130px;margin:0}
+.compactBuddy button{width:52px}
+.conversation:has(.messages:empty) .messages{display:none}
+.conversation:has(.messages:empty){height:auto;min-height:min(75dvh,695px)}
+@keyframes hello{to{transform:rotate(-32deg)}}
