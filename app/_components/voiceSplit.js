@@ -1,5 +1,5 @@
 import * as api from '@/app/actions'
-import {groupChoice,splitDecision,splitSummary} from '@/lib/voice-split.mjs'
+import {correctSplit,verifiedReplacement,groupChoice,splitDecision,splitSummary} from '@/lib/voice-split.mjs'
 import {todayIST,validExpense} from '@/lib/expense-review.mjs'
 
 // Only a separate decision on the currently displayed review can write.
@@ -12,6 +12,16 @@ export async function voiceSplit(s,q,action,seen,{hi,display,promptReview,status
   promptReview(s,message)
  }
  let draft=s.draft
+ const previous=draft?.entry?draft:draft?.previous
+ const askAgain=(message)=>{
+  if(!previous)return prompt(null,message)
+  prompt({...previous,entry:null,previous,question:message},message)
+ }
+ const reviewChange=(entry,text)=>{
+  if(!entry)return askAgain(say('सही सदस्य और हिस्से फिर से बताइए। अभी कुछ सेव नहीं हुआ।','Repeat the correct members and shares. Nothing saved.'))
+  const next={...previous,entry,text,corrected:true}
+  prompt(next,say('सुधारा हुआ हिसाब। ','Updated split. ')+splitSummary(next,hi))
+ }
  const answer=action||splitDecision(q,draft,seen)
  if(answer==='cancel'){
   prompt(null,say('रद्द कर दिया।','Cancelled. Nothing saved.'))
@@ -50,8 +60,10 @@ export async function voiceSplit(s,q,action,seen,{hi,display,promptReview,status
   }else if(answer==='repeat'){
    return prompt(draft,draft.question)
   }else{
-   const text=action==='retry'?draft.text:draft.text+'\nCorrection or clarification: '+q
-   draft={...draft,entry:null,text}
+   const text=draft.text+'\nCorrection or clarification: '+q
+   const change=previous?correctSplit(previous,q):null
+   if(change&&'entry' in change)return reviewChange(change.entry,text)
+   draft={...draft,entry:null,text,change}
   }
   if(!draft.group){
    const list=draft.groups.slice(0,4).map((g,i)=>(i+1)+'. '+g.title).join(', ')
@@ -64,14 +76,17 @@ export async function voiceSplit(s,q,action,seen,{hi,display,promptReview,status
   const res=await fetch('/api/parse-expense',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({text:draft.text,currentDate:todayIST(),currentUser:me,groupMembers:names})})
   const entry=await res.json()
-  if(!res.ok)return prompt(null,entry.error||'Could not parse expense.')
+  if(!res.ok)return askAgain(entry.error||'Could not parse expense.')
   if(!validExpense(entry,names)){
    const question=entry.clarificationQuestion||say('रकम और नाम फिर से बताइए।','Please repeat the amount and member names.')
-   return prompt({...draft,names,question,entry:null},question)
+   return prompt({...draft,names,question,entry:null,previous},question)
   }
-  const next={...draft,names,entry}
+  if(previous&&draft.change?.kind==='member'){
+   return reviewChange(verifiedReplacement(previous,draft.change,entry),draft.text)
+  }
+  const next={...draft,names,entry,previous:null,corrected:!!previous}
   prompt(next,splitSummary(next,hi))
  }catch{
-  prompt(null,say('ग्रुप या खर्च समझ नहीं आया। कुछ सेव नहीं हुआ।','Could not prepare the group split. Nothing saved.'))
+  askAgain(say('ग्रुप या खर्च समझ नहीं आया। कुछ सेव नहीं हुआ।','Could not prepare the group split. Nothing saved.'))
  }finally{s.saving=false}
 }

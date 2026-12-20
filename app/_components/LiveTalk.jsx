@@ -187,7 +187,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  }
  function act(choice){
   const s=current.current
-  if(!s?.draft||s.saving)return
+  if(!s?.draft||s.saving||s.draft!==draft)return
   clearTimeout(s.timer);stop();s.prompting=false
   if(s.mic){s.mic.onend=s.mic.onerror=s.mic.onresult=null;s.mic.abort();s.mic=null}
   s.live?.discard()

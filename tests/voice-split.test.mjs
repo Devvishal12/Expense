@@ -24,3 +24,28 @@ test('standalone approval applies only to the same complete and balanced review'
  assert.equal(splitDecision('नहीं',draft,draft),'cancel')
  assert.match(splitSummary(draft,true),/Trip.*1800.*Ananya.*Rohan ₹900.*सेव/)
 })
+
+import {correctSplit,verifiedReplacement} from '../lib/voice-split.mjs'
+test('member then amount correction preserves payer and invalidates both old approvals',()=>{
+ const first={...draft,names:[...draft.names,'Meera']}
+ const changed=correctSplit(first,'Rohan nahi Meera ke saath split karo')
+ assert.deepEqual(changed.entry.splits.map(x=>x.member),['Ananya','Meera'])
+ assert.deepEqual(changed.entry.paidBy,first.entry.paidBy)
+ const second={...first,entry:changed.entry}
+ const final={...second,entry:correctSplit(second,'१८०० नहीं १५०० रुपये थे।').entry}
+ assert.deepEqual(final.entry.splits,[{member:'Ananya',owes:750},{member:'Meera',owes:750}])
+ assert.equal(final.entry.paidBy[0].amount,1500)
+ for(const stale of [first,second,null])assert.equal(splitDecision('हाँ',final,stale),'repeat')
+ assert.equal(splitDecision('हाँ',final,final),'save')
+ assert.equal(first.entry.totalAmount,1800)
+})
+test('cross-script member lookup cannot rewrite amounts or add a third share',()=>{
+ const d={...draft,names:[...draft.names,'Meera']}
+ const change=correctSplit(d,'रोहन नहीं मीरा के साथ स्प्लिट करो।')
+ assert.equal(change.kind,'member')
+ const parsed=correctSplit(d,'Rohan nahi Meera').entry
+ assert.equal(verifiedReplacement(d,change,d.entry),null)
+ assert.equal(verifiedReplacement(d,change,{...parsed,needsClarification:true}),null)
+ assert.deepEqual(verifiedReplacement(d,change,{...parsed,paidBy:[{member:'Meera',amount:1800}]}),parsed)
+ assert.equal(correctSplit(d,'Rohan nahi Ananya').entry,null)
+})

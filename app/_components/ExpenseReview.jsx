@@ -6,12 +6,14 @@ export default function ExpenseReview({draft:d,act,hi}){
   <strong>{d.group?.title|| (hi?'ग्रुप चुनें':'Choose group')}</strong>
   {!d.group?<div className="max-h-40 overflow-auto">{d.groups.map((g,i)=><button key={g.id} onClick={()=>act({id:g.id})}>{i+1}. {g.title} · #{g.id}</button>)}</div>:
    d.entry?<>
+    {d.corrected&&<b>{hi?'सुधारा हुआ हिसाब · फिर से पुष्टि करें':'Updated split · Confirm again'}</b>}
     <strong>{d.entry.title} · ₹{d.entry.totalAmount}</strong>
     <small>{d.entry.category} · {d.entry.date} · {d.entry.splitType}</small>
     <b>{hi?'भुगतान':'Paid by'}</b>
     {d.entry.paidBy.map(x=><div key={x.member}>{x.member} · ₹{x.amount}</div>)}
     <b>{d.entry.splitType==='settlement'?'Received by':hi?'हिस्से':'Split breakdown'}</b>
     {d.entry.splits.map(x=><div key={x.member}>{x.member} · ₹{x.owes}</div>)}
+    <small>{hi?'बदलने के लिए बोलें “1800 नहीं 1500” या “रोहन नहीं मीरा के साथ”।':'Say “1800 nahi 1500” or “Rohan nahi Meera ke saath”.'}</small>
     <button onClick={()=>act('save')}>{hi?'पुष्टि करें और सेव करें':'Confirm & Save Expense'}</button>
    </>:<small>{d.question} · {d.names.join(', ')}</small>}
   {d.group&&d.groups.length>1&&<button onClick={()=>act('choose')}>{hi?'ग्रुप बदलें':'Change group'}</button>}
