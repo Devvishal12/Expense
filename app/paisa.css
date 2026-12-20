@@ -39,3 +39,38 @@ a.tile:hover,.press:hover{transform:translateY(-2px)}
 @media(max-width:960px){.paper .spread{grid-template-columns:1fr;gap:70px}.sheet{max-width:685px;padding:18px 22px}.paper nav{display:none}#features{grid-template-columns:1fr 1fr}.demo img{right:0}}
 @media(max-width:600px){.sheet{padding:18px 14px}.paper header .press,.demo .tag{padding:7px;font-size:11px}.brand{gap:4px;font-size:19px}.brand img{width:32px}.paper .row{gap:7px}.paper h1{font-size:10.55vw}.spread section .press{font-size:14px;padding:12px}.demo{padding:12px}.trio{gap:7px}.trio .tile{padding:12px 6px;font-size:11px;border-radius:13px}.trio .tile h2{font-size:4.3vw}.demo img{width:52px}.entry strong{font-size:13px}#features{gap:9px}#features .tile{padding:12px}}
 @media(prefers-reduced-motion:reduce){:is(.paper,.workspace) *{animation:none!important;transition:none!important}}
+
+.expense-sign-in :is(.cl-rootBox,.cl-cardBox){width:100%;max-width:100%;min-width:0}
+.expense-clerk-surface{
+  color:var(--pen);
+  background:var(--card);
+  border:var(--paisa-outline);
+  border-radius:20px;
+  box-shadow:var(--drop);
+  max-width:calc(100vw - 24px);
+  overflow:hidden;
+}
+.expense-clerk-surface :is(.cl-card,.cl-footer,.cl-userButtonPopoverFooter){
+  background:var(--card);
+}
+.expense-clerk-surface :is(.cl-headerTitle,.expense-account-name){
+  font-family:"Bricolage Grotesque Variable",sans-serif;
+  font-weight:750;
+  color:var(--pen);
+}
+.expense-account-username{
+  font-family:"DM Sans Variable",sans-serif;
+  color:var(--faint);
+  overflow-wrap:anywhere;
+}
+.expense-auth-control,.expense-account-action{min-height:44px}
+.expense-account-action:hover{background:var(--sand)}
+.expense-auth-primary{
+  min-height:44px;
+  background:var(--butter);
+  color:#1b1b1f;
+  border:var(--paisa-outline);
+  box-shadow:var(--drop);
+  font-weight:750;
+}
+.expense-auth-primary:hover{background:#ffdb65}
