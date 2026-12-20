@@ -13,7 +13,7 @@ export default function Page() {
         </Link>
       </header>
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-4 sm:px-8 lg:grid-cols-[1fr_minmax(0,28rem)] lg:gap-14 lg:py-20">
-        <section className="tile relative bg-[var(--butter)] p-6 text-zinc-900 sm:p-10">
+        <section className="expense-sign-in-intro tile relative">
           <img src="/paisa.svg" className="mb-5 size-16 lg:size-24" alt="" />
           <h1 className="max-w-xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
             One shared expense diary.
