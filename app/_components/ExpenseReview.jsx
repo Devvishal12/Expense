@@ -4,13 +4,22 @@ import Link from 'next/link'
 export default function ExpenseReview({draft:d,act,hi}){
  if(!d)return null
  if(d.undoing)return <section className="expenseReview" aria-label="Restore group expense">
-  <strong>{hi?'हटाया हुआ खर्च वापस लाएँ?':'Restore deleted expense?'}</strong>
+  <strong>{hi?'हटाए गए खर्च · पिछले 30 दिन':'Deleted expenses · Last 30 days'}</strong>
   {d.item?<><b>{d.item.title} · #{d.item.expense}</b>
    <div>{d.item.purpose} · ₹{Number(d.item.amount)} · {d.item.day}</div>
+   <small>{hi?'हटाया गया':'Deleted'} · {d.item.deleted} IST</small>
    <small>{d.item.splits?.map(x=>x.member+' ₹'+x.owes).join(' · ')}</small>
    <small>{hi?'सभी ग्रुप सदस्य इसे फिर देख सकेंगे।':'Everyone in the group will see it again.'}</small>
-   <button onClick={()=>act('restore')}>{hi?'हाँ, वापस लाएँ':'Confirm restore'}</button></>:
-   <div className="max-h-40 overflow-auto">{d.groups.map((g,i)=><button key={g.id} onClick={()=>act({id:g.id})}>{i+1}. {g.title} · {g.purpose} · ₹{Number(g.amount)}</button>)}</div>}
+   <button onClick={()=>act('restore')}>{hi?'हाँ, वापस लाएँ':'Confirm restore'}</button>
+   {d.all.length>1&&<button onClick={()=>act('back')}>{hi?'दूसरा खर्च चुनें':'Choose another'}</button>}</>:
+   <>{d.items.map((g,i)=><button key={g.token} onClick={()=>act({token:g.token})}>
+    {d.start+i+1}. {g.title} · {g.purpose} · ₹{Number(g.amount)} · {g.day} · #{g.expense}
+   </button>)}
+   <div className="flex flex-wrap gap-1">
+    {d.page>0&&<button onClick={()=>act('prev')}>{hi?'पीछे':'Previous'}</button>}
+    {d.start+d.items.length<d.rows.length&&<button onClick={()=>act('next')}>{hi?'आगे':'Next'}</button>}
+    {d.rows.length<d.all.length&&<button onClick={()=>act('back')}>{hi?'सभी':'All entries'}</button>}
+   </div></>}
   <button onClick={()=>act('cancel')}>{hi?'रद्द करें':'Cancel'}</button>
  </section>
  if(d.deleting&&d.saved)return <section className="expenseReview" aria-label="Confirm group expense deletion">

@@ -288,7 +288,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  {local&&<small>Gemini unavailable · Basic spending mode</small>}
  {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;stop();if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return s.live.interrupt();clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
- <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved group split say “पिछला ग्रुप खर्च बदलो” or “Edit last expense”. Review prompts use your browser voice.</small>
+ <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved group split say “पिछला ग्रुप खर्च बदलो” or “Edit last expense”. Say “Undo” to review group expenses deleted in the last 30 days. Review prompts use your browser voice.</small>
  <small>Gemini Live uses Kore’s voice. Starting shares microphone audio and personal spending totals with Google. For splits, expense text and group member names go to Gemini. If Live fails, browser speech and Gemini text take over.</small>
  <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
  <button onClick={()=>start(true)}>Use browser voice</button></>}

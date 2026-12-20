@@ -59,13 +59,26 @@ CREATE TABLE IF NOT EXISTS website_paisa (
 -- Optional structured review metadata. Existing manual entries stay unchanged.
 ALTER TABLE shared_expenses ADD COLUMN IF NOT EXISTS review jsonb;
 
--- One pending undo per author and group, cleared on removal or source deletion.
+-- Each deletion has a separate review token. Removal or source deletion clears it.
 CREATE TABLE IF NOT EXISTS group_expense_undo (
  circle_id integer NOT NULL, author text NOT NULL,
  token uuid NOT NULL DEFAULT gen_random_uuid(), removed_at timestamptz NOT NULL DEFAULT now(),
  expense_id integer NOT NULL, nickname varchar(40) NOT NULL, purpose varchar(100) NOT NULL,
  amount numeric(12,2) NOT NULL, posted timestamptz NOT NULL, review jsonb,
  source_expense_id integer REFERENCES expenses(id) ON DELETE CASCADE,
- PRIMARY KEY(circle_id,author),
+ PRIMARY KEY(token),
  FOREIGN KEY(circle_id,author) REFERENCES circle_members(circle_id,member_id) ON DELETE CASCADE
 );
+
+-- Preserve existing undo rows when upgrading from one row per group.
+DO $history$
+BEGIN
+ IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='group_expense_undo'::regclass
+            AND conname='group_expense_undo_pkey' AND array_length(conkey,1)=2) THEN
+  ALTER TABLE group_expense_undo DROP CONSTRAINT group_expense_undo_pkey,
+   ADD PRIMARY KEY(token);
+ END IF;
+END
+$history$;
+CREATE INDEX IF NOT EXISTS undo_author_time ON group_expense_undo(author,removed_at DESC);
+CREATE INDEX IF NOT EXISTS undo_expiry ON group_expense_undo(removed_at);
