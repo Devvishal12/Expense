@@ -37,7 +37,7 @@ export async function websitePaisa(expected,op=null){
     WHERE m.member_id=$1`,[userId])
   const limits=Object.fromEntries(shared.filter(r=>Number.isSafeInteger(r.amount)&&r.amount>0).map(r=>[r.id,r.amount]))
   if(op)await db.query('COMMIT')
-  return {...result,revision,notes:doc.notes,goal:doc.goal??null,limits}
+  return {...result,revision,notes:doc.notes,goal:doc.goal??null,automation:doc.automation,limits}
  }catch(e){
   if(op)await db.query('ROLLBACK')
   throw e

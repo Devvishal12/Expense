@@ -119,7 +119,7 @@ body:has(.workspace) [data-slot=dialog-content]{background:var(--panel);border-c
 .workspace .text-gray-800{color:var(--ink)}
 .workspace .text-teal-800{color:var(--blue)}
 .workspace .rail .navLink:first-child svg{flex-shrink:0}
-.workspace .dashHeader [aria-label="Group notifications"]{padding:0}
+.workspace .dashHeader [aria-label="Notifications"]{padding:0}
 .workspace [data-group] button{color:#efeff4}
 .workspace .budgetCard .text-xl{font-size:18px}
 .workspace .budgetCard .flex{min-width:0}

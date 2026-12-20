@@ -79,3 +79,27 @@ a.tile:hover,.press:hover{transform:translateY(-2px)}
   background:var(--butter);
   color:#1b1b1f;
 }
+
+.expense-account-action,
+.expense-sign-in :is(.cl-socialButtonsBlockButtonText,.cl-formFieldLabel,.cl-formFieldInput){
+  font-family:"DM Sans Variable",sans-serif;
+  color:var(--pen);
+}
+.expense-account-action,.expense-sign-in .cl-socialButtonsBlockButtonText{font-weight:650}
+.expense-sign-in .cl-socialButtonsBlockButton{
+  border:var(--paisa-outline);
+  background:var(--card);
+  box-shadow:var(--drop);
+}
+.expense-sign-in .cl-socialButtonsBlockButton:hover{background:var(--sand)}
+.expense-sign-in .cl-socialButtonsProviderIcon{width:18px;height:18px;object-fit:contain}
+.expense-account-action:is(.cl-userButtonPopoverActionButton__manageAccount,.cl-userButtonPopoverActionButton__signOut) .cl-userButtonPopoverActionButtonIconBox{
+  width:18px;height:18px;background:currentColor;mask:var(--expense-account-icon) center/contain no-repeat;
+}
+.expense-account-action:is(.cl-userButtonPopoverActionButton__manageAccount,.cl-userButtonPopoverActionButton__signOut) .cl-userButtonPopoverActionButtonIconBox svg{visibility:hidden}
+.cl-userButtonPopoverActionButton__manageAccount{
+  --expense-account-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3h4l.5 2.6 2 .9 2.3-1.4 2 3.5-1.9 1.8v2.3l1.9 1.8-2 3.5-2.3-1.4-2 .9L14 20h-4l-.5-2.5-2-.9-2.3 1.4-2-3.5 1.9-1.8v-2.3L3.2 8.6l2-3.5 2.3 1.4 2-.9L10 3z'/%3E%3Ccircle cx='12' cy='11.5' r='3'/%3E%3C/svg%3E");
+}
+.cl-userButtonPopoverActionButton__signOut{
+  --expense-account-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17l5-5-5-5m5 5H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7' transform='translate(24 0) scale(-1 1)'/%3E%3C/svg%3E");
+}

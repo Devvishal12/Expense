@@ -20,6 +20,7 @@ export default function Notifications() {
 function Inbox({user}) {
   const router = useRouter()
   const path = usePathname()
+  const [personal,setPersonal]=useState([])
   const [items,setItems] = useState([])
   const [read,setRead] = useState(0)
   const [open,setOpen] = useState(false)
@@ -50,6 +51,17 @@ function Inbox({user}) {
         localStorage.setItem(pref+':notified',String(Math.max(last,notified)))
         setRead(seen)
         setItems(next)
+        const alerts=[...(data.alerts?.limits??[]).map(item=>({...item,
+          title:'Budget alert',text:item.percent+'% used',href:'/dashboard/budgets'})),
+          ...(data.alerts?.reminders??[]).map(item=>({...item,
+          title:'Monthly reminder',text:'Due '+item.due,href:'/settings'}))]
+        setPersonal(alerts)
+        const alertKey=pref+':automation'
+        const seenAlerts=new Set(JSON.parse(localStorage.getItem(alertKey)||'[]'))
+        const freshAlert=alerts.find(item=>!seenAlerts.has(item.id))
+        localStorage.setItem(alertKey,JSON.stringify(alerts.map(item=>item.id)))
+        if(freshAlert)toast(freshAlert.title,{description:freshAlert.label+' · '+freshAlert.text,
+          action:{label:'View',onClick:()=>router.push(freshAlert.href)}})
         setOffline(false)
         if(path.startsWith('/dashboard/groups')){
           const current=document.querySelector('[data-group]')?.dataset
@@ -107,17 +119,21 @@ function Inbox({user}) {
     localStorage.setItem(key(user),enabled?'off':'on')
     setEnabled(!enabled)
   }
-  const count=items.filter(e=>e.id>read).length
+  const count=items.filter(e=>e.id>read).length+personal.length
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger aria-label="Group notifications" className="relative tool raisedAction">
+    <DialogTrigger aria-label="Notifications" className="relative tool raisedAction">
       <Bell size={20}/>
       {count>0 && <span className="absolute -right-1 -top-1 text-xs rounded-full px-1.5 bg-rose-600 text-white">{count}</span>}
       {offline && <span className="sr-only">Reconnecting…</span>}
     </DialogTrigger>
     <DialogContent className="max-h-[85vh] overflow-y-auto">
-      <DialogTitle>Group notifications</DialogTitle>
-      <DialogDescription>Recent expenses shared by other members. Browser alerts work while the dashboard is open.</DialogDescription>
+      <DialogTitle>Notifications</DialogTitle>
+      <DialogDescription>Budget alerts, due reminders and group activity. Browser alerts work while the dashboard is open.</DialogDescription>
       <button onClick={toggle} className="pill">{enabled?'Turn off':'Enable'} browser alerts</button>
+      {personal.map(item=><Link key={item.id} href={item.href} onClick={()=>setOpen(false)} className="border-t pt-3 break-words">
+        <p className="text-sm text-[var(--faint)]">{item.title} · {item.text}</p>
+        <p className="font-semibold">{item.label}</p>
+      </Link>)}
       {!items.length && <p className="text-sm">No shared expenses from others yet.</p>}
       {items.map(e=><Link key={e.id} href={link(e.group)} onClick={()=>setOpen(false)} className="border-t pt-3 break-words">
         <p className="text-sm text-slate-600">{e.nickname} · {e.title}</p>
