@@ -106,7 +106,7 @@ export default async function Groups({searchParams}) {
   const {g}=await searchParams
   const active=g ? groups.find(item=>String(item.id)===g) : null
   const stats=!g?await account.activity():[]
-  const totals=!g?await database().query('SELECT e.circle_id,sum(e.amount) FILTER (WHERE e.review->>'splitType' IS DISTINCT FROM 'settlement') AS spent FROM shared_expenses e JOIN circle_members m ON m.circle_id=e.circle_id WHERE m.member_id=$1 GROUP BY e.circle_id',[userId]):null
+  const totals=!g?await database().query(`SELECT e.circle_id,sum(e.amount) FILTER (WHERE e.review->>'splitType' IS DISTINCT FROM 'settlement') AS spent FROM shared_expenses e JOIN circle_members m ON m.circle_id=e.circle_id WHERE m.member_id=$1 GROUP BY e.circle_id`,[userId]):null
   return <main>
     <div className="max-w-6xl mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
