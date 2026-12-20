@@ -146,13 +146,25 @@ export async function voiceGroupMembers(group){
  return {names:rows.map(row=>row.nickname),me:me.nickname}
 }
 
-export async function mySavedSplits(group){
+export async function mySavedSplits(group,includeShares=false){
  const {userId}=await auth()
  if(!userId||!Number.isSafeInteger(group))throw Error('Invalid group')
  const {savedEntry}=await import('@/lib/saved-split.mjs')
- const {rows}=await database().query(`SELECT e.id,e.xmin::text AS version,e.purpose,e.amount,e.review,m.nickname,
+ const {rows}=await database().query(`SELECT e.id,e.source_expense_id IS NOT NULL AS linked,e.xmin::text AS version,e.purpose,e.amount,e.review,m.nickname,
   to_char(e.posted AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS day
   FROM shared_expenses e JOIN circle_members m ON m.circle_id=e.circle_id AND m.member_id=e.author
-  WHERE e.circle_id=$1 AND e.author=$2 AND e.source_expense_id IS NULL ORDER BY e.id DESC`,[group,userId])
- return rows.map(row=>({id:row.id,version:row.version,manual:!row.review,entry:savedEntry(row)}))
+  WHERE e.circle_id=$1 AND e.author=$2 AND ($3::boolean OR e.source_expense_id IS NULL) ORDER BY e.id DESC`,[group,userId,includeShares===true])
+ return rows.map(row=>({id:row.id,version:row.version,linked:row.linked,manual:!row.review,entry:savedEntry(row)}))
+}
+
+export async function deleteGroupEntry(group,id,version){
+ const {userId}=await auth()
+ if(!userId||!Number.isSafeInteger(group)||!Number.isSafeInteger(id)||typeof version!=='string')
+  throw Error('Invalid expense')
+ // Match the precise row shown in the review, including its database version.
+ const result=await database().query(`DELETE FROM shared_expenses e
+  WHERE e.circle_id=$1 AND e.id=$2 AND e.author=$3 AND e.xmin::text=$4
+    AND EXISTS (SELECT 1 FROM circle_members m WHERE m.circle_id=e.circle_id AND m.member_id=$3)
+  RETURNING e.id`,[group,id,userId,version])
+ return result.rowCount===1
 }

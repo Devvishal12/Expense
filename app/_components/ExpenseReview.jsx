@@ -3,7 +3,18 @@ import {edited,editReview} from '@/lib/voice-expense.mjs'
 import Link from 'next/link'
 export default function ExpenseReview({draft:d,act,hi}){
  if(!d)return null
+ if(d.deleting&&d.saved)return <section className="expenseReview" aria-label="Confirm group expense deletion">
+  <strong>{hi?'ग्रुप से खर्च हटाएँ?':'Delete group expense?'}</strong>
+  <b>{d.group.title} · #{d.saved.id}</b>
+  <div>{d.saved.entry.title} · ₹{d.saved.entry.totalAmount} · {d.saved.entry.date}</div>
+  {!d.saved.manual&&<small>{d.saved.entry.splits.map(x=>x.member+' ₹'+x.owes).join(', ')}</small>}
+  <small>{hi?'यह खर्च ग्रुप के सभी सदस्यों के लिए हट जाएगा।':'This removes the entry for everyone in this group.'}</small>
+  {d.saved.linked&&<small>{hi?'निजी खर्च सुरक्षित रहेगा।':'Your personal expense will stay.'}</small>}
+  <button onClick={()=>act('delete')}>{hi?'हाँ, खर्च हटाएँ':'Confirm deletion'}</button>
+  <button onClick={()=>act('cancel')}>{hi?'रद्द करें':'Cancel'}</button>
+ </section>
  if(d.split)return <section className="expenseReview" aria-label="Group split">
+  {d.deleting&&<b>{hi?'हटाने के लिए चुनें':'Select for deletion'}</b>}
   <strong>{d.group?.title|| (hi?'ग्रुप चुनें':'Choose group')}</strong>
   {!d.group?<div className="max-h-40 overflow-auto">{d.groups.map((g,i)=><button key={g.id} onClick={()=>act({id:g.id})}>{i+1}. {g.title} · #{g.id}</button>)}</div>:
    d.options?<div className="max-h-40 overflow-auto">{d.options.map(({id,entry},i)=><button key={id} onClick={()=>act({id})}>{i+1}. {entry.title} · ₹{entry.totalAmount} · {entry.date} · #{id}</button>)}</div>:

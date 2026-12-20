@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import * as api from '@/app/actions'
+import {deleteIntent} from '@/lib/voice-delete.mjs'
+import {voiceDelete} from './voiceDelete'
 import {savedSplitIntent} from '@/lib/saved-split.mjs'
 import {splitIntent} from '@/lib/voice-split.mjs'
 import {voiceSplit} from './voiceSplit'
@@ -95,6 +97,13 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  }
  async function expense(s,q,action,seen=s.draft){
   if(s.ended||s.saving||(action&&seen!==s.draft))return true
+  if(s.draft?.deleting||(!action&&deleteIntent(q))){
+   await voiceDelete(s,q,action,seen,{hi,display,promptReview,status,refresh(){
+    window.dispatchEvent(new Event('ledger-refresh'))
+    router.refresh()
+   }})
+   return true
+  }
   if(!action&&s.draft?.date&&!s.draft.original&&splitIntent(q)){
    q=s.draft.name+' '+s.draft.amount+' '+q
    s.draft=null
@@ -259,7 +268,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
      if(s.prompting){stop();s.prompting=false;listening()}
      show(q)
     },reply:say,end,fail:backup,
-    reviewing:q=>!!s.draft||s.saving||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
+    reviewing:q=>!!s.draft||s.saving||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),speaking:on=>{
     if(s.ended||s.prompting)return
