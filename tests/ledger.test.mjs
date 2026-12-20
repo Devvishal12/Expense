@@ -324,3 +324,13 @@ test('personal voice undo recognizes Hindi and Hinglish and requires the current
  assert.equal(undoDecision('नहीं',draft,draft),'cancel')
  assert.match(undoPrompt(item,false),/personal budget/)
 })
+
+test('personal voice undo matches spoken names in Hindi and Hinglish without guessing',async()=>{
+ const {undoMatches}=await import('../lib/voice-undo.mjs')
+ const rows=['Personal Cab','Personal Tea','Tea biscuits'].map(purpose=>({purpose,personal:true,title:'Travel',amount:100}))
+ assert.deepEqual(undoMatches('निजी कैब का खर्च वापस लाओ।',rows),[rows[0]])
+ assert.deepEqual(undoMatches('पर्सनल टी एक्सपेंस रिस्टोर करो।',rows),[rows[1]])
+ assert.deepEqual(undoMatches('personal tea biscuits restore karo',rows),[rows[2]])
+ assert.deepEqual(undoMatches('personal petrol restore karo',rows),[])
+ assert.equal(undoMatches('personal cab restore karo',[rows[0],{...rows[0]}]).length,2)
+})
