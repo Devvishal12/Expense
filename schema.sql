@@ -55,3 +55,6 @@ CREATE TABLE IF NOT EXISTS website_paisa (
  payload jsonb NOT NULL DEFAULT '{"notes":[],"limits":{},"imported":[]}',
  revision bigint NOT NULL DEFAULT 0
 );
+
+-- Optional structured review metadata. Existing manual entries stay unchanged.
+ALTER TABLE shared_expenses ADD COLUMN IF NOT EXISTS review jsonb;

@@ -1,8 +1,10 @@
 'use client'
-import {useState} from 'react'
+import Parser from '@/app/_components/Parser'
+import {saveReviewedExpense} from '@/app/actions'
+import {useRouter} from 'next/navigation'
 import {usePaisa} from '../_components/Paisa'
-import {parseExpense,cash,total,streak} from '@/lib/paisa.mjs'
-import {Form} from './Forms'
+import {cash,total,streak} from '@/lib/paisa.mjs'
+
 import Link from 'next/link'
 export function Board({groups}){
  const {data,state}=usePaisa()
@@ -42,16 +44,14 @@ export function Stats({id,spent,admin}){
   </div>
  </div>
 }
-export function AddAI({id}){
- const [text,set]=useState(''),[edit,toggle]=useState(true)
- const r=parseExpense(text)
- const label=r&&r.name+' · '+r.category+(r.names.length?' · Split with '+r.names.join(', ')+' · '+cash(r.each)+' each'+(r.extra?' + '+r.extra+'p remainder':''):'')
- return <div className="tile stack"><h2>✧ Add with AI</h2>
- {edit?<textarea className="field" placeholder="dinner 1800 split with Rohan and Meera" aria-label="Describe an expense" value={text} onChange={e=>set(e.target.value)}/>:<p>{text}</p>}
- {r&&<div className="tile mint stack"><strong>🪙 Paisa got this</strong><div className="row">{[cash(r.cost),r.category,...(r.names.length?[cash(r.each)+' each']:[]),'Today'].map(v=><span key={v} className="tag">{v}</span>)}</div><p>{label}</p></div>}
- {edit?<button className="press" disabled={!r||label.length>100} onClick={()=>toggle(false)}>Review split</button>:<Form action="share" group={id} label="Save"><input type="hidden" name="name" value={label}/><input type="hidden" name="amount" value={r.cost/100}/><button className="press" type="button" onClick={()=>toggle(true)}>Edit</button></Form>}
- {r&&label.length>100&&<p>Shorten the description or names.</p>}
- <small>Records one shared expense with a split note. No money moves.</small></div>
+export function AddAI({id,names,me,admin}){
+ const router=useRouter()
+ async function save(entry){
+  await saveReviewedExpense(id,entry)
+  window.dispatchEvent(new Event('ledger-refresh'))
+  router.refresh()
+ }
+ return <section className="tile"><Parser admin={admin} names={names} me={me} onSave={save}/></section>
 }
 export function Export({id}){
  const {data}=usePaisa()

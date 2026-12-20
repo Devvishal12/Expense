@@ -91,3 +91,25 @@ export async function voiceReviewData(){
  const user=await account()
  return Promise.all([user.expenses(),user.destinations()])
 }
+
+export async function saveReviewedExpense(group,entry){
+ const {userId}=await auth()
+ if(!userId||!Number.isSafeInteger(group))throw Error('Invalid group')
+ const {validExpense}=await import('@/lib/expense-review.mjs')
+ const db=await database().connect()
+ try{
+  await db.query('BEGIN')
+  const {rows}=await db.query('SELECT member_id,nickname FROM circle_members WHERE circle_id=$1 FOR SHARE',[group])
+  const author=rows.find(r=>r.member_id===userId)
+  const names=rows.map(r=>r.nickname)
+  if(!author||new Set(names.map(n=>n.trim().toLowerCase())).size!==names.length||!validExpense(entry,names))throw Error('Check members and amounts')
+  const parties=(list,key)=>list.map(x=>({member:x.member,memberId:rows.find(r=>r.nickname===x.member).member_id,[key]:x[key]}))
+  const review={category:entry.category,date:entry.date,splitType:entry.splitType,paidBy:parties(entry.paidBy,'amount'),splits:parties(entry.splits,'owes')}
+  await db.query('INSERT INTO shared_expenses(circle_id,author,nickname,purpose,amount,review) VALUES ($1,$2,$3,$4,$5,$6)',
+   [group,userId,author.nickname,entry.title.trim(),entry.totalAmount,review])
+  await db.query('COMMIT')
+ }catch(error){
+  await db.query('ROLLBACK')
+  throw error
+ }finally{db.release()}
+}
