@@ -1,5 +1,6 @@
 'use server'
 import {auth} from '@clerk/nextjs/server'
+import {revalidatePath} from 'next/cache'
 import {database} from '@/lib/database'
 import {ledger} from '@/lib/ledger.mjs'
 import {today} from '@/lib/paisa.mjs'
@@ -42,6 +43,7 @@ export async function websitePaisa(expected,op=null){
     WHERE m.member_id=$1`,[userId])
   const limits=Object.fromEntries(shared.filter(r=>Number.isSafeInteger(r.amount)&&r.amount>0).map(r=>[r.id,r.amount]))
   if(op)await db.query('COMMIT')
+  if(result.expenseId)revalidatePath('/dashboard','layout')
   return {...result,revision,notes:doc.notes,goal:doc.goal??null,automation:doc.automation,limits}
  }catch(e){
   if(op)await db.query('ROLLBACK')
