@@ -196,3 +196,7 @@ export async function permanentlyDeletePersonalEntry(token){
  if(typeof token!=='string')throw Error('Invalid deletion')
  await (await account()).purgePersonal(token)
 }
+
+export async function personalUndoOptions(){
+ return (await account()).personalBin()
+}

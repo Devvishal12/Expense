@@ -309,3 +309,18 @@ test('deleted budgets allow a new owned destination, expired tokens cannot be us
  await assert.rejects(a.restorePersonal(y.token,next.id))
  await assert.rejects(a.purgePersonal(y.token))
 })
+
+test('personal voice undo recognizes Hindi and Hinglish and requires the current review',async()=>{
+ const {personalUndo,undoIntent,undoDecision,undoPrompt}=await import('../lib/voice-undo.mjs')
+ for(const command of ['personal petrol expense restore karo','निजी पेट्रोल का खर्च वापस लाओ']){
+  assert.ok(personalUndo(command))
+  assert.ok(undoIntent(command))
+ }
+ assert.equal(personalUndo('restore group expense'),false)
+ const item={personal:true,title:'Travel',purpose:'Petrol',amount:300,day:'2026-12-20'}
+ const draft={undoing:true,item}
+ assert.equal(undoDecision('हाँ',draft,null),'repeat')
+ assert.equal(undoDecision('हाँ',draft,draft),'restore')
+ assert.equal(undoDecision('नहीं',draft,draft),'cancel')
+ assert.match(undoPrompt(item,false),/personal budget/)
+})
