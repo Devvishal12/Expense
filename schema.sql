@@ -82,3 +82,12 @@ END
 $history$;
 CREATE INDEX IF NOT EXISTS undo_author_time ON group_expense_undo(author,removed_at DESC);
 CREATE INDEX IF NOT EXISTS undo_expiry ON group_expense_undo(removed_at);
+
+CREATE TABLE IF NOT EXISTS personal_expense_undo (
+ token uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ owner_id text NOT NULL, expense_id integer NOT NULL,
+ budget_id integer NOT NULL, budget_name text NOT NULL,
+ purpose text NOT NULL, amount numeric NOT NULL, created_at text NOT NULL,
+ removed_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS personal_undo_owner_time ON personal_expense_undo(owner_id,removed_at DESC);

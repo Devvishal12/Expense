@@ -186,3 +186,13 @@ export async function permanentlyDeleteGroupEntry(group,token){
  if(!Number.isSafeInteger(group)||typeof token!=='string')throw Error('Invalid deletion')
  await circles(database(),userId).purge(group,token)
 }
+
+export async function restorePersonalEntry(budget,token){
+ if(typeof token!=='string')throw Error('Invalid restore')
+ await (await account()).restorePersonal(token,budget)
+}
+
+export async function permanentlyDeletePersonalEntry(token){
+ if(typeof token!=='string')throw Error('Invalid deletion')
+ await (await account()).purgePersonal(token)
+}
