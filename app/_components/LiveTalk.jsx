@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import * as api from '@/app/actions'
+import {splitIntent} from '@/lib/voice-split.mjs'
+import {voiceSplit} from './voiceSplit'
 import ExpenseReview from './ExpenseReview'
 import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
@@ -92,6 +94,18 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  }
  async function expense(s,q,action,seen=s.draft){
   if(s.ended||s.saving||(action&&seen!==s.draft))return true
+  if(!action&&s.draft?.date&&!s.draft.original&&splitIntent(q)){
+   q=s.draft.name+' '+s.draft.amount+' '+q
+   s.draft=null
+   display(null)
+  }
+  if(s.draft?.split||(!s.draft&&splitIntent(q))){
+   await voiceSplit(s,q,action,seen,{hi,display,promptReview,status,refresh(){
+    window.dispatchEvent(new Event('ledger-refresh'))
+    router.refresh()
+   }})
+   return true
+  }
   if(!action&&(s.draft||editIntent(q)||purchase(q))&&mixedDecision(q)){
    if(s.draft&&!s.draft.options){
     s.draft={...s.draft,unclear:true}
@@ -244,7 +258,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
      if(s.prompting){stop();s.prompting=false;listening()}
      show(q)
     },reply:say,end,fail:backup,
-    reviewing:q=>!!s.draft||s.saving||editIntent(q)||!!purchase(q),
+    reviewing:q=>!!s.draft||s.saving||splitIntent(q)||editIntent(q)||!!purchase(q),
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),speaking:on=>{
     if(s.ended||s.prompting)return
@@ -260,8 +274,8 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  {local&&<small>Gemini unavailable · Basic spending mode</small>}
  {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;stop();if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return s.live.interrupt();clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
- <small>Try “आज 200 रुपये का पेट्रोल डलवाया”. For a saved entry say “पिछला खर्च बदलो” or “Edit last expense”. Review prompts use your browser voice.</small>
- <small>Gemini Live uses Kore’s voice. Starting shares microphone audio and personal spending totals with Google. If Live fails, browser speech and Gemini text take over.</small>
+ <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved entry say “पिछला खर्च बदलो” or “Edit last expense”. Review prompts use your browser voice.</small>
+ <small>Gemini Live uses Kore’s voice. Starting shares microphone audio and personal spending totals with Google. For splits, expense text and group member names go to Gemini. If Live fails, browser speech and Gemini text take over.</small>
  <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
  <button onClick={()=>start(true)}>Use browser voice</button></>}
  {error&&<small role="alert">{error}</small>}

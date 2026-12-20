@@ -2,6 +2,21 @@ import {edited,editReview} from '@/lib/voice-expense.mjs'
 import Link from 'next/link'
 export default function ExpenseReview({draft:d,act,hi}){
  if(!d)return null
+ if(d.split)return <section className="expenseReview" aria-label="Group split">
+  <strong>{d.group?.title|| (hi?'ग्रुप चुनें':'Choose group')}</strong>
+  {!d.group?<div className="max-h-40 overflow-auto">{d.groups.map((g,i)=><button key={g.id} onClick={()=>act({id:g.id})}>{i+1}. {g.title} · #{g.id}</button>)}</div>:
+   d.entry?<>
+    <strong>{d.entry.title} · ₹{d.entry.totalAmount}</strong>
+    <small>{d.entry.category} · {d.entry.date} · {d.entry.splitType}</small>
+    <b>{hi?'भुगतान':'Paid by'}</b>
+    {d.entry.paidBy.map(x=><div key={x.member}>{x.member} · ₹{x.amount}</div>)}
+    <b>{d.entry.splitType==='settlement'?'Received by':hi?'हिस्से':'Split breakdown'}</b>
+    {d.entry.splits.map(x=><div key={x.member}>{x.member} · ₹{x.owes}</div>)}
+    <button onClick={()=>act('save')}>{hi?'पुष्टि करें और सेव करें':'Confirm & Save Expense'}</button>
+   </>:<small>{d.question} · {d.names.join(', ')}</small>}
+  {d.group&&d.groups.length>1&&<button onClick={()=>act('choose')}>{hi?'ग्रुप बदलें':'Change group'}</button>}
+  <button onClick={()=>act('cancel')}>{hi?'रद्द करें':'Cancel'}</button>
+ </section>
  if(d.options)return <section className="expenseReview"><strong>Choose a saved expense</strong>
  <div className="max-h-40 overflow-auto">{d.options.map((r,i)=><button key={r.id} onClick={()=>act({id:r.id})}>
  {i+1}. {r.name} · ₹{Number(r.amount)} · {r.category} · {new Date(r.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} · #{r.id}</button>)}</div>

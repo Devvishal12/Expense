@@ -113,3 +113,13 @@ export async function saveReviewedExpense(group,entry){
   throw error
  }finally{db.release()}
 }
+
+export async function voiceGroupMembers(group){
+ const {userId}=await auth()
+ if(!userId)throw Error('Sign in required')
+ const {circles}=await import('@/lib/ledger.mjs')
+ const rows=await circles(database(),userId).members(group)
+ const me=rows.find(row=>row.me)
+ if(!me)throw Error('Group unavailable')
+ return {names:rows.map(row=>row.nickname),me:me.nickname}
+}
