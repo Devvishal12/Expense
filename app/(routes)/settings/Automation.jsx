@@ -4,11 +4,13 @@ import {useState} from 'react'
 import {BellRing, CalendarClock, Trash2} from 'lucide-react'
 import {usePaisa} from '../dashboard/_components/Paisa'
 import {emptyAutomation, reminderDates} from '@/lib/website-alerts.mjs'
+import ReminderDraft from './ReminderDraft'
 import {today} from '@/lib/paisa.mjs'
 
 export default function Automation(){
   const {state,save,busy,hi}=usePaisa()
   const [label,setLabel]=useState('')
+  const [draft,setDraft]=useState(null)
   const [start,setStart]=useState('')
   const settings=state.automation??emptyAutomation
   const day=today()
@@ -41,7 +43,7 @@ export default function Automation(){
     </section>
     <section className="space-y-3 border-t border-[var(--rule)] pt-4">
       <h3 className="flex items-center gap-2 font-bold"><CalendarClock size={17}/>{t('Monthly reminders','मासिक रिमाइंडर')}</h3>
-      <p className="text-sm text-[var(--faint)]">{t('Due reminders appear in the bell while you’re on the website. You can log the expense yourself when it’s paid.','देय रिमाइंडर वेबसाइट की बेल में दिखेंगे। भुगतान के बाद खर्च खुद दर्ज कर सकते हैं।')}</p>
+      <p className="text-sm text-[var(--faint)]">{t('Due reminders appear in the bell while you’re on the website. Open a due reminder to review and confirm a personal expense draft.','देय रिमाइंडर वेबसाइट की बेल में दिखेंगे। देय रिमाइंडर से निजी खर्च का ड्राफ्ट खोलकर पुष्टि करें।')}</p>
       <form className="grid gap-2 min-w-0" onSubmit={add}>
         <label className="grid gap-1 text-sm">{t('Reminder name','रिमाइंडर का नाम')}
           <input className="field" value={label} onChange={e=>setLabel(e.target.value)} maxLength={80} required placeholder={t('Rent or Wi-Fi','किराया या Wi-Fi')}/>
@@ -54,13 +56,17 @@ export default function Automation(){
       </form>
       {settings.reminders.map(item=>{
         const dates=reminderDates(item,day)
-        return <article className="flex flex-wrap items-center gap-2 border-t border-[var(--rule)] pt-3" key={item.id}>
+        return <article className="border-t border-[var(--rule)] pt-3" key={item.id} id={'reminder-'+item.id}>
+          <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0 flex-1 break-words"><strong>{item.label}</strong>
             <small>{dates.due?t('Due','देय'):t('Next due','अगली तारीख')} · {dates.next}</small>
           </div>
-          {dates.due&&<button className="press" disabled={busy} onClick={()=>complete(item.id,dates.due)}>{t('Mark done','पूरा हुआ')}</button>}
+          {dates.due&&draft!==item.id&&<button className="press black" disabled={busy} onClick={()=>setDraft(item.id)}>{t('Review expense','खर्च देखें')}</button>}
+          {dates.due&&draft!==item.id&&<button className="press" disabled={busy} onClick={()=>complete(item.id,dates.due)}>{t('Mark done','पूरा हुआ')}</button>}
           <button className="press" disabled={busy} aria-label={t('Remove reminder','रिमाइंडर हटाएँ')+' '+item.label}
             onClick={()=>update({reminders:settings.reminders.filter(row=>row.id!==item.id)})}><Trash2 size={16}/></button>
+          </div>
+          {dates.due&&draft===item.id&&<ReminderDraft key={dates.due} item={item} due={dates.due} onClose={()=>setDraft(null)}/>}
         </article>
       })}
     </section>

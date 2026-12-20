@@ -334,3 +334,26 @@ test('personal voice undo matches spoken names in Hindi and Hinglish without gue
  assert.deepEqual(undoMatches('personal petrol restore karo',rows),[])
  assert.equal(undoMatches('personal cab restore karo',[rows[0],{...rows[0]}]).length,2)
 })
+
+test('a confirmed reminder only records one private expense for the due occurrence',async()=>{
+ const {saveDueExpense}=await import('../lib/website-alerts.mjs')
+ const account=ledger(db,'reminder-owner')
+ const outsider=ledger(db,'reminder-outsider')
+ const [own]=await account.saveBudget(data)
+ const [foreign]=await outsider.saveBudget(data)
+ const reminder={id:'a',label:'Rent',start:'2026-12-01',done:null}
+ const doc={automation:{reminders:[reminder]}}
+ const draft={id:'a',name:'December rent',due:'2026-12-01',date:'2026-12-02',amount:'105.25',budget:own.id}
+ const day='2026-12-03'
+ assert.deepEqual(await account.expenses(),[])
+ await assert.rejects(saveDueExpense(doc,{...draft,budget:foreign.id},account,day))
+ assert.equal(reminder.done,null)
+ await saveDueExpense(doc,draft,account,day)
+ assert.deepEqual(await saveDueExpense(doc,draft,account,day),{conflict:true})
+ const [row]=await account.expenses()
+ assert.equal((await account.expenses()).length,1)
+ assert.equal(row.amount,'105.25')
+ assert.equal(row.createdAt,'2026-12-02T06:30:00.000Z')
+ assert.deepEqual(row.shared,[])
+ assert.deepEqual(reminder.template,{amount:'105.25',budget:own.id})
+})

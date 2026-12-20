@@ -1,6 +1,9 @@
 'use server'
 import {auth} from '@clerk/nextjs/server'
 import {database} from '@/lib/database'
+import {ledger} from '@/lib/ledger.mjs'
+import {today} from '@/lib/paisa.mjs'
+import {saveDueExpense} from '@/lib/website-alerts.mjs'
 import {applyWebsiteChange} from '@/lib/website-paisa.mjs'
 
 export async function websitePaisa(expected,op=null){
@@ -23,7 +26,9 @@ export async function websitePaisa(expected,op=null){
      WHERE c.owner_id=$1 AND m.member_id=$1 FOR SHARE OF c,m`,[userId])
     for(const r of rows)admins.add(String(r.id))
    }
-   result=applyWebsiteChange(doc,op,admins)
+   result=op.kind==='save-reminder-expense'
+    ? await saveDueExpense(doc,op,ledger(db,userId),today())
+    : applyWebsiteChange(doc,op,admins)
    if(!result.conflict){
     await db.query('UPDATE website_paisa SET payload=$2, revision=revision+1 WHERE owner_id=$1',[userId,JSON.stringify(doc)])
     revision++

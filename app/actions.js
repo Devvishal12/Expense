@@ -26,8 +26,8 @@ export async function removeBudget(...args) {
   return (await account()).removeBudget(...args)
 }
 
-export async function addExpense(...args) {
-  return (await account()).addExpense(...args)
+export async function addExpense(key,data,group) {
+  return (await account()).addExpense(key,data,group)
 }
 
 export async function removeExpense(...args) {

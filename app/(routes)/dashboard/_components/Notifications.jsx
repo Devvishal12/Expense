@@ -54,7 +54,7 @@ function Inbox({user}) {
         const alerts=[...(data.alerts?.limits??[]).map(item=>({...item,
           title:'Budget alert',text:item.percent+'% used',href:'/dashboard/budgets'})),
           ...(data.alerts?.reminders??[]).map(item=>({...item,
-          title:'Monthly reminder',text:'Due '+item.due,href:'/settings'}))]
+          title:'Monthly reminder',text:'Due '+item.due,href:'/settings#reminder-'+item.reminderId}))]
         setPersonal(alerts)
         const alertKey=pref+':automation'
         const seenAlerts=new Set(JSON.parse(localStorage.getItem(alertKey)||'[]'))
