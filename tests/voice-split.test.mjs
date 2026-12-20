@@ -49,3 +49,22 @@ test('cross-script member lookup cannot rewrite amounts or add a third share',()
  assert.deepEqual(verifiedReplacement(d,change,{...parsed,paidBy:[{member:'Meera',amount:1800}]}),parsed)
  assert.equal(correctSplit(d,'Rohan nahi Ananya').entry,null)
 })
+
+import {savedSplitIntent,choices,changedSplit,requestedChange} from '../lib/saved-split.mjs'
+test('saved group edits select an existing expense and never approve unchanged or stale reviews',()=>{
+ for(const q of ['पिछला ग्रुप खर्च बदलो','ग्रुप का पिछला खर्च बदलो','edit last group expense','last split mein Rohan nahi Meera','लास्ट ग्रुप एक्सपेंस चेंज करो'])assert.ok(savedSplitIntent(q))
+ for(const q of ['Dinner split with Rohan','पिछला खर्च बदलो','change last expense group to Car'])assert.ok(!savedSplitIntent(q))
+ const saved={id:13,entry:draft.entry}
+ const rows=[saved,{id:9,entry:{...draft.entry,title:'Taxi'}}]
+ assert.deepEqual(choices('edit group expense',rows),rows)
+ assert.deepEqual(choices('edit last group expense',rows),[saved])
+ assert.deepEqual(choices('edit group expense id 9',rows),[rows[1]])
+ assert.equal(requestedChange('पिछला ग्रुप खर्च 1500 कर दो'),'1500.00')
+ const old={...draft,saved,names:[...draft.names,'Meera']}
+ assert.equal(splitDecision('हाँ',old,old),'repeat')
+ const next={...old,entry:correctSplit(old,'Rohan nahi Meera ke saath').entry}
+ assert.equal(splitDecision('हाँ',next,old),'repeat')
+ assert.equal(splitDecision('हाँ',next,next),'save')
+ assert.equal(changedSplit(saved,{...next.entry,date:'2026-01-10'},next.names),false)
+ assert.equal(changedSplit(saved,{...next.entry,paidBy:[{member:'Rohan',amount:1800}]},next.names),false)
+})

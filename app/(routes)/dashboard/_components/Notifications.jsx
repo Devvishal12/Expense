@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog'
 
 const link = id => '/dashboard/groups?g='+id
-const signature = groups => JSON.stringify(groups.map(g=>[g.id,g.members,g.total,g.latest]))
+const signature = groups => JSON.stringify(groups.map(g=>[g.id,g.members,g.total,g.latest,g.revision]))
 const key = user => 'expense-alerts:'+user
 
 export default function Notifications() {

@@ -1,3 +1,4 @@
+import {previousSplit,changedSplit} from '@/lib/saved-split.mjs'
 import {edited,editReview} from '@/lib/voice-expense.mjs'
 import Link from 'next/link'
 export default function ExpenseReview({draft:d,act,hi}){
@@ -5,18 +6,20 @@ export default function ExpenseReview({draft:d,act,hi}){
  if(d.split)return <section className="expenseReview" aria-label="Group split">
   <strong>{d.group?.title|| (hi?'ग्रुप चुनें':'Choose group')}</strong>
   {!d.group?<div className="max-h-40 overflow-auto">{d.groups.map((g,i)=><button key={g.id} onClick={()=>act({id:g.id})}>{i+1}. {g.title} · #{g.id}</button>)}</div>:
+   d.options?<div className="max-h-40 overflow-auto">{d.options.map(({id,entry},i)=><button key={id} onClick={()=>act({id})}>{i+1}. {entry.title} · ₹{entry.totalAmount} · {entry.date} · #{id}</button>)}</div>:
    d.entry?<>
+    {d.saved&&<small>#{d.saved.id} · {previousSplit(d.saved,hi)}</small>}
     {d.corrected&&<b>{hi?'सुधारा हुआ हिसाब · फिर से पुष्टि करें':'Updated split · Confirm again'}</b>}
     <strong>{d.entry.title} · ₹{d.entry.totalAmount}</strong>
     <small>{d.entry.category} · {d.entry.date} · {d.entry.splitType}</small>
     <b>{hi?'भुगतान':'Paid by'}</b>
     {d.entry.paidBy.map(x=><div key={x.member}>{x.member} · ₹{x.amount}</div>)}
-    <b>{d.entry.splitType==='settlement'?'Received by':hi?'हिस्से':'Split breakdown'}</b>
+    {!d.saved?.manual&&<><b>{d.entry.splitType==='settlement'?'Received by':hi?'हिस्से':'Split breakdown'}</b>
     {d.entry.splits.map(x=><div key={x.member}>{x.member} · ₹{x.owes}</div>)}
-    <small>{hi?'बदलने के लिए बोलें “1800 नहीं 1500” या “रोहन नहीं मीरा के साथ”।':'Say “1800 nahi 1500” or “Rohan nahi Meera ke saath”.'}</small>
-    <button onClick={()=>act('save')}>{hi?'पुष्टि करें और सेव करें':'Confirm & Save Expense'}</button>
+    <small>{hi?'बदलने के लिए बोलें “1800 नहीं 1500” या “रोहन नहीं मीरा के साथ”।':'Say “1800 nahi 1500” or “Rohan nahi Meera ke saath”.'}</small></>}
+    {(!d.saved||changedSplit(d.saved,d.entry,d.names))&&<button onClick={()=>act('save')}>{d.saved?(hi?'बदलाव की पुष्टि करें':'Confirm update'):(hi?'पुष्टि करें और सेव करें':'Confirm & Save Expense')}</button>}
    </>:<small>{d.question} · {d.names.join(', ')}</small>}
-  {d.group&&d.groups.length>1&&<button onClick={()=>act('choose')}>{hi?'ग्रुप बदलें':'Change group'}</button>}
+  {!d.editing&&d.group&&d.groups.length>1&&<button onClick={()=>act('choose')}>{hi?'ग्रुप बदलें':'Change group'}</button>}
   <button onClick={()=>act('cancel')}>{hi?'रद्द करें':'Cancel'}</button>
  </section>
  if(d.options)return <section className="expenseReview"><strong>Choose a saved expense</strong>

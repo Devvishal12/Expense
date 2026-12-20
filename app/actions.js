@@ -93,6 +93,15 @@ export async function voiceReviewData(){
 }
 
 export async function saveReviewedExpense(group,entry){
+ return writeReviewed(group,entry,null)
+}
+
+export async function updateReviewedExpense(group,entry,id,version){
+ if(!Number.isSafeInteger(id)||typeof version!=='string')throw Error('Invalid expense')
+ return writeReviewed(group,entry,{id,version})
+}
+
+async function writeReviewed(group,entry,edit){
  const {userId}=await auth()
  if(!userId||!Number.isSafeInteger(group))throw Error('Invalid group')
  const {validExpense}=await import('@/lib/expense-review.mjs')
@@ -105,8 +114,21 @@ export async function saveReviewedExpense(group,entry){
   if(!author||new Set(names.map(n=>n.trim().toLowerCase())).size!==names.length||!validExpense(entry,names))throw Error('Check members and amounts')
   const parties=(list,key)=>list.map(x=>({member:x.member,memberId:rows.find(r=>r.nickname===x.member).member_id,[key]:x[key]}))
   const review={category:entry.category,date:entry.date,splitType:entry.splitType,paidBy:parties(entry.paidBy,'amount'),splits:parties(entry.splits,'owes')}
+  if(edit){
+   const {savedEntry,changedSplit}=await import('@/lib/saved-split.mjs')
+   const {rows:[old]}=await db.query(`SELECT *,to_char(posted AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS day
+    FROM shared_expenses WHERE id=$1 AND circle_id=$2 AND author=$3 AND source_expense_id IS NULL
+    AND xmin::text=$4 FOR UPDATE`,[edit.id,group,userId,edit.version])
+   if(!old||!changedSplit({entry:savedEntry({...old,nickname:author.nickname}),manual:!old.review},entry,names))
+    throw Error('Expense changed or unavailable')
+   if(old.review&&[...old.review.paidBy,...old.review.splits].some(x=>
+    !rows.some(r=>r.member_id===x.memberId&&r.nickname===x.member)))throw Error('Membership changed')
+   await db.query('UPDATE shared_expenses SET amount=$1, review=$2 WHERE id=$3',
+    [entry.totalAmount,old.review?review:null,edit.id])
+  }else{
   await db.query('INSERT INTO shared_expenses(circle_id,author,nickname,purpose,amount,review) VALUES ($1,$2,$3,$4,$5,$6)',
    [group,userId,author.nickname,entry.title.trim(),entry.totalAmount,review])
+  }
   await db.query('COMMIT')
  }catch(error){
   await db.query('ROLLBACK')
@@ -122,4 +144,15 @@ export async function voiceGroupMembers(group){
  const me=rows.find(row=>row.me)
  if(!me)throw Error('Group unavailable')
  return {names:rows.map(row=>row.nickname),me:me.nickname}
+}
+
+export async function mySavedSplits(group){
+ const {userId}=await auth()
+ if(!userId||!Number.isSafeInteger(group))throw Error('Invalid group')
+ const {savedEntry}=await import('@/lib/saved-split.mjs')
+ const {rows}=await database().query(`SELECT e.id,e.xmin::text AS version,e.purpose,e.amount,e.review,m.nickname,
+  to_char(e.posted AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS day
+  FROM shared_expenses e JOIN circle_members m ON m.circle_id=e.circle_id AND m.member_id=e.author
+  WHERE e.circle_id=$1 AND e.author=$2 AND e.source_expense_id IS NULL ORDER BY e.id DESC`,[group,userId])
+ return rows.map(row=>({id:row.id,version:row.version,manual:!row.review,entry:savedEntry(row)}))
 }
