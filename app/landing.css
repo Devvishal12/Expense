@@ -1,0 +1,73 @@
+.paper .sheet{padding-inline:clamp(16px,4vw,40px)}
+.paper header nav{gap:28px;margin-right:16px}
+.paper :is(nav,footer) :is(a,button){display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.paper :is(nav,footer) :is(a,button):hover{text-decoration:underline;text-underline-offset:5px}
+.paper .spread{grid-template-columns:1fr 1.12fr;gap:5%;padding-block:65px 78px}
+.paper .spread section>.tag{cursor:default}
+.paper .demo{padding:20px 22px}
+.paper .demo img{width:69px;top:-47px;right:2px}
+.demo button{min-height:44px;cursor:pointer}
+.demo button:hover{box-shadow:inset 0 0 0 1px var(--rule)}
+.demo .tag{gap:6px;padding:7px 12px}
+.demo .trio{margin:15px 0 12px}
+.demo .trio .tile{padding:13px 11px;border-radius:16px}
+.demo .trio h2{font-size:clamp(19px,2vw,26px);animation:none}
+.demo .views button{padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;transition:background .2s}
+.demo .views [aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #1b1b1f25}
+.demo .ledger{height:234px;scrollbar-width:thin}
+.demo .entry{min-height:57px;padding:7px 2px;gap:12px}
+.demo .entry>b{width:38px;height:38px;border-radius:13px}
+.demo .entry strong:last-child{margin-left:auto;text-align:right;max-width:43%}
+.demo .entry small{margin-top:2px;line-height:1.35}
+.demoInput{border:var(--paisa-outline);border-radius:17px;font-size:14px}
+.demoInput:focus-within{box-shadow:0 0 0 3px var(--lav)}
+.demoInput input{outline:none;min-height:44px}
+.demoInput input::placeholder{color:var(--faint)}
+.demo .chips button{border-radius:999px;background:var(--paper);border:1px solid var(--sand);font-size:13px;padding:4px 12px;font-weight:650}
+.paper #features .tile:hover{border-color:var(--faint);box-shadow:4px 4px var(--hard)}
+.paper .guide{margin-top:72px;padding-top:45px;border-top:var(--paisa-outline)}
+.paper .guide h2{font-size:clamp(32px,4vw,46px);margin-bottom:32px}
+.paper .guide h3{font-size:22px;margin-bottom:9px}
+.paper .step{display:grid;place-items:center;width:48px;height:48px;border:var(--paisa-outline);border-radius:16px;background:var(--lav);color:#1b1b1f;box-shadow:var(--drop)}
+.paper li:nth-child(2) .step{background:var(--mint)}
+.paper li:nth-child(3) .step{background:var(--butter)}
+.paper li small{font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.paper details{border-bottom:1px solid var(--faint)}
+.paper summary::-webkit-details-marker{display:none}
+.paper details[open] svg{transform:rotate(45deg)}
+.paper footer{margin-top:72px;border-top:var(--paisa-outline);padding-top:24px;font-size:14px}
+.paper footer .brand{margin-right:4px}
+.paper footer>.row{margin-left:auto;gap:22px}
+.paper dialog{color:var(--pen);padding:26px}
+@media(max-width:960px){
+ .paper .spread{grid-template-columns:minmax(0,1fr);gap:64px;padding-block:40px 54px}
+ .paper header nav{display:flex;order:3;width:100%;justify-content:center;margin:0}
+ .paper footer>.row{margin:0}
+}
+@media(max-width:600px){
+ .paper .demo{padding:12px}
+ .paper .demo img{width:50px;top:-41px}
+ .demoGroups{gap:5px}
+ .demoGroups .tag{font-size:12px;padding:5px 3px;flex:auto}
+ .demoGroups svg{display:none}
+ .demo .trio .tile{padding:11px 5px;font-size:clamp(10px,2.8vw,13px);border-radius:12px}
+ .demo .trio h2{font-size:clamp(14px,4vw,22px)}
+ .demo .entry{gap:8px}
+ .demo .entry>b{width:32px;height:32px}
+ .demo .chips button{flex:1;font-size:12px;padding:4px}
+ .demo .views button{padding:0 11px;font-size:13px}
+ .demoInput input{font-size:16px}
+ .demoInput input::placeholder{font-size:clamp(10px,3vw,14px)}
+ .paper .guide,.paper footer{margin-top:46px;padding-top:28px}
+ .paper #faq h2{margin-bottom:0}
+ .paper footer{align-items:start;flex-direction:column}
+ .paper header .press{font-size:14px;padding-inline:14px}
+ .paper .spread section>.tag{font-size:12px}
+}
+@media(max-width:410px){
+ .paper #features{grid-template-columns:1fr;gap:14px}
+ .demo .trio h2{font-size:13px}
+ .paper header nav{gap:20px}
+}
+.demo .upiBadge{background:var(--mint);color:#1b1b1f;border-radius:99px;padding:5px 9px;font-weight:700}
+@media(min-width:961px) and (max-width:1050px){.demoGroups .tag{padding-inline:8px}}
