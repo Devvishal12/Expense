@@ -3,6 +3,21 @@ import {edited,editReview} from '@/lib/voice-expense.mjs'
 import Link from 'next/link'
 export default function ExpenseReview({draft:d,act,hi}){
  if(!d)return null
+ if(d.reminder)return <section className="expenseReview" aria-label="Recurring expense review">
+  <strong>{hi?'देय रिमाइंडर':'Due reminder'}</strong>
+  {d.items?d.items.map((item,i)=><button key={item.id} onClick={()=>act({id:item.id})}>
+   {i+1}. {item.label} · {item.due}
+  </button>):<>
+   <b>{d.name} · {d.date}{d.amount?' · ₹'+d.amount:''}</b>
+   {!d.amount&&<small>{hi?'रकम बोलें':'Say the amount'}</small>}
+   {d.amount&&!d.budget&&d.budgets.map(b=><button key={b.id} onClick={()=>act({budget:b.id})}>{b.name}</button>)}
+   {d.amount&&d.budget&&<>
+    <small>{d.budgets.find(b=>b.id===d.budget)?.name}</small>
+    <button onClick={()=>act('save')}>{hi?'पुष्टि करके सेव करें':'Confirm & save expense'}</button>
+   </>}
+  </>}
+  <button onClick={()=>act('cancel')}>{hi?'रद्द करें':'Cancel'}</button>
+ </section>
  if(d.undoing)return <section className="expenseReview" aria-label={d.personal?"Restore personal expense":"Restore group expense"}>
   <strong>{hi?'हटाए गए खर्च · पिछले 30 दिन':'Deleted expenses · Last 30 days'}</strong>
   {d.item?<><b>{d.item.title} · #{d.item.expense}</b>

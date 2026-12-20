@@ -4,6 +4,8 @@ import {useRouter} from 'next/navigation'
 import * as api from '@/app/actions'
 import {undoIntent} from '@/lib/voice-undo.mjs'
 import {voiceUndo} from './voiceUndo'
+import {reminderIntent} from '@/lib/voice-reminder.mjs'
+import {voiceReminder} from './voiceReminder'
 import {deleteIntent} from '@/lib/voice-delete.mjs'
 import {voiceDelete} from './voiceDelete'
 import {savedSplitIntent} from '@/lib/saved-split.mjs'
@@ -99,6 +101,13 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  }
  async function expense(s,q,action,seen=s.draft){
   if(s.ended||s.saving||(action&&seen!==s.draft))return true
+  if(s.draft?.reminder||(!s.draft&&!action&&reminderIntent(q))){
+   await voiceReminder(s,q,action,seen,{hi,display,promptReview,status,refresh(){
+    window.dispatchEvent(new Event('ledger-refresh'))
+    router.refresh()
+   }})
+   return true
+  }
   const undo=s.draft?.undoing||(!action&&undoIntent(q))
   if(undo||s.draft?.deleting||(!action&&deleteIntent(q))){
    const handle=undo?voiceUndo:voiceDelete
@@ -279,7 +288,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
      if(s.prompting){stop();s.prompting=false;listening()}
      show(q)
     },reply:say,end,fail:backup,
-    reviewing:q=>!!s.draft||s.saving||undoIntent(q)||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
+    reviewing:q=>!!s.draft||s.saving||reminderIntent(q)||undoIntent(q)||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),speaking:on=>{
     if(s.ended||s.prompting)return
@@ -295,7 +304,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  {local&&<small>Gemini unavailable · Basic spending mode</small>}
  {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;stop();if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return s.live.interrupt();clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
- <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved group split say “पिछला ग्रुप खर्च बदलो” or “Edit last expense”. Say “Undo” to review group expenses deleted in the last 30 days. Review prompts use your browser voice.</small>
+ <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved group split say “पिछला ग्रुप खर्च बदलो” or “Edit last expense”. Say “Undo” to review group expenses deleted in the last 30 days. Say “rent reminder review karo” to review a due reminder. Review prompts use your browser voice.</small>
  <small>Gemini Live uses Kore’s voice. Starting shares microphone audio and personal spending totals with Google. For splits, expense text and group member names go to Gemini. If Live fails, browser speech and Gemini text take over.</small>
  <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
  <button onClick={()=>start(true)}>Use browser voice</button></>}
