@@ -3,6 +3,16 @@ import {edited,editReview} from '@/lib/voice-expense.mjs'
 import Link from 'next/link'
 export default function ExpenseReview({draft:d,act,hi}){
  if(!d)return null
+ if(d.undoing)return <section className="expenseReview" aria-label="Restore group expense">
+  <strong>{hi?'हटाया हुआ खर्च वापस लाएँ?':'Restore deleted expense?'}</strong>
+  {d.item?<><b>{d.item.title} · #{d.item.expense}</b>
+   <div>{d.item.purpose} · ₹{Number(d.item.amount)} · {d.item.day}</div>
+   <small>{d.item.splits?.map(x=>x.member+' ₹'+x.owes).join(' · ')}</small>
+   <small>{hi?'सभी ग्रुप सदस्य इसे फिर देख सकेंगे।':'Everyone in the group will see it again.'}</small>
+   <button onClick={()=>act('restore')}>{hi?'हाँ, वापस लाएँ':'Confirm restore'}</button></>:
+   <div className="max-h-40 overflow-auto">{d.groups.map((g,i)=><button key={g.id} onClick={()=>act({id:g.id})}>{i+1}. {g.title} · {g.purpose} · ₹{Number(g.amount)}</button>)}</div>}
+  <button onClick={()=>act('cancel')}>{hi?'रद्द करें':'Cancel'}</button>
+ </section>
  if(d.deleting&&d.saved)return <section className="expenseReview" aria-label="Confirm group expense deletion">
   <strong>{hi?'ग्रुप से खर्च हटाएँ?':'Delete group expense?'}</strong>
   <b>{d.group.title} · #{d.saved.id}</b>

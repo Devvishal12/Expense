@@ -27,7 +27,7 @@ export async function voiceDelete(s,q,action,seen,{hi,display,promptReview,statu
    const deleted=await deleteGroupEntry(draft.group.id,draft.saved.id,draft.saved.version)
    refresh()
    if(!deleted)return prompt(null,say('खर्च या सदस्यता बदल गई। कुछ नहीं हटाया।','Entry or membership changed. Nothing deleted.'))
-   prompt(null,say('ग्रुप से खर्च हटा दिया।','Expense deleted from this group.'))
+   prompt(null,say('ग्रुप से खर्च हटा दिया। वापस लाने के लिए अनडू बोलें।','Expense deleted from this group. Say undo to restore it.'))
   }catch{
    prompt(null,say('ग्रुप में जाँच लें कि खर्च हटा या नहीं।','Could not verify deletion. Check your group.'))
   }finally{s.saving=false}

@@ -58,3 +58,14 @@ CREATE TABLE IF NOT EXISTS website_paisa (
 
 -- Optional structured review metadata. Existing manual entries stay unchanged.
 ALTER TABLE shared_expenses ADD COLUMN IF NOT EXISTS review jsonb;
+
+-- One pending undo per author and group, cleared on removal or source deletion.
+CREATE TABLE IF NOT EXISTS group_expense_undo (
+ circle_id integer NOT NULL, author text NOT NULL,
+ token uuid NOT NULL DEFAULT gen_random_uuid(), removed_at timestamptz NOT NULL DEFAULT now(),
+ expense_id integer NOT NULL, nickname varchar(40) NOT NULL, purpose varchar(100) NOT NULL,
+ amount numeric(12,2) NOT NULL, posted timestamptz NOT NULL, review jsonb,
+ source_expense_id integer REFERENCES expenses(id) ON DELETE CASCADE,
+ PRIMARY KEY(circle_id,author),
+ FOREIGN KEY(circle_id,author) REFERENCES circle_members(circle_id,member_id) ON DELETE CASCADE
+);

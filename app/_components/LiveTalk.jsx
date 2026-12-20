@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import * as api from '@/app/actions'
+import {undoIntent} from '@/lib/voice-undo.mjs'
+import {voiceUndo} from './voiceUndo'
 import {deleteIntent} from '@/lib/voice-delete.mjs'
 import {voiceDelete} from './voiceDelete'
 import {savedSplitIntent} from '@/lib/saved-split.mjs'
@@ -97,8 +99,10 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  }
  async function expense(s,q,action,seen=s.draft){
   if(s.ended||s.saving||(action&&seen!==s.draft))return true
-  if(s.draft?.deleting||(!action&&deleteIntent(q))){
-   await voiceDelete(s,q,action,seen,{hi,display,promptReview,status,refresh(){
+  const undo=s.draft?.undoing||(!action&&undoIntent(q))
+  if(undo||s.draft?.deleting||(!action&&deleteIntent(q))){
+   const handle=undo?voiceUndo:voiceDelete
+   await handle(s,q,action,seen,{hi,display,promptReview,status,refresh(){
     window.dispatchEvent(new Event('ledger-refresh'))
     router.refresh()
    }})
@@ -268,7 +272,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
      if(s.prompting){stop();s.prompting=false;listening()}
      show(q)
     },reply:say,end,fail:backup,
-    reviewing:q=>!!s.draft||s.saving||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
+    reviewing:q=>!!s.draft||s.saving||undoIntent(q)||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),speaking:on=>{
     if(s.ended||s.prompting)return

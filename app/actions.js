@@ -2,7 +2,7 @@
 
 import { auth } from '@clerk/nextjs/server'
 import { database } from '@/lib/database'
-import { ledger } from '@/lib/ledger.mjs'
+import { circles, ledger } from '@/lib/ledger.mjs'
 
 async function account() {
   const { userId } = await auth()
@@ -139,7 +139,6 @@ async function writeReviewed(group,entry,edit){
 export async function voiceGroupMembers(group){
  const {userId}=await auth()
  if(!userId)throw Error('Sign in required')
- const {circles}=await import('@/lib/ledger.mjs')
  const rows=await circles(database(),userId).members(group)
  const me=rows.find(row=>row.me)
  if(!me)throw Error('Group unavailable')
@@ -161,10 +160,23 @@ export async function deleteGroupEntry(group,id,version){
  const {userId}=await auth()
  if(!userId||!Number.isSafeInteger(group)||!Number.isSafeInteger(id)||typeof version!=='string')
   throw Error('Invalid expense')
- // Match the precise row shown in the review, including its database version.
- const result=await database().query(`DELETE FROM shared_expenses e
-  WHERE e.circle_id=$1 AND e.id=$2 AND e.author=$3 AND e.xmin::text=$4
-    AND EXISTS (SELECT 1 FROM circle_members m WHERE m.circle_id=e.circle_id AND m.member_id=$3)
-  RETURNING e.id`,[group,id,userId,version])
- return result.rowCount===1
+ try{
+  await circles(database(),userId).unshare(group,id,version)
+  return true
+ }catch(error){
+  if(error.message==='Unavailable')return false
+  throw error
+ }
+}
+
+export async function groupUndoOptions(){
+ const {userId}=await auth()
+ const options=await circles(database(),userId).undoOptions()
+ return options.map(row=>({...row,splits:row.splits?.map(({member,owes})=>({member,owes}))}))
+}
+
+export async function restoreGroupEntry(group,token){
+ const {userId}=await auth()
+ if(!Number.isSafeInteger(group)||typeof token!=='string')throw Error('Invalid undo')
+ await circles(database(),userId).restore(group,token)
 }
