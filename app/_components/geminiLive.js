@@ -92,7 +92,7 @@ export function connectLive(hi,ui){
   timeout=setTimeout(()=>fail('connection timeout'),12000)
   ws.onopen=()=>{if(!closed)send({setup:{model:ticket.model}})}
   ws.onmessage=receive
-  ws.onclose=e=>fail('connection '+e.code)
+  ws.onclose=e=>fail(/quota|resource.exhausted|rate limit/i.test(e.reason)?'quota':'connection '+e.code)
   mic.port.onmessage=({data})=>{
    if(!closed&&ready&&ws.readyState===1)
     if(ws.bufferedAmount>512000)fail('slow connection')

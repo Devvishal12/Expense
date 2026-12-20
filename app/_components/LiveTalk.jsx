@@ -220,7 +220,10 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    if(r.isFinal){final=r[0].transcript.trim().slice(0,600);mic.stop()}
   }
   mic.onerror=e=>{
-   if(!s.ended&&e.error!=='no-speech')end(e.error==='not-allowed'?'Allow microphone access to start.':'Microphone unavailable. Check your browser and connection.')
+   if(s.ended||e.error==='no-speech')return
+   const message=e.error==='not-allowed'?'Allow microphone access to start.':
+    e.error==='audio-capture'?'No microphone is available to the browser.':'Browser speech recognition is unavailable.'
+   end([s.liveWarning,message].filter(Boolean).join(' '))
   }
   mic.onend=async()=>{
    if(s.ended)return
@@ -258,8 +261,12 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    if(s.ended)return
    s.live=null;animate(false);stop();s.prompting=false
    if(reason==='permission')return end('Allow microphone access to start.')
+   if(reason==='quota'){
+    s.liveWarning=hi?'Gemini Live का quota खत्म हो गया है।':'Gemini Live quota exceeded.'
+    warn(s.liveWarning)
+   }
    s.Speech=window.SpeechRecognition||window.webkitSpeechRecognition
-   if(!s.Speech||!window.speechSynthesis)return end('Browser voice unavailable. Try Chrome.')
+   if(!s.Speech||!window.speechSynthesis)return end([s.liveWarning,'Browser voice unavailable. Try Chrome.'].filter(Boolean).join(' '))
    routeTo('Browser voice'+(reason?' · Live unavailable ('+reason+')':''))
    listen(s)
   }
