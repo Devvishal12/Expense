@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { SignOutButton } from '@clerk/nextjs'
 import Link from 'next/link'
 import {usePaisa} from "./Paisa"
-import { Settings,Notebook,Sparkles,ChartColumn,House, PanelLeft, Wallet, Users, LogOut, ChartNoAxesCombined, ReceiptText } from 'lucide-react'
+import { Trash2, Settings,Notebook,Sparkles,ChartColumn,House, PanelLeft, Wallet, Users, LogOut, ChartNoAxesCombined, ReceiptText } from 'lucide-react'
 
 const links = [
 
@@ -16,6 +16,7 @@ const links = [
   ['Settings','/settings',Settings],
   ['Analytics','/dashboard/analytics',ChartNoAxesCombined],
   ['Transactions','/dashboard/transactions',ReceiptText],
+  ['Recycle Bin','/dashboard/recycle-bin',Trash2],
   ['Personal','/dashboard',House],
   ['Budgets','/dashboard/budgets',Wallet],
 
@@ -30,7 +31,7 @@ export function Navigation({compact=false,mobile=false}) {
       return <Link key={href} href={href} aria-current={active?'page':undefined} title={label}
         className={'navLink '+(mobile?'justify-center text-xs '+(index<3?'col-span-2':'col-span-3'):compact?'justify-center':'px-4 text-sm')}>
         {label==='Ask Paisa'?<img className="navCoin" width="24" src="/paisa.svg" alt=""/>:<Icon size={mobile?16:19} strokeWidth={1.8} aria-hidden/>}
-        <span className={compact?'sr-only':''}>{hi?['समूह','नोट्स','पैसा से पूछें','इनसाइट्स','सेटिंग्स','विश्लेषण','लेनदेन','निजी','बजट'][index]:label}</span>
+        <span className={compact?'sr-only':''}>{hi?['समूह','नोट्स','पैसा से पूछें','इनसाइट्स','सेटिंग्स','विश्लेषण','लेनदेन','रीसायकल बिन','निजी','बजट'][index]:label}</span>
       </Link>
     })}
   </nav>

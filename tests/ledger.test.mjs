@@ -232,6 +232,7 @@ test('restore expires by deletion time even for previously opened reviews',async
  await db.query("UPDATE group_expense_undo SET removed_at=now()-interval '720 hours' WHERE token=$1",[row.token])
  assert.deepEqual(await a.undoOptions(),[])
  await assert.rejects(a.restore(g,row.token))
+ await assert.rejects(a.purge(g,row.token))
  assert.deepEqual(await a.feed(g),[])
 })
 test('migration keeps a prior undo token usable without overwriting it on the next deletion',async()=>{
@@ -249,4 +250,23 @@ test('migration keeps a prior undo token usable without overwriting it on the ne
   await a.restore(g,old.token)
   assert.equal((await a.feed(g))[0].id,old.expense)
  }finally{await legacy.close()}
+})
+
+test('bin permanently removes only the chosen deletion for its author',async()=>{
+ const a=circles(db,'bin-owner'), b=circles(db,'bin-member')
+ const {circle_id:g}=await a.create('Trip','A')
+ const {circle_id:other}=await a.create('Flat','A')
+ const {invite}=await a.invite(g)
+ await b.join(invite,'B')
+ for(let i=0;i<2;i++) await a.unshare(g,(await a.share(g,data)).id)
+ const [first,second]=await a.undoOptions()
+ await assert.rejects(b.purge(g,first.token))
+ await assert.rejects(a.purge(other,first.token))
+ await a.purge(g,first.token)
+ await assert.rejects(a.purge(g,first.token))
+ await assert.rejects(a.restore(g,first.token))
+ await a.restore(g,second.token)
+ await assert.rejects(a.purge(g,second.token))
+ assert.deepEqual((await a.feed(g)).map(row=>row.id),[second.expense])
+ assert.deepEqual(await a.undoOptions(),[])
 })

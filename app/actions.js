@@ -180,3 +180,9 @@ export async function restoreGroupEntry(group,token){
  if(!Number.isSafeInteger(group)||typeof token!=='string')throw Error('Invalid undo')
  await circles(database(),userId).restore(group,token)
 }
+
+export async function permanentlyDeleteGroupEntry(group,token){
+ const {userId}=await auth()
+ if(!Number.isSafeInteger(group)||typeof token!=='string')throw Error('Invalid deletion')
+ await circles(database(),userId).purge(group,token)
+}

@@ -110,7 +110,7 @@ export default async function Groups({searchParams}) {
   return <main>
     <div className="max-w-6xl mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span/>
+        <Link className="press" href="/dashboard/recycle-bin">Recycle Bin</Link>
         {groups.length>0 && !active && <SetupDialog activeId={active?.id}><Setup/></SetupDialog>}
       </div>
       {groups.length===0 ? <>

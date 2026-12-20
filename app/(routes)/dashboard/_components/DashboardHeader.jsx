@@ -46,7 +46,7 @@ export default function DashboardHeader() {
 
   const path=usePathname()
   const {theme,change,hi}=usePaisa()
- const titles={'/ask':['Ask Paisa','पैसा से पूछें'],'/notes':['Money notes','नोट्स'],'/settings':['Settings','सेटिंग्स'],'/insights':['Insights','इनसाइट्स'],'/dashboard/groups':['Your groups','आपके समूह']}
+ const titles={'/dashboard/recycle-bin':['Recycle Bin','रीसायकल बिन'],'/ask':['Ask Paisa','पैसा से पूछें'],'/notes':['Money notes','नोट्स'],'/settings':['Settings','सेटिंग्स'],'/insights':['Insights','इनसाइट्स'],'/dashboard/groups':['Your groups','आपके समूह']}
  const title=titles[path]?.[hi?1:0]||path.split('/').pop()
  return <header className="dashHeader">
   <div className="row py-6">
