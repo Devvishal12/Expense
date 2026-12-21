@@ -30,7 +30,8 @@ export default function PaisaWorkspaceReview({draft,onDone}){
  }
  return <div className="stack rounded-xl border p-3">
   <strong>{draft.name} · ₹{Number(draft.amount).toLocaleString('en-IN')}</strong>
-  <span>{draft.groupName?`Share with ${draft.groupName}`:'Keep in Personal'}</span>
+  <span>{draft.category}</span>
+  <span>{draft.groupName?`Share with ${draft.groupName}`:`Personal workspace · ${draft.workspaceName}`}</span>
   {draft.payer&&<span>Paid by {draft.payer}</span>}
   {!draft.groupOnly&&<label>Personal budget <select value={budget} onChange={e=>select(e.target.value)} disabled={busy}>
    <option value="">Choose a budget</option>

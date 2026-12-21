@@ -2,7 +2,8 @@
 
 import tips from '@/lib/tips.generated.json'
 import {classify} from '@/lib/intent.mjs'
-import {auth} from '@clerk/nextjs/server'
+import {auth,currentUser} from '@clerk/nextjs/server'
+import {revalidatePath} from 'next/cache'
 import {database} from '@/lib/database'
 import {ledger} from '@/lib/ledger.mjs'
 import {explicitWorkspaceAdd,workspaceLookup} from '@/lib/voice-expense.mjs'
@@ -58,10 +59,12 @@ export async function workspaceReply(question, scope=0, previous=''){
   if(exact)return {answer:exact}
  }
  if(!await allowQuestion(db,'workspace:'+userId))return {error:'Paisa reached its daily Gemini limit. Try again after midnight IST.'}
- const context=await workspaceContext(db,userId)
+ const profile=await currentUser().catch(()=>null)
+ const names=[profile?.fullName,profile?.firstName,profile?.username].filter(Boolean)
+ const context=await workspaceContext(db,userId,{name:names[0],aliases:names})
  if(!context.workspaces.some(w=>w.id===scope))return {error:'This workspace is no longer available.'}
  try{
-  const result=await askWorkspaces({...context,selectedScope:scope},question,previous,writable)
+  const result=await askWorkspaces(context,question,previous,writable)
   if(result)return result
  }catch{}
  if(writable)return {error:'Gemini could not prepare the expense. Nothing was saved.',unavailable:true}
@@ -73,5 +76,7 @@ export async function confirmWorkspaceExpense(draft){
  const {userId}=await auth()
  if(!userId)throw Error('Sign in required')
  const {saveWorkspaceExpense}=await import('@/lib/paisa-workspaces.mjs')
- return saveWorkspaceExpense(database(),userId,draft)
+ const receipt=await saveWorkspaceExpense(database(),userId,draft)
+ revalidatePath('/dashboard','layout')
+ return receipt
 }

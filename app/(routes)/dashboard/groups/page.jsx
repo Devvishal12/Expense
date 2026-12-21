@@ -62,7 +62,7 @@ async function Diary({group,account}) {
           </div>}
           {rows.map(row=><article key={row.id} className="border-t pt-4 flex flex-wrap justify-between gap-2">
             <b className="avatar">{row.nickname[0]}</b><div className="min-w-0 flex-1 break-words"><h3 className="font-medium">{row.purpose}</h3>
-              <p className="text-sm text-zinc-600"> {row.review&&<>{row.review.category} · {row.review.date}<br/>Paid by {row.review.paidBy.map(x=>x.member+' '+rupees.format(x.amount)).join(', ')}<br/>{row.review.splitType==='settlement'?'Received by':'Shares'} · {row.review.splits.map(x=>x.member+' '+rupees.format(x.owes)).join(', ')}<br/>Logged by </>}{row.nickname}{row.mine?' (you)':''} · {date.format(row.posted)} IST</p></div>
+              <p className="text-sm text-zinc-600"> {row.review&&<>{row.paisa_category??row.review.category} · {row.review.date}<br/>Paid by {row.review.paidBy.map(x=>x.member+' '+rupees.format(x.amount)).join(', ')}<br/>{row.review.splitType==='settlement'?'Received by':'Shares'} · {row.review.splits.map(x=>x.member+' '+rupees.format(x.owes)).join(', ')}<br/>Logged by </>}{row.nickname}{row.mine?' (you)':''} · {date.format(row.posted)} IST</p></div>
             <div><strong>{rupees.format(row.amount)}</strong>
               {row.mine && <Form action="unshare" group={id} label="Delete" confirmText="Delete this entry for everyone?">
                 <input type="hidden" name="expense" value={row.id}/>

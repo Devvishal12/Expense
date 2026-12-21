@@ -135,18 +135,18 @@ function Host({children,path,signed}){
  {open&&<section className="talkPanel" aria-label="Talk with Paisa" style={{left:Math.max(8,Math.min(pos.left-110,innerWidth-304)),top:pos.top>innerHeight/2?'auto':pos.top+68,bottom:pos.top>innerHeight/2?innerHeight-pos.top+4:'auto',maxHeight:Math.max(pos.top,innerHeight-pos.top-64)-16}}>
  <header><strong>Paisa ✦</strong><button onClick={()=>{stop();say('');warn('');language(!hi)}} disabled={busy||running}>{hi?'English':'हिन्दी'}</button><button aria-label="Close companion" onClick={close}><X size={17}/></button></header>
  {!running&&<div className="voicePicker">
- <select aria-label="Browser backup voice" title="Browser backup voice" value={list.some(v=>v.voiceURI===choices[locale])?choices[locale]:''} onChange={e=>pick(e.target.value)}>
+ <select aria-label="Browser read-aloud voice" title="Browser read-aloud voice" value={list.some(v=>v.voiceURI===choices[locale])?choices[locale]:''} onChange={e=>pick(e.target.value)}>
  <option value="">{hi?'स्वचालित':'Auto'} · {list[0]?.name||'Device voice'}</option>
  {list.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
  </select>
  <button onClick={()=>active?stop():talk(hi?'नमस्ते, मैं पैसा हूँ। बताइए, आज मैं आपकी क्या मदद कर सकती हूँ?':'Hi, I’m Paisa. How can I help you today?',locale)}>{active?'Stop':hi?'आवाज़ सुनें':'Preview'}</button>
  </div>}
- {signed&&!busy&&<LiveTalk animate={animate} hi={hi} talk={talk} stop={stop} running={running} setRunning={setRunning}/>}
+ {signed&&!busy&&<LiveTalk animate={animate} hi={hi} stop={stop} running={running} setRunning={setRunning}/>}
  {!running&&<>
  <p aria-live="polite">{busy?'…':message||greeting}</p>
  {signed&&<div className="quick"><button disabled={busy} onClick={()=>summary(false)}>{hi?'आज का खर्च':'Today’s spend'}</button><button disabled={busy} onClick={()=>summary(true)}>{hi?'सात दिन':'Last 7 days'}</button></div>}
  <footer><button disabled={busy} onClick={()=>active?stop():talk(message||greeting,hi?'hi-IN':'en-IN')}><Volume2 size={17}/>{active?'Stop':hi?'सुनें':'Listen'}</button><Link href="/ask" onClick={close}>Ask Paisa <ArrowUpRight size={16}/></Link></footer>
- <small>Uses your browser’s voice service.</small></>}
+ <small>The Listen button uses your browser’s read-aloud voice.</small></>}
  </section>}
  {notice&&<button role="status" className="voiceError" onClick={()=>warn('')}>{notice} ×</button>}
  </div>}

@@ -31,11 +31,18 @@ export async function speakPaisa(text,lang){
  if(!await allowQuestion(database(),'speech:'+userId))return null
  try{
   const {ttsRequest,ttsAudio}=await import('@/lib/paisa-tts.mjs')
-  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',{
-   method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),cache:'no-store',
-   headers:{'Content-Type':'application/json','x-goog-api-key':key},
-   body:JSON.stringify(ttsRequest(text,lang)),
-  })
-  return response.ok?ttsAudio(await response.json()):null
+  const body=JSON.stringify(ttsRequest(text,lang))
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',{
+     method:'POST',redirect:'error',signal:AbortSignal.timeout(6500),cache:'no-store',
+     headers:{'Content-Type':'application/json','x-goog-api-key':key},
+     body,
+    })
+    if(response.ok)return ttsAudio(await response.json())
+    if(response.status<500)return null
+   }catch{}
+  }
+  return null
  }catch{return null}
 }

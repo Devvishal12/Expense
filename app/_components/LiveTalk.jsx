@@ -35,7 +35,7 @@ function voiceHelp(q,hi){
   :'Try asking “List today’s expenses”, “What are my group names?”, or ask who is in a group by name.'
 }
 
-export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
+export default function LiveTalk({hi,stop,running,setRunning,animate}){
  const [route,routeTo]=useState('')
  const current=useRef(null)
  const router=useRouter()
@@ -43,7 +43,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  const [phase,status]=useState(''),[heard,show]=useState(''),[reply,say]=useState(''),[error,warn]=useState('')
  function end(reason=''){
   const s=current.current
-  if(s){s.ended=true;current.current=null;s.live?.close();s.audio?.pause();animate(false);clearTimeout(s.timer);s.mic?.abort();stop()}
+  if(s){s.ended=true;current.current=null;s.live?.close();s.audio?.pause();animate(false);stop()}
   display(null);setRunning(false);status('');warn(reason)
  }
  useEffect(()=>{
@@ -53,11 +53,10 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  },[])
  async function promptReview(s,text){
   if(s.ended)return
-  clearTimeout(s.timer)
   s.prompting=true
   s.live?.pause(true)
   animate(true)
-  say(text);status('speaking')
+  warn('');say(text);status('speaking')
   const lang=hi||/[\u0900-\u097f]/u.test(text)?'hi-IN':'en-IN'
   const turn=Symbol()
   s.speechTurn=turn
@@ -68,32 +67,19 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    s.prompting=false
    s.live?.pause(false)
    animate(false)
-   if(s.live)status(hi?'सुन रही हूँ…':'Listening…')
-   else if(ok||s.draft)s.timer=setTimeout(()=>listen(s),350)
-   else end('Voice unavailable.')
+   if(!ok)warn(hi?'Gemini की आवाज़ उपलब्ध नहीं है। जवाब नीचे पढ़ें।':'Gemini speech is unavailable. Read the response below.')
+   status(s.reconnecting?(hi?'आवाज़ फिर से जुड़ रही है…':'Reconnecting voice…'):(hi?'सुन रही हूँ…':'Listening…'))
   }
-  function browserVoice(){
-   if(!active())return
-   s.audio=null
-   if(s.live)routeTo('Gemini Live transcription · Gemini speech unavailable · Browser voice')
-   talk(text,lang,finish)
-  }
-  if(s.live){
-   const speech=await speakPaisa(text,lang).catch(()=>null)
-   if(!active())return
-   if(speech){
-    const audio=new Audio('data:'+speech.mime+';base64,'+speech.data)
-    s.audio=audio
-    audio.onended=()=>finish(true)
-    audio.onerror=()=>{if(s.audio===audio)browserVoice()}
-    try{
-     await audio.play()
-     if(active()&&s.audio===audio)routeTo('Gemini Live · Kore voice')
-     return
-    }catch{if(!active()||s.audio!==audio)return}
-   }
-  }
-  browserVoice()
+  const script=text.length>1400?text.slice(0,1399).replace(/\s+\S*$/u,'')+'…':text
+  const speech=await speakPaisa(script,lang).catch(()=>null)
+  if(!active())return
+  if(!speech){finish(false);return}
+  const audio=new Audio('data:'+speech.mime+';base64,'+speech.data)
+  s.audio=audio
+  audio.onended=()=>finish(true)
+  audio.onerror=()=>{if(s.audio===audio)finish(false)}
+  try{await audio.play()}catch{if(s.audio===audio)finish(false)}
+
  }
  function selectExpense(s,list,row){
   if(row.shared.some(id=>!list.groups.some(g=>g.id===id))){
@@ -126,6 +112,15 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   finally{s.saving=false}
  }
  async function locate(s,q){
+  const latest=s.lastWorkspaceReceipt
+  const mentionedAmount=clean(q).match(/\d[\d,]*(?:\.\d+)?/)
+  const refersToLatest=/\b(?:just|last|that|it)\b|अभी|ये|इसे|इसको|जो तुमने/u.test(q)||
+   (latest?.name&&clean(q).includes(clean(latest.name)))
+  if(latest?.groupName&&refersToLatest&&(!mentionedAmount||+mentionedAmount[0].replaceAll(',','')===+latest.amount)){
+   promptReview(s,hi?`${latest.name}, ₹${Number(latest.amount)}, ${latest.groupName} में सेव है।`:
+    `${latest.name} (₹${Number(latest.amount)}) is in ${latest.groupName}.`)
+   return true
+  }
   const [rows,groups]=await api.voiceReviewData()
   if(s.ended)return true
   const {row,ambiguous}=locatedExpense(q,rows,s.lastSavedExpenseId)
@@ -243,14 +238,19 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     s.saving=true;s.draft=null;display(null)
     status(hi?'सेव हो रहा है…':'Saving…')
     try{
-     if(d.groupOnly){
+     if(d.category){
+      if(d.date!==today()){end('The day changed. Please repeat the expense.');return true}
       const row=await confirmWorkspaceExpense(d)
+      s.lastSavedExpenseId=row.groupName?undefined:row.id
+      s.lastWorkspaceReceipt=row
       window.dispatchEvent(new Event('ledger-refresh'))
       router.refresh()
-      promptReview(s,hi?`${row.name}, ₹${Number(row.amount)}, ${row.groupName} में सेव हुआ।`:
-       `Saved ${row.name}, ₹${Number(row.amount)}, in ${row.groupName}.`)
+      const destination=row.groupName||row.budget
+      promptReview(s,hi?`${row.name}, ₹${Number(row.amount)}, ${destination} में सेव हुआ।`:
+       `Added ${row.name} (₹${Number(row.amount)}) to ${destination}.`)
       return true
      }
+     s.lastWorkspaceReceipt=null
      let id=d.original?.id
      if(d.original){
       await api.editSavedExpense(d.original,d.amount,d.group)
@@ -294,51 +294,13 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  function act(choice){
   const s=current.current
   if(!s?.draft||s.saving||s.draft!==draft)return
-  clearTimeout(s.timer);s.speechTurn=null;s.audio?.pause();s.audio=null;stop();s.prompting=false
-  if(s.mic){s.mic.onend=s.mic.onerror=s.mic.onresult=null;s.mic.abort();s.mic=null}
+  s.speechTurn=null;s.audio?.pause();s.audio=null;stop();s.prompting=false
   s.live?.discard()
   s.enqueue('',choice,s.draft)
  }
- function listen(s){
-  if(s.ended)return
-  status(hi?'सुन रही हूँ…':'Listening…')
-  const mic=new s.Speech()
-  s.mic=mic;mic.lang=hi?'hi-IN':'en-IN';mic.interimResults=true;mic.continuous=false
-  let final=''
-  mic.onresult=e=>{
-   if(s.ended)return
-   const r=e.results[e.results.length-1]
-   show(r[0].transcript)
-   if(r.isFinal){final=r[0].transcript.trim().slice(0,600);mic.stop()}
-  }
-  mic.onerror=e=>{
-   if(s.ended||e.error==='no-speech')return
-   const message=e.error==='not-allowed'?'Allow microphone access to start.':
-    e.error==='audio-capture'?'No microphone is available to the browser.':'Browser speech recognition is unavailable.'
-   end([s.liveWarning,message].filter(Boolean).join(' '))
-  }
-  mic.onend=async()=>{
-   if(s.ended)return
-   s.mic=null
-   if(!final){
-    if(++s.silence>=3)return end('Paused after silence.')
-    s.timer=setTimeout(()=>listen(s),350);return
-   }
-   s.silence=0
-   if(/^(stop|end call|goodbye|bye|बस|रुक जाओ|बंद करो)[.!।]?$/i.test(final))return end()
-   status(hi?'सोच रही हूँ…':'Thinking…')
-   try{
-    if(expenseLocationQuestion(final)){await locate(s,final);return}
-    if(!readFeature(final)&&!workspaceLookup(final)&&await expense(s,final))return
-    const text=await groundedAnswer(final,s)
-    if(!s.ended)promptReview(s,text??voiceHelp(final,hi))
-   }catch{if(!s.ended)end('Connection interrupted. Start again.')}
-  }
-  try{mic.start()}catch{end('Could not start microphone.')}
- }
- function start(browserOnly=false){
+ function start(){
   stop();warn('');show('');say('')
-  const s={ended:false,silence:0,lastLedger:''}
+  const s={ended:false,lastLedger:''}
   s.enqueue=orderedTurns(async(q,action,seen)=>{
    if(!seen&&!s.draft&&/^(stop|end call|goodbye|bye|बस|रुक जाओ|बंद करो)[.!।]?$/i.test(q))return end()
    if(!action&&expenseLocationQuestion(q))return locate(s,q)
@@ -352,51 +314,52 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    return false
   },()=>{if(!s.ended)end('Voice interrupted. Check Transactions.')})
   current.current=s;setRunning(true)
-  function backup(reason){
+  function unavailable(reason){
    if(s.ended)return
-   s.live=null;s.speechTurn=null;s.audio?.pause();s.audio=null;animate(false);stop();s.prompting=false
    if(reason==='permission')return end('Allow microphone access to start.')
-   if(reason==='quota'){
-    s.liveWarning=hi?'Gemini Live का quota खत्म हो गया है।':'Gemini Live quota exceeded.'
-    warn(s.liveWarning)
-   }
-   s.Speech=window.SpeechRecognition||window.webkitSpeechRecognition
-   if(!s.Speech||!window.speechSynthesis)return end([s.liveWarning,'Browser voice unavailable. Try Chrome.'].filter(Boolean).join(' '))
-   routeTo('Browser voice'+(reason?' · Live unavailable ('+reason+')':''))
-   listen(s)
+   if(reason==='quota')return end('Gemini Live quota exceeded. You can still use Ask Paisa.')
+   end('Gemini Live could not connect. Try again or use Ask Paisa.')
   }
-  if(browserOnly||!window.AudioContext||!navigator.mediaDevices?.getUserMedia)return backup()
+  if(!window.AudioContext||!navigator.mediaDevices?.getUserMedia)return unavailable('microphone')
   routeTo('Gemini Live · Kore voice')
   status(hi?'जुड़ रही हूँ…':'Connecting…')
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
    s.live=connectLive(hi,{
     ready:(resumed)=>{
+     s.reconnecting=false
      routeTo('Gemini Live · Kore voice')
      if(resumed&&!s.prompting)status(hi?'फिर जुड़ गई। पिछली अधूरी बात दोहराएँ।':'Reconnected. Repeat anything interrupted.')
      else if(!s.prompting)listening()
      prepareReview(s)
     },
     reconnecting:()=>{
-     routeTo('Gemini Live · Reconnecting')
-     if(!s.prompting)status(hi?'फिर से जुड़ रही हूँ…':'Reconnecting…')
+     s.reconnecting=true
+     routeTo('Gemini Live · Reconnecting voice…')
+     if(!s.prompting)status(hi?'आवाज़ फिर से जुड़ रही है…':'Reconnecting voice…')
     },
-    heard:show,end,fail:backup,
+    heard:show,end,fail:unavailable,
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),
    })
-  }catch{backup('startup')}
+  }catch{unavailable('startup')}
  }
  return <div className="liveTalk">
  {running?<><small aria-live="polite">{route}</small><strong role="status">{phase==='speaking'?(hi?'बोल रही हूँ…':'Speaking…'):phase}</strong>
  {heard&&<p>{heard}</p>}{reply&&<p>{reply}</p>}
  <ExpenseReview draft={draft} act={act} hi={hi}/>
- {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;s.speechTurn=null;s.audio?.pause();s.audio=null;stop();animate(false);s.live?.pause(false);if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return;clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
+ {phase==='speaking'&&<button onClick={()=>{
+  const s=current.current
+  if(!s?.prompting)return
+  s.prompting=false;s.speechTurn=null;s.audio?.pause();s.audio=null
+  animate(false);s.live?.pause(false)
+  status(s.reconnecting?'Reconnecting voice…':hi?'सुन रही हूँ…':'Listening…')
+ }}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
  <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved group split say “पिछला ग्रुप खर्च बदलो” or “Edit last expense”. Say “Undo” to review group expenses deleted in the last 30 days. Say “rent reminder review karo” to review a due reminder. </small>
- <small>Gemini transcribes your microphone and reads Paisa’s reply aloud. The reply text is sent to Gemini for speech. For AI lookups and drafts, recent expenses and workspace member names may also be sent to Gemini. Browser voice is available as a fallback.</small>
+ <small>Gemini transcribes your microphone and reads Paisa’s reply aloud. The reply text is sent to Gemini for speech. For AI lookups and drafts, recent expenses and workspace member names may also be sent to Gemini.</small>
  <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
- <button onClick={()=>start(true)}>Use browser voice</button></>}
+</>}
  {error&&<small role="alert">{error}</small>}
  </div>
 }

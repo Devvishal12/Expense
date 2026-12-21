@@ -74,11 +74,14 @@ export function connectLive(hi,ui){
   mic=new AudioWorkletNode(ctx,'paisa-mic')
   ctx.createMediaStreamSource(stream).connect(mic)
   mic.connect(ctx.destination)
-  await connect()
+  connect().catch(()=>recover('connection unavailable'))
   mic.port.onmessage=({data})=>{
    if(closed||paused||!ready||ws?.readyState!==1)return
-   if(ws.bufferedAmount>512000)return recover('slow connection')
-   ws.send(JSON.stringify({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:btoa(String.fromCharCode(...new Uint8Array(data)))}}}))
+   if(ws.bufferedAmount>128000)return recover('slow connection')
+   if(!(data instanceof ArrayBuffer)||!data.byteLength||data.byteLength>4096)return
+   try{
+    ws.send(JSON.stringify({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:btoa(String.fromCharCode(...new Uint8Array(data)))}}}))
+   }catch{recover('audio send failed')}
   }
  }
  async function connect(){
@@ -93,7 +96,11 @@ export function connectLive(hi,ui){
   ws=socket
   socket.binaryType='arraybuffer'
   timeout=setTimeout(()=>recover('connection timeout'),12000)
-  socket.onopen=()=>{if(!closed&&ws===socket)socket.send(JSON.stringify({setup:{model:ticket.model}}))}
+  socket.onopen=()=>{
+   if(closed||ws!==socket)return
+   try{socket.send(JSON.stringify({setup:{model:ticket.model}}))}
+   catch{recover('setup send failed')}
+  }
   socket.onmessage=event=>{if(ws===socket)receive(event)}
   socket.onerror=()=>{if(ws===socket)recover('network error')}
   socket.onclose=e=>{if(ws===socket)recover(/quota|resource.exhausted|rate limit/i.test(e.reason)?'quota':'connection '+e.code)}

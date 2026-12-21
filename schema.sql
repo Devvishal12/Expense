@@ -91,3 +91,7 @@ CREATE TABLE IF NOT EXISTS personal_expense_undo (
  removed_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS personal_undo_owner_time ON personal_expense_undo(owner_id,removed_at DESC);
+ALTER TABLE expenses ADD COLUMN IF NOT EXISTS paisa_category text;
+ALTER TABLE shared_expenses ADD COLUMN IF NOT EXISTS paisa_category text;
+ALTER TABLE personal_expense_undo ADD COLUMN IF NOT EXISTS paisa_category text;
+ALTER TABLE group_expense_undo ADD COLUMN IF NOT EXISTS paisa_category text;

@@ -242,8 +242,12 @@ test('migration keeps a prior undo token usable without overwriting it on the ne
   await legacy.exec(sql.split('-- Preserve existing undo rows')[0].replace('PRIMARY KEY(token)','PRIMARY KEY(circle_id,author)'))
   const a=circles(legacy,'old-user')
   const {circle_id:g}=await a.create('Legacy','Me')
-  await a.unshare(g,(await a.share(g,data)).id)
-  const [old]=await a.undoOptions()
+  const shared=await a.share(g,data)
+  const {rows:[old]}=await legacy.query(`WITH removed AS (
+   DELETE FROM shared_expenses WHERE id=$1 RETURNING *
+  ) INSERT INTO group_expense_undo(circle_id,author,expense_id,nickname,purpose,amount,posted,review,source_expense_id)
+    SELECT circle_id,author,id,nickname,purpose,amount,posted,review,source_expense_id FROM removed
+    RETURNING token,expense_id AS expense`,[shared.id])
   await legacy.exec(sql)
   await a.unshare(g,(await a.share(g,data)).id)
   assert.equal((await a.undoOptions()).length,2)
@@ -359,7 +363,7 @@ test('a confirmed reminder only records one private expense for the due occurren
 })
 
 test('Paisa workspace context and confirmed writes stay within the signed-in account',async ()=>{
- const {workspaceContext,expenseDraft,saveWorkspaceExpense}=await import('../lib/paisa-workspaces.mjs')
+ const {workspaceContext,expenseDraft,saveWorkspaceExpense,askWorkspaces}=await import('../lib/paisa-workspaces.mjs')
  const owner='paisa-workspace-qa', outsider='paisa-workspace-outsider'
  const mine=ledger(db,owner), myGroups=circles(db,owner)
  const [{id:budget}]=await mine.saveBudget({name:'Vishal Personal',amount:'5000',icon:'wallet'})
@@ -374,29 +378,67 @@ test('Paisa workspace context and confirmed writes stay within the signed-in acc
  assert.equal(context.expenses.length,1)
  assert.equal(context.expenses[0].category,'Vishal Personal')
  assert.equal(context.expenses[0].title,'Pav Bhaji')
- const command={workspace_name:'विशाल',title:'Zomato',amount:400,category:'Food & Drinks',paid_by:'You'}
- const {draft}=expenseDraft(command,context.workspaces)
+ const command={workspace_name:'विशाल',title:'Zomato',amount:400,category:'Food & Dining'}
+ const {draft}=await askWorkspaces(context,'Add Zomato 400 in Vishal','',true,{
+  models:{generateContent:async ({config})=>{
+   assert.match(config.systemInstruction,/Pav Bhaji/)
+   assert.ok(config.systemInstruction.includes(context.today))
+   const [tool]=config.tools[0].functionDeclarations
+   assert.equal(tool.name,'add_expense')
+   assert.equal(tool.parameters.required.includes('paid_by_name'),false)
+   assert.ok(tool.parameters.properties.category.enum.includes('Travel & Cab'))
+   return {functionCalls:[{name:'add_expense',args:{...command,workspace_name:'Car'}}]}
+  }},
+ })
  assert.equal(draft.group,group)
  assert.equal((await myGroups.feed(group)).length,0)
  assert.ok(expenseDraft({...command,workspace_name:'Excluded'},context.workspaces).error)
- assert.ok(expenseDraft({...command,paid_by:'Someone else'},context.workspaces).error)
+ assert.ok(expenseDraft({...command,paid_by_name:'Someone else'},context.workspaces).error)
  await assert.rejects(saveWorkspaceExpense(db,owner,{...draft,group:hidden}))
  const saved=await saveWorkspaceExpense(db,owner,draft)
  assert.equal(saved.groupName,'Vishal')
  assert.equal((await myGroups.feed(other)).length,0)
  const updated=await workspaceContext(db,owner)
  assert.equal(updated.expenses.find(e=>e.group_id===group).title,'Zomato')
+ assert.equal((await mine.expenses()).length,1)
+ const named=await workspaceContext(db,owner,{name:'Vishal',aliases:['vishal_qa']})
+ assert.equal(named.expenses.find(e=>e.title==='Pav Bhaji').workspace_name,'Vishal')
+ assert.ok(expenseDraft(command,named.workspaces).error)
+ const personal=expenseDraft({...command,workspace_name:'',title:'Personal lunch'},named.workspaces).draft
+ assert.equal(personal.group,null)
+ assert.equal(personal.budget,budget)
+ const savedPersonal=await saveWorkspaceExpense(db,owner,personal)
+ assert.equal(savedPersonal.budget,'Vishal Personal')
+ await mine.removeExpense(savedPersonal.id)
+ const [deletedPersonal]=await mine.personalBin()
+ await mine.restorePersonal(deletedPersonal.token,budget)
+ const [zomato]=await myGroups.feed(group)
+ await myGroups.unshare(group,zomato.id)
+ const [deletedGroup]=await myGroups.undoOptions()
+ await myGroups.restore(group,deletedGroup.token)
+ assert.equal((await myGroups.feed(group))[0].paisa_category,'Food & Dining')
+ assert.equal((await workspaceContext(db,owner)).expenses.find(e=>e.title==='Personal lunch').category,'Food & Dining')
+ await assert.rejects(saveWorkspaceExpense(db,outsider,personal))
+ const batch=Array.from({length:48},(_,i)=>i)
+ await db.query(`INSERT INTO expenses ("budgetId",name,amount,"createdAt")
+  SELECT $1,'Historical #'||i,100,'2020-01-01T12:00:00Z' FROM unnest($2::int[]) i`,[budget,batch])
+ const latest=await workspaceContext(db,owner)
+ assert.equal(latest.expenses.length,50)
+ assert.ok(latest.expenses.some(e=>e.group_id===group))
+ assert.ok(latest.expenses.some(e=>e.title==='Pav Bhaji'))
+ assert.match(latest.today,/^\d{4}-\d{2}-\d{2}$/)
+
  const noBudget='paisa-workspace-no-budget'
  const {circle_id:standalone}=await circles(db,noBudget).create('Roommates','QA')
  const groupContext=await workspaceContext(db,noBudget)
  const groupDraft=expenseDraft({...command,workspace_name:'Roommates'},groupContext.workspaces).draft
  assert.equal(groupDraft.groupOnly,true)
  assert.equal((await saveWorkspaceExpense(db,noBudget,groupDraft)).groupName,'Roommates')
- assert.equal((await workspaceContext(db,noBudget)).expenses.find(e=>e.group_id===standalone).category,'Food & Drinks')
+ assert.equal((await workspaceContext(db,noBudget)).expenses.find(e=>e.group_id===standalone).category,'Food & Dining')
  const {invite}=await circles(db,noBudget).invite(standalone)
  await circles(db,outsider).join(invite,'Friend QA')
  const joined=await workspaceContext(db,noBudget)
- const paidByFriend=expenseDraft({...command,workspace_name:'Roommates',paid_by:'Friend QA'},joined.workspaces).draft
+ const paidByFriend=expenseDraft({...command,workspace_name:'Roommates',paid_by_name:'Friend QA'},joined.workspaces).draft
  await saveWorkspaceExpense(db,noBudget,{...paidByFriend,name:'Shared cab'})
  const cab=(await workspaceContext(db,noBudget)).expenses.find(e=>e.title==='Shared cab')
  assert.equal(cab.paid_by,'Friend QA')
