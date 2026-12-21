@@ -16,11 +16,15 @@ import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidat
 import {Mic,PhoneOff} from 'lucide-react'
 import {mixedDecision,orderedTurns} from '@/lib/live-input.mjs'
 import {connectLive} from './geminiLive'
+import {askLedger} from '@/app/assistant'
+import {spendingQuestion} from '@/lib/paisa-questions.mjs'
 import {converse} from '@/app/voice'
 import {accountView} from '@/app/mobile'
 import {cash,today,total} from '@/lib/paisa.mjs'
 
 async function answer(q,session,hi){
+ const exact=await askLedger(q)
+ if(exact)return {text:exact,privateAnswer:true}
  const data=(await accountView()).state
  if(session.ended)return
  const all=data.records.filter(r=>r.mode===1&&r.payer==='You')
@@ -248,9 +252,9 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     if(await expense(s,final))return
     const result=await answer(final,s,hi)
     if(s.ended)return
-    const {text,local}=result
+    const {text,local,privateAnswer}=result
     fallback(!!local);say(text)
-    s.history=(s.history+'\nYou: '+final+'\nPaisa: '+text).slice(-2300)
+    if(!privateAnswer)s.history=(s.history+'\nYou: '+final+'\nPaisa: '+text).slice(-2300)
     status('speaking')
     talk(text,hi?'hi-IN':'en-IN',ok=>{
      if(s.ended)return
@@ -264,7 +268,14 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  function start(browserOnly=false){
   stop();warn('');show('');say('');fallback(false)
   const s={ended:false,silence:0,history:''}
-  s.enqueue=orderedTurns((q,action,seen)=>expense(s,q,action,seen),()=>{if(!s.ended)end('Voice interrupted. Check Transactions.')})
+  s.enqueue=orderedTurns(async(q,action,seen)=>{
+   if(await expense(s,q,action,seen))return true
+   if(!action&&!seen&&!s.draft&&!s.saving&&spendingQuestion(q)){
+    const response=await askLedger(q)
+    if(response){promptReview(s,response);return true}
+   }
+   return false
+  },()=>{if(!s.ended)end('Voice interrupted. Check Transactions.')})
   current.current=s;setRunning(true)
   function backup(reason){
    if(s.ended)return
@@ -288,7 +299,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
      if(s.prompting){stop();s.prompting=false;listening()}
      show(q)
     },reply:say,end,fail:backup,
-    reviewing:q=>!!s.draft||s.saving||reminderIntent(q)||undoIntent(q)||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
+    reviewing:q=>!!s.draft||s.saving||spendingQuestion(q)||reminderIntent(q)||undoIntent(q)||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),speaking:on=>{
     if(s.ended||s.prompting)return

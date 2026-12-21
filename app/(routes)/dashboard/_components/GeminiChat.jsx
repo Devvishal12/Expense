@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {Sparkles,Send} from 'lucide-react'
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
+import {askLedger} from '@/app/assistant'
+import {spendingQuestion} from '@/lib/paisa-questions.mjs'
 import {snapshot,options,promptFor} from '@/lib/nano.mjs'
 
 export default function GeminiChat(props){
@@ -42,6 +44,18 @@ function Chat({view,budgets,range}){
     setError('')
     setBusy(status==='available'?'Thinking…':'Preparing Gemini Nano…')
     try{
+      if(spendingQuestion(question)){
+        const answer=await askLedger(question)
+        if(answer&&!signal.aborted){
+          setHistory(old=>[...old,{question,answer}])
+          setDraft('')
+        }
+        return
+      }
+      if(!globalThis.LanguageModel||status==='unavailable'){
+        setError('On-device Gemini is unavailable. You can still ask about your saved expenses and budgets.')
+        return
+      }
       session=await LanguageModel.create({...options,signal,monitor(m){
         m.addEventListener('downloadprogress',e=>setBusy('Downloading model · '+Math.round(e.loaded*100)+'%'))
       }})
@@ -80,6 +94,7 @@ function Chat({view,budgets,range}){
     </>:<>
       <small>Gemini Nano runs on this device. Includes period totals and up to 50 recent entries. English works best. Verify answers in Analytics. Closing clears chat.</small>
       {status!=='available'&&<p className="text-sm">Sending starts a model download of several GB. Use Wi-Fi.</p>}
+    </>}
       <div role="log" className="max-h-[36dvh] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed">
         {history.map(({question,answer},i)=><div key={i}>
           <p className="ml-8 rounded-xl bg-blue-500/15 p-3">{question}</p>
@@ -93,7 +108,6 @@ function Chat({view,budgets,range}){
       </form>
       {busy?<button onClick={()=>active.current?.abort()}>Cancel</button>:
         history.length>0&&<button onClick={()=>{setHistory([]);setError('')}}>Clear chat</button>}
-    </>}
     {error&&<p role="alert">{error}</p>}
   </DialogContent>
 }

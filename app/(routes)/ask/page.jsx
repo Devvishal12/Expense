@@ -4,8 +4,11 @@ import {useEffect,useRef,useState} from 'react'
 import Buddy from './Buddy'
 import {Mic,ArrowRight,Sparkles} from 'lucide-react'
 import {usePaisa} from '../dashboard/_components/Paisa'
+import Link from 'next/link'
 import {usePathname} from 'next/navigation'
 import {reply} from '@/lib/paisa.mjs'
+import {askLedger} from '@/app/assistant'
+import {spendingQuestion} from '@/lib/paisa-questions.mjs'
 import {options} from '@/lib/nano.mjs'
 export default function Ask(){
  const {state,save,data,hi,busy:saving}=usePaisa(), notes=state.notes||[]
@@ -15,6 +18,14 @@ export default function Ask(){
  async function send(q,summary=false){
  if(!q.trim()||busy||!data)return
  type('');wait(true)
+ if(!summary&&spendingQuestion(q)){
+  try{
+   const result=await askLedger(q,scope)
+   log(h=>[...h,[q,result??'Try asking about an expense, budget, group, goal, reminder or note.']])
+  }catch{log(h=>[...h,[q,'Could not load your latest ledger. Try again.']])}
+  finally{wait(false)}
+  return
+ }
  const group=data.groups.find(g=>g.id===scope)
  const context=group?group.items:data.records.filter(r=>r.mode===1&&r.payer==='You')
  let answer=summary?['Goal','Idea','Bill'].map(t=>[t,notes.filter(n=>n.tag===t)]).filter(([,a])=>a.length).map(([t,a])=>t+' ('+a.length+'): '+a.map(n=>n.title+' — '+n.body.split(/[.!?\n]/)[0]).join('; ')).join('\n'):reply(q,data,state.limits||{},scope)
@@ -40,7 +51,7 @@ export default function Ask(){
  {history.map(([q,a],i)=><div key={i}><p className="bubble mine">{q}</p><div className="bubble">{a}<Listen answer={a}/></div></div>)}{busy&&'Thinking…'}</div>
  <div className="row">{['Cut my food bill','Weekly report','Can I afford ₹3,000?'].map(q=><button className="tag" key={q} disabled={!data||busy} onClick={()=>send(q)}>{q}</button>)}</div>
  <form className="row field" onSubmit={e=>{e.preventDefault();send(question)}}><input className="flex-1" aria-label="Ask Paisa" maxLength={450} placeholder="Ask anything…" value={question} onChange={e=>type(e.target.value)}/><button type="button" aria-label="Voice input" onClick={speak}><Mic size={19}/></button><button className="press lav" aria-label="Send" disabled={!data||busy}><ArrowRight size={18}/></button></form>
- <small>Local spending calculations · Gemini Nano when available</small></section>
+ <small>Spending answers use your latest saved records · Gemini Nano when available</small><Link href="/dashboard/transactions" className="tag w-fit">Open personal transactions</Link></section>
  <section className="stack" style={{order:notesFirst?-1:0}}><div className="row"><h2 className="headline mr-auto">Money notes</h2>
  <button className="tag" disabled={!notes.length||busy||!data} onClick={()=>send('Summarise my notes',true)}><Sparkles size={15}/>Summarise</button>
  <button className="press black" onClick={()=>set({title:'',body:'',tag:'Goal'})}>New note</button></div>
