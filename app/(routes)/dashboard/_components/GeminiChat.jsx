@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Sparkles,Send} from 'lucide-react'
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
 import {askLedger} from '@/app/assistant'
-import {spendingQuestion} from '@/lib/paisa-questions.mjs'
+import {ledgerQuestion} from '@/lib/paisa-questions.mjs'
 import {snapshot,options,promptFor} from '@/lib/nano.mjs'
 
 export default function GeminiChat(props){
@@ -25,7 +25,7 @@ function Chat({view,budgets,range}){
   const [busy,setBusy]=useState('')
   const [error,setError]=useState('')
   const [copied,setCopied]=useState(false)
-  const active=useRef(null), end=useRef(null)
+  const active=useRef(null), end=useRef(null), lastLedger=useRef('')
   const {overview,details}=snapshot(view,budgets,range)
   useEffect(()=>{
     globalThis.LanguageModel?.availability(options).then(setStatus).catch(()=>setStatus('unavailable'))
@@ -44,9 +44,11 @@ function Chat({view,budgets,range}){
     setError('')
     setBusy(status==='available'?'Thinking…':'Preparing Gemini Nano…')
     try{
-      if(spendingQuestion(question)){
-        const answer=await askLedger(question)
+      const intent=ledgerQuestion(question,lastLedger.current)
+      if(intent){
+        const answer=await askLedger(question,0,lastLedger.current)
         if(answer&&!signal.aborted){
+          if(!intent.missingContext)lastLedger.current=intent.question
           setHistory(old=>[...old,{question,answer}])
           setDraft('')
         }
@@ -107,7 +109,7 @@ function Chat({view,budgets,range}){
         <button aria-label="Send to Gemini" disabled={!!busy||!draft.trim()}><Send size={17}/></button>
       </form>
       {busy?<button onClick={()=>active.current?.abort()}>Cancel</button>:
-        history.length>0&&<button onClick={()=>{setHistory([]);setError('')}}>Clear chat</button>}
+        history.length>0&&<button onClick={()=>{lastLedger.current='';setHistory([]);setError('')}}>Clear chat</button>}
     {error&&<p role="alert">{error}</p>}
   </DialogContent>
 }

@@ -17,13 +17,21 @@ import {Mic,PhoneOff} from 'lucide-react'
 import {mixedDecision,orderedTurns} from '@/lib/live-input.mjs'
 import {connectLive} from './geminiLive'
 import {askLedger} from '@/app/assistant'
-import {spendingQuestion} from '@/lib/paisa-questions.mjs'
+import {ledgerQuestion,readFeature} from '@/lib/paisa-questions.mjs'
 import {converse} from '@/app/voice'
 import {accountView} from '@/app/mobile'
 import {cash,today,total} from '@/lib/paisa.mjs'
 
+async function groundedAnswer(q,session){
+ const intent=ledgerQuestion(q,session.lastLedger)
+ if(!intent)return null
+ const exact=await askLedger(q,0,session.lastLedger)
+ if(exact&&!session.ended&&!intent.missingContext)session.lastLedger=intent.question
+ return exact
+}
+
 async function answer(q,session,hi){
- const exact=await askLedger(q)
+ const exact=await groundedAnswer(q,session)
  if(exact)return {text:exact,privateAnswer:true}
  const data=(await accountView()).state
  if(session.ended)return
@@ -249,7 +257,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    if(/^(stop|end call|goodbye|bye|बस|रुक जाओ|बंद करो)[.!।]?$/i.test(final))return end()
    status(hi?'सोच रही हूँ…':'Thinking…')
    try{
-    if(await expense(s,final))return
+    if((s.draft||!readFeature(final))&&await expense(s,final))return
     const result=await answer(final,s,hi)
     if(s.ended)return
     const {text,local,privateAnswer}=result
@@ -267,11 +275,11 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  }
  function start(browserOnly=false){
   stop();warn('');show('');say('');fallback(false)
-  const s={ended:false,silence:0,history:''}
+  const s={ended:false,silence:0,history:'',lastLedger:''}
   s.enqueue=orderedTurns(async(q,action,seen)=>{
-   if(await expense(s,q,action,seen))return true
-   if(!action&&!seen&&!s.draft&&!s.saving&&spendingQuestion(q)){
-    const response=await askLedger(q)
+   if((action||seen||s.draft||!readFeature(q))&&await expense(s,q,action,seen))return true
+   if(!action&&!seen&&!s.draft&&!s.saving&&ledgerQuestion(q,s.lastLedger)){
+    const response=await groundedAnswer(q,s)
     if(response){promptReview(s,response);return true}
    }
    return false
@@ -299,7 +307,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
      if(s.prompting){stop();s.prompting=false;listening()}
      show(q)
     },reply:say,end,fail:backup,
-    reviewing:q=>!!s.draft||s.saving||spendingQuestion(q)||reminderIntent(q)||undoIntent(q)||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
+    reviewing:q=>!!s.draft||s.saving||!!ledgerQuestion(q,s.lastLedger)||reminderIntent(q)||undoIntent(q)||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)||editIntent(q)||!!purchase(q),
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),speaking:on=>{
     if(s.ended||s.prompting)return

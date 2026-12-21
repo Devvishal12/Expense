@@ -8,19 +8,21 @@ import Link from 'next/link'
 import {usePathname} from 'next/navigation'
 import {reply} from '@/lib/paisa.mjs'
 import {askLedger} from '@/app/assistant'
-import {spendingQuestion} from '@/lib/paisa-questions.mjs'
+import {ledgerQuestion} from '@/lib/paisa-questions.mjs'
 import {options} from '@/lib/nano.mjs'
 export default function Ask(){
  const {state,save,data,hi,busy:saving}=usePaisa(), notes=state.notes||[]
  const [history,log]=useState([]),[question,type]=useState(''),[scope,choose]=useState(0),[edit,set]=useState(null),[busy,wait]=useState(false)
- const ref=useRef(null),notesFirst=usePathname()==='/notes'
+ const lastLedger=useRef(''),ref=useRef(null),notesFirst=usePathname()==='/notes'
  useEffect(()=>{if(ref.current)ref.current.scrollTop=ref.current.scrollHeight},[history,busy])
  async function send(q,summary=false){
  if(!q.trim()||busy||!data)return
  type('');wait(true)
- if(!summary&&spendingQuestion(q)){
+ const intent=!summary&&ledgerQuestion(q,lastLedger.current)
+ if(intent){
   try{
-   const result=await askLedger(q,scope)
+   const result=await askLedger(q,scope,lastLedger.current)
+   if(result&&!intent.missingContext)lastLedger.current=intent.question
    log(h=>[...h,[q,result??'Try asking about an expense, budget, group, goal, reminder or note.']])
   }catch{log(h=>[...h,[q,'Could not load your latest ledger. Try again.']])}
   finally{wait(false)}
@@ -45,7 +47,7 @@ export default function Ask(){
  }
  return <main className="duo">
  <section className="tile conversation">
- <div className="row"><strong className="mr-auto">✦ Ask Paisa</strong><VoiceLauncher/><select aria-label="Spending scope" className="tag" value={scope} onChange={e=>choose(+e.target.value)}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
+ <div className="row"><strong className="mr-auto">✦ Ask Paisa</strong><VoiceLauncher/><select disabled={busy} aria-label="Spending scope" className="tag" value={scope} onChange={e=>{lastLedger.current='';choose(+e.target.value)}}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
  <Buddy compact={history.length>0} busy={busy} suggest={q=>{type(q);ref.current.closest('section').querySelector('form input').focus()}}/>
  <div className="messages" role="log" ref={ref}>
  {history.map(([q,a],i)=><div key={i}><p className="bubble mine">{q}</p><div className="bubble">{a}<Listen answer={a}/></div></div>)}{busy&&'Thinking…'}</div>

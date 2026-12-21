@@ -34,10 +34,11 @@ export async function ask(question,period,day){
   return {fallback,tip:tips[scenario]?.[language]}
 }
 
-export async function askLedger(question,scope=0){
+export async function askLedger(question,scope=0,previous=''){
  const {userId}=await auth()
  if(!userId)throw Error('Sign in required')
  if(typeof question!=='string'||!question.trim()||question.length>600||
-    !Number.isSafeInteger(scope)||scope<0||scope>2147483647)return null
- return ledgerAnswer(database(),userId,question,scope)
+    !Number.isSafeInteger(scope)||scope<0||scope>2147483647||
+    typeof previous!=='string'||previous.length>600)return null
+ return ledgerAnswer(database(),userId,question,scope,previous)
 }

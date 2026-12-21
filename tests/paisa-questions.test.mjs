@@ -49,12 +49,42 @@ test('server reads fresh personal and group rows only within the signed-in accou
   await db.exec(`INSERT INTO budgets (id,name,amount,"createdBy") VALUES (1,'Food','1000','me'),(2,'Food','1000','other');
     INSERT INTO expenses (name,amount,"budgetId","createdAt") VALUES
     ('My lunch',105,1,'2026-06-16'),('Other lunch',999,2,'2026-06-16');
-    INSERT INTO circles(id,title,owner_id) VALUES (1,'Secret','other');
-    INSERT INTO circle_members (circle_id,member_id,nickname) VALUES (1,'other','Other');
-    INSERT INTO website_paisa(owner_id,payload) VALUES ('other','{"notes":[{"title":"Secret note"}]}');`)
+    INSERT INTO circles(id,title,owner_id) VALUES (1,'Secret','other'),(2,'Goa','me');
+    INSERT INTO circle_members (circle_id,member_id,nickname) VALUES (1,'other','Other'),(2,'me','Me'),(2,'qa','Rohan');
+    INSERT INTO invoice_links(owner_id,entries) VALUES ('me','[{}]'),('other','[{}]'),('other','[{}]');
+    INSERT INTO website_paisa(owner_id,payload) VALUES ('other','{"notes":[{"title":"Secret note"}]}'),
+       ('me','{"automation":{"threshold":80,"reminders":[]}}');
+    INSERT INTO shared_expenses(circle_id,author,nickname,purpose,amount,review)
+      VALUES (2,'me','Me','Dinner',100,'{"paidBy":[{"member":"Me","amount":100}],"splits":[{"member":"Me","owes":40},{"member":"Rohan","owes":60}],"splitType":"exact"}');`)
   assert.match(await ledgerAnswer(db,'me','How much did I spend?'),/₹105/)
   assert.doesNotMatch(await ledgerAnswer(db,'me','How much did I spend?'),/₹999/)
   assert.doesNotMatch(await ledgerAnswer(db,'me','Show my notes'),/Secret/)
   assert.equal(await ledgerAnswer(db,'me','Group spending',1),'This group is no longer available.')
+  assert.match(await ledgerAnswer(db,'me','Who is in Goa?'),/Goa.*Me.*Rohan/)
+  assert.match(await ledgerAnswer(db,'me','Who owes in Goa?'),/Rohan owes ₹60/)
+  assert.match(await ledgerAnswer(db,'me','Show my invoices'),/links: 1$/)
+  assert.match(await ledgerAnswer(db,'me','Show budget alerts'),/80%/)
+  assert.match(await ledgerAnswer(db,'me','Show recycle bin'),/No expenses/)
+  assert.doesNotMatch(await ledgerAnswer(db,'me','Who is in the Secret group?'),/Other/)
+  assert.match(await ledgerAnswer(db,'me','What did I spend it on?',0,'How much did I spend?'),/My lunch ₹105/)
  }finally{await db.close()}
+})
+
+test('a spoken follow-up keeps the earlier day and lists the expense names',()=>{
+ const sample={
+  labels:['Food','Travel'],limits:[],groups:[],
+  records:[
+   {name:'Chai',date:'2026-06-16',mode:1,payer:'You',cost:1400,cat:0},
+   {name:'Petrol',date:'2026-06-16',mode:1,payer:'You',cost:20000,cat:1},
+   {name:'Old lunch',date:'2026-06-15',mode:1,payer:'You',cost:35000,cat:0},
+  ],
+ }
+ const prior='आज मैंने कितने रुपये खर्च किए?'
+ assert.match(answerPaisa(prior,sample,{},0,now),/₹214/)
+ for(const q of ['और मैंने वो रुपये किस सेज में खर्च किए?', 'Aur woh paise kis cheez mein?', 'And what did I spend it on?']){
+  const response=answerPaisa(q,sample,{},0,now,prior)
+  assert.match(response,/₹214.*Travel ₹200.*Food ₹14.*Chai ₹14.*Petrol ₹200/)
+  assert.doesNotMatch(response,/Old lunch|₹564/)
+ }
+ assert.match(answerPaisa('और वो रुपये किस चीज़ में?',sample,{},0,now),/किस दिन/)
 })
