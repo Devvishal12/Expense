@@ -17,6 +17,7 @@ import {Mic,PhoneOff} from 'lucide-react'
 import {mixedDecision,orderedTurns} from '@/lib/live-input.mjs'
 import {connectLive} from './geminiLive'
 import {askLedger} from '@/app/assistant'
+import {speakPaisa} from '@/app/voice'
 import {ledgerQuestion,readFeature} from '@/lib/paisa-questions.mjs'
 import {today} from '@/lib/paisa.mjs'
 
@@ -31,8 +32,8 @@ async function groundedAnswer(q,session){
 function voiceHelp(q,hi){
  const hindi=hi||/[\u0900-\u097f]|\b(?:aaj|mera|kitna|kharch|batao)\b/i.test(q)
  return hindi
-  ?'सवाल थोड़ा साफ़ बताओ। जैसे आज के खर्चों की लिस्ट, मेरे ग्रुप के नाम, या गोवा ग्रुप में कौन-कौन है।'
-  :'Try asking “List today’s expenses”, “What are my group names?”, or “Who is in the Goa group?”'
+  ?'सवाल थोड़ा साफ़ बताओ। जैसे आज के खर्चों की लिस्ट, मेरे ग्रुप के नाम, या किसी ग्रुप का नाम लेकर पूछो उसमें कौन-कौन है।'
+  :'Try asking “List today’s expenses”, “What are my group names?”, or ask who is in a group by name.'
 }
 
 export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
@@ -43,7 +44,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  const [phase,status]=useState(''),[heard,show]=useState(''),[reply,say]=useState(''),[error,warn]=useState('')
  function end(reason=''){
   const s=current.current
-  if(s){s.ended=true;current.current=null;s.live?.close();animate(false);clearTimeout(s.timer);s.mic?.abort();stop()}
+  if(s){s.ended=true;current.current=null;s.live?.close();s.audio?.pause();animate(false);clearTimeout(s.timer);s.mic?.abort();stop()}
   display(null);setRunning(false);status('');warn(reason)
  }
  useEffect(()=>{
@@ -51,22 +52,49 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   document.addEventListener('visibilitychange',hide)
   return ()=>{document.removeEventListener('visibilitychange',hide);end()}
  },[])
- function promptReview(s,text){
+ async function promptReview(s,text){
   if(s.ended)return
   clearTimeout(s.timer)
   s.prompting=true
   s.live?.pause(true)
   animate(true)
   say(text);status('speaking')
-  talk(text,hi||/[\u0900-\u097f]/u.test(text)?'hi-IN':'en-IN',ok=>{
-   if(s.ended)return
+  const lang=hi||/[\u0900-\u097f]/u.test(text)?'hi-IN':'en-IN'
+  const turn=Symbol()
+  s.speechTurn=turn
+  const active=()=>!s.ended&&s.speechTurn===turn
+  function finish(ok){
+   if(!active())return
+   s.audio=null
    s.prompting=false
    s.live?.pause(false)
    animate(false)
    if(s.live)status(hi?'सुन रही हूँ…':'Listening…')
    else if(ok||s.draft)s.timer=setTimeout(()=>listen(s),350)
    else end('Voice unavailable.')
-  })
+  }
+  function browserVoice(){
+   if(!active())return
+   s.audio=null
+   if(s.live)routeTo('Gemini Live transcription · Browser voice fallback')
+   talk(text,lang,finish)
+  }
+  if(s.live){
+   const speech=await speakPaisa(text,lang).catch(()=>null)
+   if(!active())return
+   if(speech){
+    const audio=new Audio('data:'+speech.mime+';base64,'+speech.data)
+    s.audio=audio
+    audio.onended=()=>finish(true)
+    audio.onerror=()=>{if(s.audio===audio)browserVoice()}
+    try{
+     await audio.play()
+     if(active()&&s.audio===audio)routeTo('Gemini Live · Kore voice')
+     return
+    }catch{if(!active()||s.audio!==audio)return}
+   }
+  }
+  browserVoice()
  }
  function selectExpense(s,list,row){
   if(row.shared.some(id=>!list.groups.some(g=>g.id===id))){
@@ -211,7 +239,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  function act(choice){
   const s=current.current
   if(!s?.draft||s.saving||s.draft!==draft)return
-  clearTimeout(s.timer);stop();s.prompting=false
+  clearTimeout(s.timer);s.speechTurn=null;s.audio?.pause();s.audio=null;stop();s.prompting=false
   if(s.mic){s.mic.onend=s.mic.onerror=s.mic.onresult=null;s.mic.abort();s.mic=null}
   s.live?.discard()
   s.enqueue('',choice,s.draft)
@@ -268,7 +296,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   current.current=s;setRunning(true)
   function backup(reason){
    if(s.ended)return
-   s.live=null;animate(false);stop();s.prompting=false
+   s.live=null;s.speechTurn=null;s.audio?.pause();s.audio=null;animate(false);stop();s.prompting=false
    if(reason==='permission')return end('Allow microphone access to start.')
    if(reason==='quota'){
     s.liveWarning=hi?'Gemini Live का quota खत्म हो गया है।':'Gemini Live quota exceeded.'
@@ -280,7 +308,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    listen(s)
   }
   if(browserOnly||!window.AudioContext||!navigator.mediaDevices?.getUserMedia)return backup()
-  routeTo('Gemini Live transcription · Paisa voice')
+  routeTo('Gemini Live · Kore voice')
   status(hi?'जुड़ रही हूँ…':'Connecting…')
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
@@ -296,10 +324,10 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
  {running?<><small>{route}</small><strong role="status">{phase==='speaking'?(hi?'बोल रही हूँ…':'Speaking…'):phase}</strong>
  {heard&&<p>{heard}</p>}{reply&&<p>{reply}</p>}
  <ExpenseReview draft={draft} act={act} hi={hi}/>
- {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;stop();animate(false);s.live?.pause(false);if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return;clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
+ {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;s.speechTurn=null;s.audio?.pause();s.audio=null;stop();animate(false);s.live?.pause(false);if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return;clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
- <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved group split say “पिछला ग्रुप खर्च बदलो” or “Edit last expense”. Say “Undo” to review group expenses deleted in the last 30 days. Say “rent reminder review karo” to review a due reminder. Review prompts use your browser voice.</small>
- <small>Gemini Live transcribes your microphone. Paisa reads answers from your signed-in ledger using your browser’s voice. For splits, expense text and group member names go to Gemini. If Live is unavailable, try browser voice.</small>
+ <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved group split say “पिछला ग्रुप खर्च बदलो” or “Edit last expense”. Say “Undo” to review group expenses deleted in the last 30 days. Say “rent reminder review karo” to review a due reminder. </small>
+ <small>Gemini transcribes your microphone and reads Paisa’s reply aloud. The reply text is sent to Gemini for speech. For splits, expense text and group member names also go to Gemini. Browser voice is available as a fallback.</small>
  <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
  <button onClick={()=>start(true)}>Use browser voice</button></>}
  {error&&<small role="alert">{error}</small>}

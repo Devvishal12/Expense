@@ -21,3 +21,18 @@ test('Gemini audio boundaries do not dispatch a partial ledger question',()=>{
  assert.deepEqual(turns,['मैंने एक group बनाया है उस group का नाम क्या है?'])
  assert.doesNotMatch(JSON.stringify(liveSetup(true)),/Snapshot|allExpenses|read-only personal totals/)
 })
+
+test('Gemini speech uses the grounded script and returns playable PCM WAV',async()=>{
+ const {ttsRequest,ttsAudio}=await import('../lib/paisa-tts.mjs')
+ const payload=ttsRequest('Goa · ₹594.02', 'hi-IN')
+ assert.equal(payload.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,'Kore')
+ assert.match(payload.contents[0].parts[0].text,/Goa। ५९४ रुपये और २ पैसे/)
+ const pcm=Buffer.from([1,0,2,0])
+ const value=ttsAudio({candidates:[{content:{parts:[{inlineData:{mimeType:'audio/L16;codec=pcm;rate=24000',data:pcm.toString('base64')}}]}}]})
+ const wav=Buffer.from(value.data,'base64')
+ assert.equal(value.mime,'audio/wav')
+ assert.equal(wav.toString('ascii',0,4),'RIFF')
+ assert.equal(wav.readUInt32LE(24),24000)
+ assert.deepEqual(wav.subarray(44),pcm)
+ assert.equal(ttsAudio({}),null)
+})

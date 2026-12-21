@@ -21,3 +21,21 @@ export async function liveTicket(hi){
  const {name}=await response.json()
  return {token:name,model:setup.model}
 }
+
+// Gemini reads a short, already-computed answer. Ledger access stays in Paisa.
+export async function speakPaisa(text,lang){
+ const {userId}=await auth()
+ const key=process.env.GEMINI_API_KEY
+ if(!userId||!key||typeof text!=='string'||!text.trim()||text.length>1400||
+  !['hi-IN','en-IN'].includes(lang))return null
+ if(!await allowQuestion(database(),'speech:'+userId))return null
+ try{
+  const {ttsRequest,ttsAudio}=await import('@/lib/paisa-tts.mjs')
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',{
+   method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),cache:'no-store',
+   headers:{'Content-Type':'application/json','x-goog-api-key':key},
+   body:JSON.stringify(ttsRequest(text,lang)),
+  })
+  return response.ok?ttsAudio(await response.json()):null
+ }catch{return null}
+}
