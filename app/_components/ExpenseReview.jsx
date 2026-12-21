@@ -1,5 +1,5 @@
 import {previousSplit,changedSplit} from '@/lib/saved-split.mjs'
-import {edited,editReview} from '@/lib/voice-expense.mjs'
+import {edited,editReview,review} from '@/lib/voice-expense.mjs'
 import Link from 'next/link'
 export default function ExpenseReview({draft:d,act,hi}){
  if(!d)return null
@@ -79,6 +79,11 @@ export default function ExpenseReview({draft:d,act,hi}){
  {d.groups.map(g=><option key={g.id} value={g.id}>{g.title} · #{g.id}</option>)}</select>
  {d.unclear?<small>Repeat the new amount or group</small>:edited(d)&&<button onClick={()=>act('save')}>{hi?'बदलाव की पुष्टि करें':'Confirm changes'}</button>}
  <button onClick={()=>act('cancel')}>{hi?'रद्द करें':'Cancel edit'}</button></section>
+ if(d.groupOnly)return <section className="expenseReview">
+ <strong>{review(d,hi)}</strong>
+ {!d.unclear&&<button onClick={()=>act('save')}>Confirm &amp; save</button>}
+ <button onClick={()=>act('cancel')}>Cancel</button>
+ </section>
  return <section className="expenseReview">
  <strong>{d.name} · ₹{Number(d.amount)} · Today (IST)</strong>
  {!d.budgets.length?<Link href="/dashboard/budgets">Create a budget first →</Link>:<>

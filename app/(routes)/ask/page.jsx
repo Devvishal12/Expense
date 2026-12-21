@@ -7,23 +7,26 @@ import {usePaisa} from '../dashboard/_components/Paisa'
 import Link from 'next/link'
 import {usePathname} from 'next/navigation'
 import {reply} from '@/lib/paisa.mjs'
-import {askLedger} from '@/app/assistant'
-import {ledgerQuestion} from '@/lib/paisa-questions.mjs'
+import {workspaceReply} from '@/app/assistant'
+import PaisaWorkspaceReview from '@/app/_components/PaisaWorkspaceReview'
 import {options} from '@/lib/nano.mjs'
 export default function Ask(){
  const {state,save,data,hi,busy:saving}=usePaisa(), notes=state.notes||[]
  const [history,log]=useState([]),[question,type]=useState(''),[scope,choose]=useState(0),[edit,set]=useState(null),[busy,wait]=useState(false)
+ const [review,setReview]=useState(null)
  const lastLedger=useRef(''),ref=useRef(null),notesFirst=usePathname()==='/notes'
  useEffect(()=>{if(ref.current)ref.current.scrollTop=ref.current.scrollHeight},[history,busy])
  async function send(q,summary=false){
- if(!q.trim()||busy||!data)return
+ if(!q.trim()||busy||review||!data)return
  type('');wait(true)
- const intent=!summary&&ledgerQuestion(q,lastLedger.current)
- if(intent){
+ if(!summary){
   try{
-   const result=await askLedger(q,scope,lastLedger.current)
-   if(result&&!intent.missingContext)lastLedger.current=intent.question
-   log(h=>[...h,[q,result??'Try asking about an expense, budget, group, goal, reminder or note.']])
+   const result=await workspaceReply(q,scope,lastLedger.current)
+   if(result?.draft){setReview(result.draft);log(h=>[...h,[q,'Review the expense below before saving.']])}
+   else{
+    if(result?.answer)lastLedger.current=q
+    log(h=>[...h,[q,result?.answer??result?.error??'Could not load your latest ledger. Try again.']])
+   }
   }catch{log(h=>[...h,[q,'Could not load your latest ledger. Try again.']])}
   finally{wait(false)}
   return
@@ -51,9 +54,10 @@ export default function Ask(){
  <Buddy compact={history.length>0} busy={busy} suggest={q=>{type(q);ref.current.closest('section').querySelector('form input').focus()}}/>
  <div className="messages" role="log" ref={ref}>
  {history.map(([q,a],i)=><div key={i}><p className="bubble mine">{q}</p><div className="bubble">{a}<Listen answer={a}/></div></div>)}{busy&&'Thinking…'}</div>
- <div className="row">{['Cut my food bill','Weekly report','Can I afford ₹3,000?'].map(q=><button className="tag" key={q} disabled={!data||busy} onClick={()=>send(q)}>{q}</button>)}</div>
- <form className="row field" onSubmit={e=>{e.preventDefault();send(question)}}><input className="flex-1" aria-label="Ask Paisa" maxLength={450} placeholder="Ask anything…" value={question} onChange={e=>type(e.target.value)}/><button type="button" aria-label="Voice input" onClick={speak}><Mic size={19}/></button><button className="press lav" aria-label="Send" disabled={!data||busy}><ArrowRight size={18}/></button></form>
- <small>Spending answers use your latest saved records · Gemini Nano when available</small><Link href="/dashboard/transactions" className="tag w-fit">Open personal transactions</Link></section>
+ {review&&<PaisaWorkspaceReview draft={review} onDone={answer=>{setReview(null);log(h=>[...h,['Expense review',answer]])}}/>}
+ <div className="row">{['Cut my food bill','Weekly report','Can I afford ₹3,000?'].map(q=><button className="tag" key={q} disabled={!data||busy||!!review} onClick={()=>send(q)}>{q}</button>)}</div>
+ <form className="row field" onSubmit={e=>{e.preventDefault();send(question)}}><input className="flex-1" aria-label="Ask Paisa" maxLength={450} placeholder="Ask anything…" value={question} onChange={e=>type(e.target.value)}/><button type="button" aria-label="Voice input" onClick={speak}><Mic size={19}/></button><button className="press lav" aria-label="Send" disabled={!data||busy||!!review}><ArrowRight size={18}/></button></form>
+ <small>For Gemini replies, recent expenses and workspace names and members are sent to Google.</small><Link href="/dashboard/transactions" className="tag w-fit">Open personal transactions</Link></section>
  <section className="stack" style={{order:notesFirst?-1:0}}><div className="row"><h2 className="headline mr-auto">Money notes</h2>
  <button className="tag" disabled={!notes.length||busy||!data} onClick={()=>send('Summarise my notes',true)}><Sparkles size={15}/>Summarise</button>
  <button className="press black" onClick={()=>set({title:'',body:'',tag:'Goal'})}>New note</button></div>

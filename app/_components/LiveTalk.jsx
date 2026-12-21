@@ -12,21 +12,20 @@ import {savedSplitIntent} from '@/lib/saved-split.mjs'
 import {splitIntent} from '@/lib/voice-split.mjs'
 import {voiceSplit} from './voiceSplit'
 import ExpenseReview from './ExpenseReview'
-import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean,newExpenseIntent,requestedGroup,expenseLocationQuestion,locatedExpense,expenseReceipt} from '@/lib/voice-expense.mjs'
+import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean,newExpenseIntent,requestedGroup,expenseLocationQuestion,locatedExpense,expenseReceipt,explicitWorkspaceAdd,workspaceLookup} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
 import {mixedDecision,orderedTurns} from '@/lib/live-input.mjs'
 import {connectLive} from './geminiLive'
-import {askLedger} from '@/app/assistant'
+import {workspaceReply,confirmWorkspaceExpense} from '@/app/assistant'
 import {speakPaisa} from '@/app/voice'
 import {ledgerQuestion,readFeature} from '@/lib/paisa-questions.mjs'
 import {today} from '@/lib/paisa.mjs'
 
 async function groundedAnswer(q,session){
  const intent=ledgerQuestion(q,session.lastLedger)
- if(!intent)return null
- const exact=await askLedger(q,0,session.lastLedger)
- if(exact&&!session.ended&&!intent.missingContext)session.lastLedger=intent.question
- return exact
+ const result=await workspaceReply(q,0,session.lastLedger)
+ if(result?.answer&&!session.ended&&!intent?.missingContext)session.lastLedger=intent?.question??q
+ return result?.answer??result?.error
 }
 
 function voiceHelp(q,hi){
@@ -76,7 +75,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   function browserVoice(){
    if(!active())return
    s.audio=null
-   if(s.live)routeTo('Gemini Live transcription · Browser voice fallback')
+   if(s.live)routeTo('Gemini Live transcription · Gemini speech unavailable · Browser voice')
    talk(text,lang,finish)
   }
   if(s.live){
@@ -130,6 +129,10 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   const [rows,groups]=await api.voiceReviewData()
   if(s.ended)return true
   const {row,ambiguous}=locatedExpense(q,rows,s.lastSavedExpenseId)
+  if(!row&&!ambiguous){
+   const result=await workspaceReply(q,0,s.lastLedger)
+   if(!s.ended&&result?.answer){promptReview(s,result.answer);return true}
+  }
   promptReview(s,row?expenseReceipt(row,groups,hi):ambiguous?
    (hi?'इस रकम के कई खर्च मिले। खर्च का नाम भी बताइए।':'Several expenses match that amount. Tell me its name too.'):
    (hi?'वह खर्च नहीं मिला। नाम और रकम बताइए।':'I could not find that expense. Tell me its name and amount.'))
@@ -172,6 +175,25 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    }
    promptReview(s,hi?'दो बातें साथ सुनाई दीं। कुछ सेव नहीं हुआ। एक बार में एक बदलाव बताइए, फिर अलग से पुष्टि करें।':'I heard multiple commands. Nothing saved. Repeat one change, then confirm separately.')
    return true
+  }
+  if(!action&&explicitWorkspaceAdd(q)&&!mixedDecision(q)){
+   s.draft=null
+   display(null)
+   s.saving=true
+   try{
+    const [result,groups]=await Promise.all([workspaceReply(q),api.destinations()])
+    if(s.ended)return true
+    if(result?.draft){
+     s.draft={...result.draft,groups,date:today(),budget:result.draft.groupOnly?-1:result.draft.budget}
+     display(s.draft)
+     promptReview(s,review(s.draft,hi))
+    }else if(!purchase(q)||!result?.unavailable||/paid by|भुगतान|ने दिया/i.test(q)){
+     promptReview(s,result?.error??result?.answer??'Tell me the expense title, amount and workspace.')
+     return true
+    }
+    if(result?.draft)return true
+   }catch{promptReview(s,'Could not prepare the expense. Nothing was saved.');return true}
+   finally{s.saving=false}
   }
   if(!action&&newExpenseIntent(q)){
    s.draft=null
@@ -221,6 +243,14 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     s.saving=true;s.draft=null;display(null)
     status(hi?'सेव हो रहा है…':'Saving…')
     try{
+     if(d.groupOnly){
+      const row=await confirmWorkspaceExpense(d)
+      window.dispatchEvent(new Event('ledger-refresh'))
+      router.refresh()
+      promptReview(s,hi?`${row.name}, ₹${Number(row.amount)}, ${row.groupName} में सेव हुआ।`:
+       `Saved ${row.name}, ₹${Number(row.amount)}, in ${row.groupName}.`)
+      return true
+     }
      let id=d.original?.id
      if(d.original){
       await api.editSavedExpense(d.original,d.amount,d.group)
@@ -249,10 +279,16 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     promptReview(s,hi?'बदलाव समझ नहीं आया। सिर्फ सही रकम, बजट या ग्रुप का नाम फिर से बोलें।':'Please repeat just the correct amount, budget or group name. Nothing saved.')
     return true
    }
-   if(typeof choice==='object')s.draft={...d,...choice,unclear:false}
+   if(typeof choice==='object'){
+    if(d.groupOnly&&choice.group===null){
+     promptReview(s,hi?'निजी खर्च के लिए पहले बजट बनाएँ।':'Create a personal budget before saving privately.')
+     return true
+    }
+    s.draft={...d,...choice,unclear:false}
+   }
   }
   display(s.draft)
-  promptReview(s,s.draft.original?editReview(s.draft,hi):!s.draft.budgets.length?(hi?'पहले एक बजट बनाइए।':'Create a budget first.'):review(s.draft,hi))
+  promptReview(s,s.draft.original?editReview(s.draft,hi):!s.draft.budgets.length&&!s.draft.groupOnly?(hi?'पहले एक बजट बनाइए।':'Create a budget first.'):review(s.draft,hi))
   return true
  }
  function act(choice){
@@ -293,7 +329,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    status(hi?'सोच रही हूँ…':'Thinking…')
    try{
     if(expenseLocationQuestion(final)){await locate(s,final);return}
-    if(!readFeature(final)&&await expense(s,final))return
+    if(!readFeature(final)&&!workspaceLookup(final)&&await expense(s,final))return
     const text=await groundedAnswer(final,s)
     if(!s.ended)promptReview(s,text??voiceHelp(final,hi))
    }catch{if(!s.ended)end('Connection interrupted. Start again.')}
@@ -306,7 +342,7 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   s.enqueue=orderedTurns(async(q,action,seen)=>{
    if(!seen&&!s.draft&&/^(stop|end call|goodbye|bye|बस|रुक जाओ|बंद करो)[.!।]?$/i.test(q))return end()
    if(!action&&expenseLocationQuestion(q))return locate(s,q)
-   const feature=!action&&readFeature(q)
+   const feature=!action&&(readFeature(q)||workspaceLookup(q))
    if(!feature&&await expense(s,q,action,seen))return true
    if(!action&&!s.saving&&(feature||!seen&&!s.draft)){
     status(hi?'सोच रही हूँ…':'Thinking…')
@@ -335,7 +371,16 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
    s.live=connectLive(hi,{
-    ready:()=>{listening();prepareReview(s)},
+    ready:(resumed)=>{
+     routeTo('Gemini Live · Kore voice')
+     if(resumed&&!s.prompting)status(hi?'फिर जुड़ गई। पिछली अधूरी बात दोहराएँ।':'Reconnected. Repeat anything interrupted.')
+     else if(!s.prompting)listening()
+     prepareReview(s)
+    },
+    reconnecting:()=>{
+     routeTo('Gemini Live · Reconnecting')
+     if(!s.prompting)status(hi?'फिर से जुड़ रही हूँ…':'Reconnecting…')
+    },
     heard:show,end,fail:backup,
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),
@@ -343,13 +388,13 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   }catch{backup('startup')}
  }
  return <div className="liveTalk">
- {running?<><small>{route}</small><strong role="status">{phase==='speaking'?(hi?'बोल रही हूँ…':'Speaking…'):phase}</strong>
+ {running?<><small aria-live="polite">{route}</small><strong role="status">{phase==='speaking'?(hi?'बोल रही हूँ…':'Speaking…'):phase}</strong>
  {heard&&<p>{heard}</p>}{reply&&<p>{reply}</p>}
  <ExpenseReview draft={draft} act={act} hi={hi}/>
  {phase==='speaking'&&<button onClick={()=>{const s=current.current;if(s.prompting){s.prompting=false;s.speechTurn=null;s.audio?.pause();s.audio=null;stop();animate(false);s.live?.pause(false);if(s.live)status(hi?"सुन रही हूँ…":"Listening…");else listen(s);return}if(s.live)return;clearTimeout(s.timer);stop();listen(s)}}>Interrupt &amp; speak</button>}
  <button onClick={()=>end()}><PhoneOff size={16}/>{hi?'बात बंद करें':'End conversation'}</button></>:<>
  <small>Try “डिनर के 1800 रुपये रोहन के साथ बाँट दो” or “आज 200 रुपये का पेट्रोल डलवाया”. For a saved group split say “पिछला ग्रुप खर्च बदलो” or “Edit last expense”. Say “Undo” to review group expenses deleted in the last 30 days. Say “rent reminder review karo” to review a due reminder. </small>
- <small>Gemini transcribes your microphone and reads Paisa’s reply aloud. The reply text is sent to Gemini for speech. For splits, expense text and group member names also go to Gemini. Browser voice is available as a fallback.</small>
+ <small>Gemini transcribes your microphone and reads Paisa’s reply aloud. The reply text is sent to Gemini for speech. For AI lookups and drafts, recent expenses and workspace member names may also be sent to Gemini. Browser voice is available as a fallback.</small>
  <button onClick={()=>start()}><Mic size={17}/>{hi?'पैसा से बात करें':'Talk to Paisa'} · Live</button>
  <button onClick={()=>start(true)}>Use browser voice</button></>}
  {error&&<small role="alert">{error}</small>}

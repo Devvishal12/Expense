@@ -5,6 +5,7 @@ import {classify} from '@/lib/intent.mjs'
 import {auth} from '@clerk/nextjs/server'
 import {database} from '@/lib/database'
 import {ledger} from '@/lib/ledger.mjs'
+import {explicitWorkspaceAdd,workspaceLookup} from '@/lib/voice-expense.mjs'
 import {ledgerAnswer} from '@/lib/paisa-ledger.mjs'
 import {allowQuestion,factsFor,localAnswer} from '@/lib/assistant.mjs'
 
@@ -41,4 +42,36 @@ export async function askLedger(question,scope=0,previous=''){
     !Number.isSafeInteger(scope)||scope<0||scope>2147483647||
     typeof previous!=='string'||previous.length>600)return null
  return ledgerAnswer(database(),userId,question,scope,previous)
+}
+
+export async function workspaceReply(question, scope=0, previous=''){
+ const {userId}=await auth()
+ if(!userId)throw Error('Sign in required')
+ if(typeof question!=='string'||!question.trim()||question.length>600||
+   !Number.isSafeInteger(scope)||scope<0||scope>2147483647||
+   typeof previous!=='string'||previous.length>600)return null
+ const db=database()
+ const {workspaceContext,askWorkspaces}=await import('@/lib/paisa-workspaces.mjs')
+ const writable=explicitWorkspaceAdd(question)
+ if(!writable&&!workspaceLookup(question)){
+  const exact=await ledgerAnswer(db,userId,question,scope,previous)
+  if(exact)return {answer:exact}
+ }
+ if(!await allowQuestion(db,'workspace:'+userId))return {error:'Paisa reached its daily Gemini limit. Try again after midnight IST.'}
+ const context=await workspaceContext(db,userId)
+ if(!context.workspaces.some(w=>w.id===scope))return {error:'This workspace is no longer available.'}
+ try{
+  const result=await askWorkspaces({...context,selectedScope:scope},question,previous,writable)
+  if(result)return result
+ }catch{}
+ if(writable)return {error:'Gemini could not prepare the expense. Nothing was saved.',unavailable:true}
+ const fallback=await ledgerAnswer(db,userId,question,scope,previous)
+ return {answer:fallback||'Gemini could not look up that expense. Try again or check your transactions.'}
+}
+
+export async function confirmWorkspaceExpense(draft){
+ const {userId}=await auth()
+ if(!userId)throw Error('Sign in required')
+ const {saveWorkspaceExpense}=await import('@/lib/paisa-workspaces.mjs')
+ return saveWorkspaceExpense(database(),userId,draft)
 }
