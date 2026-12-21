@@ -12,7 +12,7 @@ import {savedSplitIntent} from '@/lib/saved-split.mjs'
 import {splitIntent} from '@/lib/voice-split.mjs'
 import {voiceSplit} from './voiceSplit'
 import ExpenseReview from './ExpenseReview'
-import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean} from '@/lib/voice-expense.mjs'
+import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean,newExpenseIntent,requestedGroup,expenseLocationQuestion,locatedExpense,expenseReceipt} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
 import {mixedDecision,orderedTurns} from '@/lib/live-input.mjs'
 import {connectLive} from './geminiLive'
@@ -117,7 +117,6 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    const recent=Date.now()-s.loadedAt<20000?await s.data:null
    const [rows,groups]=recent||await api.voiceReviewData()
    if(s.ended)return
-   s.reviewRows=rows
    const options=candidates(q,rows)
    if(!options.length){promptReview(s,hi?'ऐसा सेव किया हुआ खर्च नहीं मिला।':'No matching saved expense.');return}
    const list={options,groups,command:q}
@@ -126,6 +125,15 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    promptReview(s,(hi?'कौन सा खर्च? पहला, दूसरा या तीसरा बोलें। ':'Which expense? Say first, second or third. ')+options.slice(0,3).map((r,i)=>(i+1)+'. '+r.name+', ₹'+Number(r.amount)).join('. '))
   }catch{end('Could not load saved expenses. Nothing changed.')}
   finally{s.saving=false}
+ }
+ async function locate(s,q){
+  const [rows,groups]=await api.voiceReviewData()
+  if(s.ended)return true
+  const {row,ambiguous}=locatedExpense(q,rows,s.lastSavedExpenseId)
+  promptReview(s,row?expenseReceipt(row,groups,hi):ambiguous?
+   (hi?'इस रकम के कई खर्च मिले। खर्च का नाम भी बताइए।':'Several expenses match that amount. Tell me its name too.'):
+   (hi?'वह खर्च नहीं मिला। नाम और रकम बताइए।':'I could not find that expense. Tell me its name and amount.'))
+  return true
  }
  async function expense(s,q,action,seen=s.draft){
   if(s.ended||s.saving||(action&&seen!==s.draft))return true
@@ -165,6 +173,14 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    promptReview(s,hi?'दो बातें साथ सुनाई दीं। कुछ सेव नहीं हुआ। एक बार में एक बदलाव बताइए, फिर अलग से पुष्टि करें।':'I heard multiple commands. Nothing saved. Repeat one change, then confirm separately.')
    return true
   }
+  if(!action&&newExpenseIntent(q)){
+   s.draft=null
+   display(null)
+   if(!purchase(q)){
+    promptReview(s,hi?'नए खर्च का नाम और रकम बताइए।':'Tell me the new expense name and amount.')
+    return true
+   }
+  }
   if(!s.draft){
    if(editIntent(q)){await findSaved(s,q);return true}
    const parsed=purchase(q)
@@ -175,7 +191,9 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     if(s.ended)return true
     const options=budgets.filter(b=>parsed.match?.test(b.name))
     const budget=options.length===1?options[0].id:budgets.length===1?budgets[0].id:null
-    s.draft={name:parsed.name,amount:parsed.amount,budgets,groups,budget,group:groups.length?undefined:null,date:today()}
+    const destination=requestedGroup(q,groups)
+    const group=destination.specified?destination.id:groups.length?undefined:null
+    s.draft={name:parsed.name,amount:parsed.amount,budgets,groups,budget,group,date:today()}
    }catch{end('Could not load your budgets. Nothing saved.');return true}
    finally{s.saving=false}
   }else{
@@ -203,23 +221,24 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
     s.saving=true;s.draft=null;display(null)
     status(hi?'सेव हो रहा है…':'Saving…')
     try{
+     let id=d.original?.id
      if(d.original){
       await api.editSavedExpense(d.original,d.amount,d.group)
-      const shared=d.group==="keep"?d.original.shared:d.group===null?[]:[d.group]
-      const updated={...d.original,amount:d.amount,shared}
-      s.loadedAt=Date.now()
-      s.data=Promise.resolve([s.reviewRows.map(row=>row.id===updated.id?updated:row),d.groups])
-      window.dispatchEvent(new Event('ledger-refresh'))
-      router.refresh()
-      promptReview(s,hi?'पुराना खर्च अपडेट हो गया।':'Saved expense updated.')
-      return true
+     }else{
+      if(d.date!==today()){end('The day changed. Please repeat the expense.');return true}
+      const [saved]=await api.addExpense(d.budget,{name:d.name,amount:d.amount},d.group)
+      id=saved?.id
      }
-     if(d.date!==today()){end('The day changed. Please repeat the expense.');return true}
-     await api.addExpense(d.budget,{name:d.name,amount:d.amount},d.group)
-     prepareReview(s)
      window.dispatchEvent(new Event('ledger-refresh'))
      router.refresh()
-     promptReview(s,hi?(d.group?'खर्च सेव और शेयर हो गया।':'खर्च प्राइवेट सेव हो गया।'):(d.group?'Saved and shared.':'Saved privately.'))
+     prepareReview(s)
+     const fresh=await s.data
+     if(!fresh)throw Error('Could not verify saved expense')
+     const [rows,groups]=fresh
+     const row=rows.find(r=>r.id===id)
+     if(!row)throw Error('Saved expense not found')
+     s.lastSavedExpenseId=id
+     promptReview(s,expenseReceipt(row,groups,hi,d.original?'edit':'add'))
     }catch{end('Save could not be verified. Check Transactions before retrying.')}
     finally{s.saving=false}
     return true
@@ -273,7 +292,8 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
    if(/^(stop|end call|goodbye|bye|बस|रुक जाओ|बंद करो)[.!।]?$/i.test(final))return end()
    status(hi?'सोच रही हूँ…':'Thinking…')
    try{
-    if((s.draft||!readFeature(final))&&await expense(s,final))return
+    if(expenseLocationQuestion(final)){await locate(s,final);return}
+    if(!readFeature(final)&&await expense(s,final))return
     const text=await groundedAnswer(final,s)
     if(!s.ended)promptReview(s,text??voiceHelp(final,hi))
    }catch{if(!s.ended)end('Connection interrupted. Start again.')}
@@ -285,8 +305,10 @@ export default function LiveTalk({hi,talk,stop,running,setRunning,animate}){
   const s={ended:false,silence:0,lastLedger:''}
   s.enqueue=orderedTurns(async(q,action,seen)=>{
    if(!seen&&!s.draft&&/^(stop|end call|goodbye|bye|बस|रुक जाओ|बंद करो)[.!।]?$/i.test(q))return end()
-   if((action||seen||s.draft||!readFeature(q))&&await expense(s,q,action,seen))return true
-   if(!action&&!seen&&!s.draft&&!s.saving){
+   if(!action&&expenseLocationQuestion(q))return locate(s,q)
+   const feature=!action&&readFeature(q)
+   if(!feature&&await expense(s,q,action,seen))return true
+   if(!action&&!s.saving&&(feature||!seen&&!s.draft)){
     status(hi?'सोच रही हूँ…':'Thinking…')
     const response=await groundedAnswer(q,s)
     if(!s.ended)promptReview(s,response??voiceHelp(q,hi))

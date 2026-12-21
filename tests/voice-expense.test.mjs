@@ -55,3 +55,39 @@ test('Saved edits distinguish new payments and require a real change',()=>{
  assert.deepEqual(candidates('edit last petrol',rows),[original])
  assert.equal(candidates('2000 nahi 3000',rows).length,0)
 })
+
+import {newExpenseIntent,requestedGroup,expenseLocationQuestion,locatedExpense,expenseReceipt} from '../lib/voice-expense.mjs'
+
+test('Adding JioMart to Vishal cannot become an edit of a pending private expense',()=>{
+ const groups=[{id:7,title:'Car'},{id:12,title:'Vishal'}]
+ const command='मैंने अभी Jio Mart से 231 का सामान खरीदा है, इसे तुम विशाल में add कर दो।'
+ for(const q of ['एक expense add करो अभी',command,'Abhi JioMart se 231 ka samaan kharida, isko Vishal mein add karo']){
+  assert.equal(newExpenseIntent(q),true,q)
+  assert.equal(editIntent(q),false,q)
+  assert.equal(editPatch(q,{...draft,groups}),null,q)
+ }
+ assert.equal(purchase('एक expense add करो अभी'),null)
+ assert.equal(purchase(command).name,'JioMart')
+ assert.equal(purchase(command).amount,'231.00')
+ assert.deepEqual(requestedGroup(command,groups),{specified:true,id:12})
+ assert.deepEqual(requestedGroup(command,[groups[0]]),{specified:true,id:undefined})
+ assert.deepEqual(requestedGroup(command,[...groups,{id:13,title:'विशाल'}]),{specified:true,id:undefined})
+ assert.equal(decision('हाँ',{...draft,group:undefined}),null)
+ assert.equal(decision('हाँ',{...draft,groups,group:12}),'save')
+})
+
+test('Expense location questions report the saved ledger and actual shared group',()=>{
+ const groups=[{id:7,title:'Car'},{id:12,title:'Vishal'}]
+ const expense={id:4,name:'JioMart',amount:'231.00',shared:[12]}
+ const rows=[{id:3,name:'भाजी',amount:'214.00',shared:[]},expense]
+ for(const question of ['कहाँ पे ये अपडेट किया हो?', 'जो तुमने 231 का expense add किया, वो कौन से group में add किया?', 'इसे तुमने Car में क्यों add किया?', 'Where did you add the 231 expense?']){
+  assert.equal(expenseLocationQuestion(question),true,question)
+  assert.equal(editIntent(question),false,question)
+  assert.equal(locatedExpense(question,rows,4).row,expense,question)
+ }
+ assert.equal(locatedExpense('Where did you add the 231 expense?',rows.concat({...expense,id:5}),4).ambiguous,true)
+ assert.equal(locatedExpense('Where did you add the 214 expense?',rows,4).row,rows[0])
+ assert.match(expenseReceipt(expense,groups,true,'add'),/JioMart, ₹231.*Vishal/)
+ assert.match(expenseReceipt(rows[0],groups,true),/₹214.*प्राइवेट/)
+ assert.doesNotMatch(expenseReceipt(expense,groups,true),/Car/)
+})
