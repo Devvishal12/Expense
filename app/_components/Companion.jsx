@@ -1,4 +1,5 @@
 'use client'
+import {paisaSpeech} from '@/lib/paisa-speech.mjs'
 import {createContext,useContext,useEffect,useRef,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {useUser} from '@clerk/nextjs'
@@ -81,7 +82,7 @@ function Host({children,path,signed}){
   const voices=engine.getVoices()
   const selected=selectVoice(voices,lang,choices[lang])
   if(!selected&&voices.length&&lang==='hi-IN'){warn('Install a Hindi voice on your device to hear Hindi.');done?.(false);return}
-  const sound=new SpeechSynthesisUtterance(text.replace(/₹([\d,.]+)/g,lang==='hi-IN'?'$1 रुपये':'$1 rupees'))
+  const sound=new SpeechSynthesisUtterance(paisaSpeech(text,lang))
   sound.lang=selected?.lang||lang;sound.pitch=1;sound.rate=.96
   if(selected)sound.voice=selected
   voice.current=sound;set(text)

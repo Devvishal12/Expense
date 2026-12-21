@@ -61,6 +61,9 @@ test('server reads fresh personal and group rows only within the signed-in accou
   assert.doesNotMatch(await ledgerAnswer(db,'me','Show my notes'),/Secret/)
   assert.equal(await ledgerAnswer(db,'me','Group spending',1),'This group is no longer available.')
   assert.match(await ledgerAnswer(db,'me','Who is in Goa?'),/Goa.*Me.*Rohan/)
+  assert.match(await ledgerAnswer(db,'me','मैंने एक group बनाया है उस group का नाम क्या है'),/Goa/)
+  assert.match(await ledgerAnswer(db,'me','उस group में कौन-कौन है',0,'मैंने एक group बनाया है उस group का नाम क्या है'),/Goa.*Me.*Rohan/)
+  assert.doesNotMatch(await ledgerAnswer(db,'me','मेरे group का नाम'),/Secret/)
   assert.match(await ledgerAnswer(db,'me','Who owes in Goa?'),/Rohan owes ₹60/)
   assert.match(await ledgerAnswer(db,'me','Show my invoices'),/links: 1$/)
   assert.match(await ledgerAnswer(db,'me','Show budget alerts'),/80%/)
@@ -87,4 +90,11 @@ test('a spoken follow-up keeps the earlier day and lists the expense names',()=>
   assert.doesNotMatch(response,/Old lunch|₹564/)
  }
  assert.match(answerPaisa('और वो रुपये किस चीज़ में?',sample,{},0,now),/किस दिन/)
+})
+
+test('entry count and spoken list refer to the same remembered day',()=>{
+ const prior='आज मैंने कितने रुपये खर्च किए?'
+ assert.match(answerPaisa('वो entries में क्या-क्या है?',data,{},0,now,prior),/Petrol ₹200.*Lunch ₹40/)
+ assert.match(answerPaisa('इसमें total three entries हैं ना?',data,{},0,now,prior),/2 खर्च/)
+ assert.doesNotMatch(answerPaisa('वो entries में क्या-क्या है?',data,{},0,now,prior),/Chai|Transfer/)
 })
