@@ -1,5 +1,6 @@
 import { SignIn } from '@clerk/nextjs'
 import Link from 'next/link'
+import QrSignIn from './QrSignIn'
 
 export default function Page() {
   return (
@@ -23,6 +24,7 @@ export default function Page() {
           </p>
         </section>
         <div className="expense-sign-in mx-auto w-full max-w-md min-w-0">
+          <QrSignIn />
           <SignIn />
         </div>
       </div>

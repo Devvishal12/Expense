@@ -105,3 +105,14 @@ CREATE TABLE IF NOT EXISTS paisa_tool_reviews (
 CREATE INDEX IF NOT EXISTS paisa_tool_reviews_expiry ON paisa_tool_reviews(expires_at);
 ALTER TABLE budgets ADD COLUMN IF NOT EXISTS start_date date;
 ALTER TABLE budgets ADD COLUMN IF NOT EXISTS end_date date;
+CREATE TABLE IF NOT EXISTS website_qr_links (
+ id uuid PRIMARY KEY,
+ browser_digest text NOT NULL,
+ match_code text NOT NULL,
+ expires timestamptz NOT NULL,
+ owner_id text,
+ phone_sid text,
+ phone_digest text,
+ redeemed_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS website_qr_links_expiry ON website_qr_links(expires);

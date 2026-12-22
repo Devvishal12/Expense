@@ -5,6 +5,7 @@ const isPublicRoute = createRouteMatcher([
   '/invoice',
   '/paisa-mic.js',
   '/api/mobile',
+  '/api/mobile/website-link',
   '/api/parse-expense',
   '/',              // Add root route for homepage
   '/sign-in(.*)',   // Keep sign-in routes public

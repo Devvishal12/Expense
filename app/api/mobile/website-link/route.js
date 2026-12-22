@@ -1,0 +1,57 @@
+import {NextResponse} from 'next/server'
+import {clerkClient} from '@clerk/nextjs/server'
+import {cookies} from 'next/headers'
+import {database} from '@/lib/database'
+import {allowQuestion} from '@/lib/assistant.mjs'
+import {digest} from '@/lib/cloud.mjs'
+import {qrId,qrKey,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink} from '@/lib/website-qr.mjs'
+
+const cookieName='expense_website_qr'
+const path='/api/mobile/website-link'
+const post=(data,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}})
+const cookieOptions={httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',path}
+
+export async function POST(request){
+ if(!request.headers.get('content-type')?.includes('application/json'))return post({},415)
+ const body=await request.json().catch(()=>null)
+ const op=body?.op
+ if(!['start','poll','inspect','approve'].includes(op))return post({},400)
+ const browser=op==='start'||op==='poll'
+ const origin=request.headers.get('origin')
+ if(browser?origin!==new URL(request.url).origin:!!origin)return post({},403)
+ if(op!=='start'&&(typeof body.id!=='string'||!qrId.test(body.id)))return post({},400)
+ const key=request.headers.get('x-expense-key')??''
+ if(!browser&&!qrKey.test(key))return post({},401)
+ let db
+ try{
+  if(op==='start'){
+   const pool=database()
+   const tag=digest(request.headers.get('x-vercel-forwarded-for')||'local')
+   if(!await allowQuestion(pool,'website-qr:'+tag))return post({},429)
+   const {secret,...link}=await startWebsiteLink(pool)
+   const response=post(link)
+   response.cookies.set(cookieName,secret,{...cookieOptions,maxAge:180})
+   return response
+  }
+  const secret=browser?(await cookies()).get(cookieName)?.value:null
+  if(browser&&!qrKey.test(secret??''))return post({},401)
+  const clerk=await clerkClient()
+  const active=async (owner,sid)=>{
+   const session=await clerk.sessions.getSession(sid)
+   return session.status==='active'&&session.userId===owner
+  }
+  db=await database().connect()
+  await db.query('BEGIN')
+  const result=browser?await redeemWebsiteLink(db,{id:body.id,secret},active,async userId=>{
+   const issued=await clerk.signInTokens.createSignInToken({userId,expiresInSeconds:25})
+   return issued.token
+  }):await inspectOrApproveWebsiteLink(db,{op,id:body.id,key,match:body.match},active)
+  await db.query('COMMIT')
+  const response=post(result)
+  if(result.ticket)response.cookies.set(cookieName,'',{...cookieOptions,maxAge:0})
+  return response
+ }catch(error){
+  if(db)await db.query('ROLLBACK').catch(()=>{})
+  return post({},[401,404,409].includes(error.status)?error.status:503)
+ }finally{db?.release()}
+}

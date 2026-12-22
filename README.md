@@ -50,3 +50,7 @@ The local intent classifier runs on the server by default. It uses personal spen
 Set GEMINI_API_KEY as a sensitive Production variable for optional generic Gemini tips. npm run build generates bilingual tips from a fixed prompt. No questions or account data are passed to Gemini. The local assistant selects relevant tips and answers using personal totals. Without the key or on API errors the build uses local answers only. Use an unbilled free-tier project to avoid paid usage.
 
 Chat with Gemini uses the browser Prompt API on devices with Gemini Nano. It includes the current chart totals, up to 50 entries, lifetime budgets and four previous exchanges. Closing the dialog clears history. Unsupported devices offer a reviewed clipboard summary for manual use in the Gemini app.
+
+### Website QR sign-in
+
+Apply `migrations/website-qr-links.sql` before deploying the website QR sign-in flow. The website database role needs SELECT, INSERT, UPDATE and DELETE on `website_qr_links`. An already-connected Expense Android app can scan the QR on the website sign-in page and approve after comparing the displayed number. Password and Google sign-in remain available. QR sign-in opens the phone account's ordinary Clerk web session, so both clients continue to use the existing shared ledger.
