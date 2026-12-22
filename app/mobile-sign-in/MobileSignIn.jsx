@@ -6,6 +6,8 @@ import {useRouter} from 'next/navigation'
 import Link from 'next/link'
 import PhoneAuthShell from './PhoneAuthShell'
 import {mobileSignInError} from './sign-in-errors.mjs'
+import {phoneIdentifier} from './phone-identifier.mjs'
+import styles from './phone-auth.module.css'
 
 export default function MobileSignIn({initialMethod,finish,androidLink}){
  const {isLoaded,signIn,setActive}=useSignIn()
@@ -13,7 +15,8 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
  const {session}=useSession()
  const {signOut}=useClerk()
  const router=useRouter()
- const [method,choose]=useState(initialMethod),[phone,setPhone]=useState('+91'),[code,setCode]=useState('')
+ const [method,choose]=useState(initialMethod),[country,setCountry]=useState('+91')
+ const [phone,setPhone]=useState(''),[code,setCode]=useState('')
  const [codeSent,setCodeSent]=useState(false),[busy,wait]=useState(false),[error,warn]=useState('')
  const running=useRef(false)
 
@@ -54,16 +57,18 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
     router.replace(finish)
     return
    }
-   const number=phone.replace(/[\s()-]/g,'')
-   if(!/^\+[1-9]\d{7,14}$/.test(number)){
-    warn('Enter your phone number with the country code, such as +91.')
+   const number=phoneIdentifier(country,phone)
+   if(!number){
+    warn('Enter the country code and phone number in their own fields.')
     return
    }
-   const attempt=await signIn.create({strategy:'phone_code',identifier:number})
-   if(attempt.status!=='needs_first_factor'){
-    warn('SMS sign-in is unavailable for this account. Try Google or check your account.')
+   const attempt=await signIn.create({identifier:number})
+   const sms=attempt.supportedFirstFactors?.find(factor=>factor.strategy==='phone_code')
+   if(!sms?.phoneNumberId){
+    warn('Clerk did not offer SMS sign-in. Use Google or check that phone sign-in is enabled and the number is verified on the same account.')
     return
    }
+   await signIn.prepareFirstFactor({strategy:'phone_code',phoneNumberId:sms.phoneNumberId})
    setCodeSent(true)
   }catch(error){
    warn(mobileSignInError(error,method==='google'?'google':codeSent?'verify':'send'))
@@ -85,9 +90,14 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
     <form className="grid gap-3" onSubmit={submit}>
      {method==='phone'&&(codeSent?<label className="grid gap-1">SMS code
       <input className="field" required autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{4,10}" value={code} onChange={e=>setCode(e.target.value)}/>
-     </label>:<label className="grid gap-1">Phone number with country code
-      <input className="field" type="tel" required autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)}/>
-     </label>)}
+     </label>:<div className={styles.phoneFields}>
+      <label>Country code
+       <input className="field" type="tel" required autoComplete="tel-country-code" value={country} onChange={e=>setCountry(e.target.value)}/>
+      </label>
+      <label>Phone number
+       <input className="field" type="tel" required autoComplete="tel-national" value={phone} onChange={e=>setPhone(e.target.value)}/>
+      </label>
+     </div>)}
      <button className="press" disabled={!isLoaded||busy}>{busy?'Please wait…':method==='google'?'Continue with Google':codeSent?'Verify SMS code':'Send SMS code'}</button>
      {codeSent&&<button type="button" disabled={busy} onClick={()=>{setCodeSent(false);setCode('');warn('')}}>Change phone number or request a new code</button>}
     </form>
