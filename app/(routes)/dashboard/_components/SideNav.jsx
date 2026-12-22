@@ -10,15 +10,15 @@ import { Trash2, Settings,Notebook,Sparkles,ChartColumn,House, PanelLeft, Wallet
 const links = [
 
   ['Groups','/dashboard/groups',Users],
+  ['Personal','/dashboard',House],
   ['Notes','/notes',Notebook],
+  ['Analytics','/dashboard/analytics',ChartNoAxesCombined],
   ['Ask Paisa','/ask',Sparkles],
   ['Insights','/insights',ChartColumn],
-  ['Settings','/settings',Settings],
-  ['Personal','/dashboard',House],
-  ['Budgets','/dashboard/budgets',Wallet],
-  ['Analytics','/dashboard/analytics',ChartNoAxesCombined],
   ['Transactions','/dashboard/transactions',ReceiptText],
   ['Recycle Bin','/dashboard/recycle-bin',Trash2],
+  ['Budgets','/dashboard/budgets',Wallet],
+  ['Settings','/settings',Settings],
 
 ]
 
@@ -31,7 +31,7 @@ export function Navigation({compact=false,mobile=false}) {
       return <Link key={href} href={href} aria-current={active?'page':undefined} title={label}
         className={'navLink '+(mobile?'justify-center text-xs '+(index<3?'col-span-2':'col-span-3'):compact?'justify-center':'px-4 text-sm')}>
         {label==='Ask Paisa'?<img className="navCoin" width="24" src="/paisa.svg" alt=""/>:<Icon size={mobile?16:19} strokeWidth={1.8} aria-hidden/>}
-        <span className={compact?'sr-only':''}>{hi?['समूह','नोट्स','पैसा से पूछें','इनसाइट्स','सेटिंग्स','निजी','बजट','विश्लेषण','लेनदेन','रीसायकल बिन'][index]:label}</span>
+        <span className={compact?'sr-only':''}>{hi?['समूह','निजी','नोट्स','विश्लेषण','पैसा से पूछें','इनसाइट्स','लेनदेन','रीसायकल बिन','बजट','सेटिंग्स'][index]:label}</span>
       </Link>
     })}
   </nav>
