@@ -23,7 +23,7 @@ npm run build
 npm run dev
 ```
 
-The schema initializes missing tables and applies additive changes. For an existing Neon database that already has the app schema, apply `migrations/paisa-expense-category.sql` with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f migrations/paisa-expense-category.sql` before deploying the Paisa workspace update. Existing expenses use their original category labels. Drizzle tooling covers only the two legacy tables.
+The schema initializes missing tables and applies additive changes. For an existing Neon database that already has the app schema, apply `migrations/paisa-expense-category.sql` with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f migrations/paisa-expense-category.sql` before deploying the Paisa workspace update. Existing expenses use their original category labels. Drizzle tooling covers only the two legacy tables. For the expanded Paisa tool reviews, also apply `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f migrations/paisa-tool-reviews.sql` before deploying. This creates the short-lived review queue.
 
 ## Existing accounts
 

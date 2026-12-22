@@ -1,4 +1,5 @@
 'use client'
+import {useRouter} from 'next/navigation'
 import {useEffect,useRef,useState} from 'react'
 import {Sparkles,Send} from 'lucide-react'
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
@@ -18,9 +19,10 @@ export default function GeminiChat(props){
 }
 
 function Chat(){
+ const router=useRouter()
  const [draft,setDraft]=useState(''),[history,setHistory]=useState([])
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[review,setReview]=useState(null)
- const active=useRef(false),end=useRef(null),lastLedger=useRef('')
+ const active=useRef(false),end=useRef(null),lastLedger=useRef(''),scope=useRef(0)
  useEffect(()=>{end.current?.scrollIntoView({block:'nearest'})},[history,busy])
  async function send(e){
   e.preventDefault()
@@ -29,11 +31,13 @@ function Chat(){
   active.current=true
   setBusy(true);setError('')
   try{
-   const result=await workspaceReply(question,0,lastLedger.current)
+   const result=await workspaceReply(question,scope.current,lastLedger.current)
+   if(result?.href){router.push(result.href);return}
+   if(Number.isSafeInteger(result?.scope)){scope.current=result.scope;lastLedger.current=''}
    if(result?.draft)setReview(result.draft)
    if(result?.answer)lastLedger.current=question
    if(result?.error)setError(result.error)
-   setHistory(old=>[...old,{question,answer:result?.draft?'Review the expense below before saving.':result?.answer}])
+   setHistory(old=>[...old,{question,answer:result?.draft?'Review the change below before confirming.':result?.answer}])
    setDraft('')
   }catch{setError('Could not reach Paisa. Try again.')}
   finally{active.current=false;setBusy(false)}

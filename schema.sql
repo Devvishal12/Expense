@@ -95,3 +95,11 @@ ALTER TABLE expenses ADD COLUMN IF NOT EXISTS paisa_category text;
 ALTER TABLE shared_expenses ADD COLUMN IF NOT EXISTS paisa_category text;
 ALTER TABLE personal_expense_undo ADD COLUMN IF NOT EXISTS paisa_category text;
 ALTER TABLE group_expense_undo ADD COLUMN IF NOT EXISTS paisa_category text;
+CREATE TABLE IF NOT EXISTS paisa_tool_reviews (
+ token uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ owner_id text NOT NULL,
+ tool text NOT NULL,
+ payload jsonb NOT NULL,
+ expires_at timestamptz NOT NULL DEFAULT (now() + interval '10 minutes')
+);
+CREATE INDEX IF NOT EXISTS paisa_tool_reviews_expiry ON paisa_tool_reviews(expires_at);

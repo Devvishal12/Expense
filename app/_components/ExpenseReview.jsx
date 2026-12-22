@@ -3,6 +3,11 @@ import {edited,editReview,review} from '@/lib/voice-expense.mjs'
 import Link from 'next/link'
 export default function ExpenseReview({draft:d,act,hi}){
  if(!d)return null
+ if(d.toolToken)return <section className="expenseReview">
+  <strong className="whitespace-pre-line">{d.summary}</strong>
+  <button onClick={()=>act('save')}>Confirm change</button>
+  <button onClick={()=>act('cancel')}>Cancel</button>
+ </section>
  if(d.reminder)return <section className="expenseReview" aria-label="Recurring expense review">
   <strong>{hi?'देय रिमाइंडर':'Due reminder'}</strong>
   {d.items?d.items.map((item,i)=><button key={item.id} onClick={()=>act({id:item.id})}>

@@ -2,9 +2,41 @@
 
 import {useState,useRef} from 'react'
 import {useRouter} from 'next/navigation'
-import {confirmWorkspaceExpense} from '@/app/assistant'
+import {confirmPaisaTool,confirmWorkspaceExpense} from '@/app/assistant'
 
-export default function PaisaWorkspaceReview({draft,onDone}){
+function ToolReview({draft,onDone}){
+ const [busy,wait]=useState(false)
+ const [error,warn]=useState('')
+ const active=useRef(false)
+ const router=useRouter()
+ async function approve(){
+  if(active.current)return
+  active.current=true
+  wait(true)
+  try{
+   const answer=await confirmPaisaTool(draft.toolToken)
+   window.dispatchEvent(new Event('ledger-refresh'))
+   router.refresh()
+   onDone(answer)
+  }catch{
+   warn('This change could not be confirmed. Check the current state and prepare a fresh review.')
+  }finally{wait(false)}
+ }
+ return <section className="stack rounded-xl border p-3">
+  <p className="whitespace-pre-line">{draft.summary}</p>
+  <div className="row">
+   <button type="button" disabled={busy} onClick={()=>onDone('Cancelled.')}>Cancel</button>
+   <button type="button" className="press black" disabled={busy||!!error} onClick={approve}>{busy?'Applying…':'Confirm change'}</button>
+  </div>
+  {error&&<p role="alert">{error}</p>}
+ </section>
+}
+
+export default function PaisaWorkspaceReview(props){
+ return props.draft.toolToken?<ToolReview {...props}/>:<ExpenseReview {...props}/>
+}
+
+function ExpenseReview({draft,onDone}){
  const [budget,select]=useState(draft.budget??'')
  const [busy,wait]=useState(false)
  const [error,warn]=useState('')

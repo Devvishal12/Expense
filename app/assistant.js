@@ -7,6 +7,8 @@ import {revalidatePath} from 'next/cache'
 import {database} from '@/lib/database'
 import {ledger} from '@/lib/ledger.mjs'
 import {explicitWorkspaceAdd,workspaceLookup} from '@/lib/voice-expense.mjs'
+import {applyPaisaToolReview,dispatchPaisaTool,paisaToolDeclarations} from '@/lib/paisa-tools.mjs'
+import {toolRequest,workspaceToolIntent,preferWorkspaceTool,nonExpenseToolAction} from '@/lib/paisa-tool-intent.mjs'
 import {ledgerAnswer} from '@/lib/paisa-ledger.mjs'
 import {allowQuestion,factsFor,localAnswer} from '@/lib/assistant.mjs'
 
@@ -53,8 +55,9 @@ export async function workspaceReply(question, scope=0, previous=''){
    typeof previous!=='string'||previous.length>600)return null
  const db=database()
  const {workspaceContext,askWorkspaces,exactWorkspaceAnswer}=await import('@/lib/paisa-workspaces.mjs')
- const writable=explicitWorkspaceAdd(question)
- if(!writable&&!workspaceLookup(question)){
+ const writable=explicitWorkspaceAdd(question)&&!nonExpenseToolAction(question)
+ const useTools=workspaceToolIntent(question)||preferWorkspaceTool(question)
+ if(!writable&&!workspaceLookup(question)&&(!useTools||!toolRequest(question)&&!preferWorkspaceTool(question))){
   const exact=await ledgerAnswer(db,userId,question,scope,previous)
   if(exact)return {answer:exact}
  }
@@ -66,7 +69,9 @@ export async function workspaceReply(question, scope=0, previous=''){
  if(!await allowQuestion(db,'workspace:'+userId))return exact?{answer:exact}:
   {error:'Paisa reached its daily Gemini limit. Try again after midnight IST.'}
  try{
-  const result=await askWorkspaces({...context,selectedScope:scope},question,previous,writable)
+  const data={...context,selectedScope:scope}
+  const result=await askWorkspaces(data,question,previous,writable,undefined,useTools||writable?paisaToolDeclarations:[])
+  if(result?.toolCall)return await dispatchPaisaTool(db,userId,data,question,result.toolCall)
   if(result)return result
  }catch{}
  if(exact)return {answer:exact}
@@ -82,4 +87,22 @@ export async function confirmWorkspaceExpense(draft){
  const receipt=await saveWorkspaceExpense(database(),userId,draft)
  revalidatePath('/dashboard','layout')
  return receipt
+}
+
+
+export async function confirmPaisaTool(token){
+ const {userId}=await auth()
+ if(!userId)throw Error('Sign in required')
+ const connection=await database().connect()
+ let answer
+ try{
+  await connection.query('BEGIN')
+  answer=await applyPaisaToolReview(connection,userId,token)
+  await connection.query('COMMIT')
+ }catch(error){
+  await connection.query('ROLLBACK')
+  throw error
+ }finally{connection.release()}
+ revalidatePath('/dashboard','layout')
+ return answer
 }

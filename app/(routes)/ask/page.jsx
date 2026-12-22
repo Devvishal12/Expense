@@ -5,12 +5,13 @@ import Buddy from './Buddy'
 import {Mic,ArrowRight,Sparkles} from 'lucide-react'
 import {usePaisa} from '../dashboard/_components/Paisa'
 import Link from 'next/link'
-import {usePathname} from 'next/navigation'
+import {usePathname,useRouter} from 'next/navigation'
 import {reply} from '@/lib/paisa.mjs'
 import {workspaceReply} from '@/app/assistant'
 import PaisaWorkspaceReview from '@/app/_components/PaisaWorkspaceReview'
 import {options} from '@/lib/nano.mjs'
 export default function Ask(){
+ const router=useRouter()
  const {state,save,data,hi,busy:saving}=usePaisa(), notes=state.notes||[]
  const [history,log]=useState([]),[question,type]=useState(''),[scope,choose]=useState(0),[edit,set]=useState(null),[busy,wait]=useState(false)
  const [review,setReview]=useState(null)
@@ -22,7 +23,9 @@ export default function Ask(){
  if(!summary){
   try{
    const result=await workspaceReply(q,scope,lastLedger.current)
-   if(result?.draft){setReview(result.draft);log(h=>[...h,[q,'Review the expense below before saving.']])}
+   if(result?.href){router.push(result.href);return}
+   if(Number.isSafeInteger(result?.scope)){choose(result.scope);lastLedger.current=''}
+   if(result?.draft){setReview(result.draft);log(h=>[...h,[q,'Review the change below before confirming.']])}
    else{
     if(result?.answer)lastLedger.current=q
     log(h=>[...h,[q,result?.answer??result?.error??'Could not load your latest ledger. Try again.']])

@@ -52,7 +52,7 @@ async function Diary({group,account}) {
       <Export id={id}/>{creator&&<DeleteGroup group={id} title={title}/>}
     </div>
     <div className="duo detail"><div className="stack"><Stats id={id} spent={total} admin={creator}/>
-        <section className={panel}>
+        <section id="expenses" className={panel}>
           <div className="flex flex-wrap gap-2 justify-between"><h2 className="font-semibold">Recent expenses</h2>
             <span className="inline-flex items-center gap-2 text-xs text-zinc-600 before:size-1.5 before:rounded-full before:bg-emerald-600">Auto-updating</span></div>
           {!rows.length && <div className="border-t border-stone-200 py-8 text-center">
@@ -71,7 +71,7 @@ async function Diary({group,account}) {
           </article>)}
         </section>
 
-        <section className={panel}>
+        <section id="balances" className={panel}>
           <h2 className="font-semibold">Member contributions</h2>
           {Array.from(totals,([key,person])=><div key={key} className="space-y-2">
             <div className="flex flex-wrap justify-between items-center text-sm gap-1"><span className="flex min-w-0 items-center gap-2 break-all"><span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-stone-100 font-semibold">{Array.from(person.nickname)[0].toUpperCase()}</span>{person.nickname}{person.me?' (you)':''}</span>

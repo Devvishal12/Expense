@@ -16,16 +16,17 @@ import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidat
 import {Mic,PhoneOff} from 'lucide-react'
 import {mixedDecision,orderedTurns} from '@/lib/live-input.mjs'
 import {connectLive} from './geminiLive.mjs'
-import {workspaceReply,confirmWorkspaceExpense} from '@/app/assistant'
+import {workspaceReply,confirmWorkspaceExpense,confirmPaisaTool} from '@/app/assistant'
 import {liveTicket,speakPaisa} from '@/app/voice'
 import {ledgerQuestion,readFeature} from '@/lib/paisa-questions.mjs'
+import {toolConfirmation,toolRequest,workspaceToolIntent,preferWorkspaceTool,nonExpenseToolAction} from '@/lib/paisa-tool-intent.mjs'
 import {today} from '@/lib/paisa.mjs'
 
 async function groundedAnswer(q,session){
  const intent=ledgerQuestion(q,session.lastLedger)
- const result=await workspaceReply(q,0,session.lastLedger)
+ const result=await workspaceReply(q,session.scope??0,session.lastLedger)
  if(result?.answer&&!session.ended&&!intent?.missingContext)session.lastLedger=intent?.question??q
- return result?.answer??result?.error
+ return result
 }
 
 function voiceHelp(q,hi){
@@ -176,12 +177,12 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
    display(null)
    s.saving=true
    try{
-    const [result,groups]=await Promise.all([workspaceReply(q),api.destinations()])
+    const [result,groups]=await Promise.all([workspaceReply(q,s.scope??0),api.destinations()])
     if(s.ended)return true
     if(result?.draft){
-     s.draft={...result.draft,groups,date:today(),budget:result.draft.budget}
+     s.draft=result.draft.toolToken?result.draft:{...result.draft,groups,date:today(),budget:result.draft.budget}
      display(s.draft)
-     promptReview(s,review(s.draft,hi))
+     promptReview(s,s.draft.toolToken?s.draft.summary:review(s.draft,hi))
     }else promptReview(s,result?.error??result?.answer??'Tell me the expense title, amount and workspace.')
     return true
    }catch{promptReview(s,'Could not prepare the expense. Nothing was saved.');return true}
@@ -301,13 +302,40 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
   const s={ended:false,lastLedger:''}
   s.enqueue=orderedTurns(async(q,action,seen)=>{
    if(!seen&&!s.draft&&/^(stop|end call|goodbye|bye|बस|रुक जाओ|बंद करो)[.!।]?$/i.test(q))return end()
+   if(s.draft?.toolToken){
+    const choice=action||toolConfirmation(q)
+    const d=s.draft
+    if(choice==='cancel'){
+     s.draft=null;display(null);promptReview(s,hi?'रद्द किया।':'Cancelled.')
+     return true
+    }
+    if(choice==='save'&&seen===d){
+     s.draft=null;display(null)
+     try{
+      const answer=await confirmPaisaTool(d.toolToken)
+      window.dispatchEvent(new Event('ledger-refresh'))
+      router.refresh()
+      promptReview(s,answer)
+     }catch{promptReview(s,'Could not confirm the change. Check the current state and try a fresh review.')}
+     return true
+    }
+    promptReview(s,hi?'इस बदलाव की पुष्टि करें या रद्द करें।':'Confirm or cancel this change.')
+    return true
+   }
    if(!action&&expenseLocationQuestion(q))return locate(s,q)
    const feature=!action&&(readFeature(q)||workspaceLookup(q))
-   if(!feature&&await expense(s,q,action,seen))return true
+   const existingVoiceFlow=reminderIntent(q)||undoIntent(q)||deleteIntent(q)||savedSplitIntent(q)||splitIntent(q)
+   const toolCommand=!s.draft&&!existingVoiceFlow&&(preferWorkspaceTool(q)||
+    workspaceToolIntent(q)&&toolRequest(q)&&(!explicitWorkspaceAdd(q)||nonExpenseToolAction(q)))
+   if(!feature&&!toolCommand&&await expense(s,q,action,seen))return true
    if(!action&&!s.saving&&(feature||!seen&&!s.draft)){
     status(hi?'सोच रही हूँ…':'Thinking…')
     const response=await groundedAnswer(q,s)
-    if(!s.ended)promptReview(s,response??voiceHelp(q,hi))
+    if(s.ended)return true
+    if(response?.href){end();router.push(response.href);return true}
+    if(Number.isSafeInteger(response?.scope)){s.scope=response.scope;s.lastLedger=''}
+    if(response?.draft?.toolToken){s.draft=response.draft;display(s.draft);promptReview(s,s.draft.summary);return true}
+    promptReview(s,response?.answer??response?.error??voiceHelp(q,hi))
    }
    return false
   },()=>{if(!s.ended)end('Voice interrupted. Check Transactions.')})
