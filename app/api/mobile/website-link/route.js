@@ -3,7 +3,7 @@ import {auth,clerkClient} from '@clerk/nextjs/server'
 import {cookies} from 'next/headers'
 import {database} from '@/lib/database'
 import {digest} from '@/lib/cloud.mjs'
-import {qrId,qrKey,allowWebsiteQr,resumeWebsiteLink,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink,completeWebsiteLink} from '@/lib/website-qr.mjs'
+import {qrId,qrKey,allowWebsiteQr,pruneWebsiteQrWindows,resumeWebsiteLink,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink,completeWebsiteLink} from '@/lib/website-qr.mjs'
 
 import {issueWebsiteSession,websiteSessionCookie,websiteSessionAge} from '@/lib/website-session.mjs'
 
@@ -23,23 +23,29 @@ export async function POST(request){
  if(op!=='start'&&(typeof body.id!=='string'||!qrId.test(body.id)))return post({},400)
  const key=request.headers.get('x-expense-key')??''
  if(!browser&&!qrKey.test(key))return post({},401)
- let db
+ let db,stage=op
  try{
   if(op==='start'){
    const pool=database()
    const existing=(await cookies()).get(cookieName)?.value
    if(qrKey.test(existing??'')){
+    stage='resume'
     const link=await resumeWebsiteLink(pool,existing)
     if(link)return post(link)
    }
    const tag=digest(request.headers.get('x-vercel-forwarded-for')||'local')
+   stage='rate-limit'
    const retryAfter=await allowWebsiteQr(pool,tag)
    if(retryAfter){
     const response=post({retryAfter},429)
     response.headers.set('Retry-After',String(retryAfter))
     return response
    }
+   stage='create'
    const {secret,...link}=await startWebsiteLink(pool)
+   await pruneWebsiteQrWindows(pool).catch(error=>{
+    console.warn('Website QR quota cleanup failed',error?.code??'unknown')
+   })
    const response=post(link)
    response.cookies.set(cookieName,secret,{...cookieOptions,maxAge:180})
    return response
@@ -73,6 +79,8 @@ export async function POST(request){
   return response
  }catch(error){
   if(db)await db.query('ROLLBACK').catch(()=>{})
+  if(![401,404,409].includes(error.status))
+   console.error('Website QR request failed',stage,error?.code??'unknown')
   return post({},[401,404,409].includes(error.status)?error.status:503)
  }finally{db?.release()}
 }
