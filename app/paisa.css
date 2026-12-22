@@ -42,6 +42,23 @@ a.tile:hover,.press:hover{transform:translateY(-2px)}
 
 .expense-sign-in :is(.cl-rootBox,.cl-cardBox){width:100%;max-width:100%;min-width:0}
 .expense-sign-in .cl-headerTitle{font:800 22px/1.15 'Bricolage Grotesque Variable',sans-serif;letter-spacing:-.02em;margin:0}
+.authSwitch{display:contents}
+.authTabs{display:none}
+@media(max-width:1023px){
+.authTabs{grid-column:1/-1;display:flex;gap:8px;justify-content:center}
+.authTabs button{flex:1;max-width:15rem;min-height:44px;padding:8px 14px;border:var(--paisa-outline);border-radius:100px;background:var(--card);color:var(--pen);font-weight:700;cursor:pointer;box-shadow:2px 2px var(--hard)}
+.authTabs button[aria-selected=true]{background:var(--butter);color:#1b1b1f}
+.authHidden{display:none}
+.authGrid .expense-sign-in-intro.tile{padding:1rem 1.25rem}
+.authGrid .expense-sign-in-intro h1{font-size:clamp(22px,6.3vw,30px);letter-spacing:-.03em}
+.authGrid .expense-sign-in-intro p{margin-top:6px;font-size:13px}
+.authGrid .qrCard{gap:8px;padding:12px}
+.authGrid .qrImage{width:min(176px,46vw);padding:6px;border-radius:14px}
+.authGrid .matchNumber{padding:5px 14px;font-size:15px}
+.authGrid .qrSteps{gap:5px;font-size:12px}
+.authGrid .expense-sign-in .cl-card{padding:1rem 1.15rem;box-shadow:none}
+.authGrid .expense-sign-in .cl-footer{padding-bottom:.5rem}
+}
 .qrCard{scroll-margin-top:16px}
 .qrImage{width:min(224px,66vw);height:auto;aspect-ratio:1;padding:8px;background:#fff;border:var(--paisa-outline);border-radius:18px;box-shadow:var(--drop)}
 @media(min-width:1024px){
