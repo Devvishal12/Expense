@@ -5,6 +5,7 @@ import {useClerk,useSession,useSignIn,useUser} from '@clerk/nextjs'
 import {useRouter} from 'next/navigation'
 import Link from 'next/link'
 import PhoneAuthShell from './PhoneAuthShell'
+import {mobileSignInError} from './sign-in-errors.mjs'
 
 export default function MobileSignIn({initialMethod,finish,androidLink}){
  const {isLoaded,signIn,setActive}=useSignIn()
@@ -13,7 +14,7 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
  const {signOut}=useClerk()
  const router=useRouter()
  const [method,choose]=useState(initialMethod),[phone,setPhone]=useState('+91'),[code,setCode]=useState('')
- const [factor,setFactor]=useState(null),[busy,wait]=useState(false),[error,warn]=useState('')
+ const [codeSent,setCodeSent]=useState(false),[busy,wait]=useState(false),[error,warn]=useState('')
  const running=useRef(false)
 
  async function switchAccount(nextMethod){
@@ -43,7 +44,7 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
     })
     return
    }
-   if(factor){
+   if(codeSent){
     const verdict=await signIn.attemptFirstFactor({strategy:'phone_code',code:code.trim()})
     if(verdict.status!=='complete'||!verdict.createdSessionId){
      warn('This account needs an additional verification step. Check your account in Expense.')
@@ -58,16 +59,14 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
     warn('Enter your phone number with the country code, such as +91.')
     return
    }
-   const attempt=await signIn.create({identifier:number})
-   const next=attempt.supportedFirstFactors?.find(option=>option.strategy==='phone_code')
-   if(!next?.phoneNumberId){
+   const attempt=await signIn.create({strategy:'phone_code',identifier:number})
+   if(attempt.status!=='needs_first_factor'){
     warn('SMS sign-in is unavailable for this account. Try Google or check your account.')
     return
    }
-   await signIn.prepareFirstFactor({strategy:'phone_code',phoneNumberId:next.phoneNumberId})
-   setFactor(next)
-  }catch{
-   warn(factor?'Could not verify the code. Check it and try again.':'Could not start sign-in. Check the details and try again.')
+   setCodeSent(true)
+  }catch(error){
+   warn(mobileSignInError(error,method==='google'?'google':codeSent?'verify':'send'))
   }finally{running.current=false;wait(false)}
  }
 
@@ -80,17 +79,17 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
     </div>
     {!busy&&<Link className="pill" href={finish}>Continue with this account</Link>}</>:<>
     <div className="flex flex-wrap gap-2">
-     <button className="pill" disabled={busy} aria-pressed={method==='google'} onClick={()=>{choose('google');warn('');setFactor(null);setCode('')}}>Google</button>
-     <button className="pill" disabled={busy} aria-pressed={method==='phone'} onClick={()=>{choose('phone');warn('');setFactor(null);setCode('')}}>Phone OTP</button>
+     <button className="pill" disabled={busy} aria-pressed={method==='google'} onClick={()=>{choose('google');warn('');setCodeSent(false);setCode('')}}>Google</button>
+     <button className="pill" disabled={busy} aria-pressed={method==='phone'} onClick={()=>{choose('phone');warn('');setCodeSent(false);setCode('')}}>Phone OTP</button>
     </div>
     <form className="grid gap-3" onSubmit={submit}>
-     {method==='phone'&&(factor?<label className="grid gap-1">SMS code
+     {method==='phone'&&(codeSent?<label className="grid gap-1">SMS code
       <input className="field" required autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{4,10}" value={code} onChange={e=>setCode(e.target.value)}/>
      </label>:<label className="grid gap-1">Phone number with country code
       <input className="field" type="tel" required autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)}/>
      </label>)}
-     <button className="press" disabled={!isLoaded||busy}>{busy?'Please wait…':method==='google'?'Continue with Google':factor?'Verify SMS code':'Send SMS code'}</button>
-     {factor&&<button type="button" disabled={busy} onClick={()=>{setFactor(null);setCode('');warn('')}}>Change phone number or request a new code</button>}
+     <button className="press" disabled={!isLoaded||busy}>{busy?'Please wait…':method==='google'?'Continue with Google':codeSent?'Verify SMS code':'Send SMS code'}</button>
+     {codeSent&&<button type="button" disabled={busy} onClick={()=>{setCodeSent(false);setCode('');warn('')}}>Change phone number or request a new code</button>}
     </form>
    </>}
    <div id="clerk-captcha"/>
