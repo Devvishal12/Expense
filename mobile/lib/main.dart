@@ -6,10 +6,13 @@ import 'ledger.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:flutter/services.dart';
 
 part 'compose.dart';
 part 'sync.dart';
+part 'website_qr.dart';
 
 const ink = Color(0xff080809),
     panel = Color(0xff121214),

@@ -231,6 +231,13 @@ extension Sync on _Dashboard {
                         ]
                         : [
                           Text(account),
+                          if (!kIsWeb &&
+                              defaultTargetPlatform == TargetPlatform.android)
+                            OutlinedButton.icon(
+                              onPressed: () => Navigator.pop(ctx, 'website-qr'),
+                              icon: const Icon(Icons.qr_code_scanner),
+                              label: const Text('Scan website QR'),
+                            ),
                           gap,
                           Text(
                             '${db.records.length} records · Updates every 4 seconds while open.',
@@ -260,6 +267,10 @@ extension Sync on _Dashboard {
           ),
     );
     if (!mounted || result == null) return;
+    if (result == 'website-qr' && mounted) {
+      await approveWebsiteQr();
+      return;
+    }
     if (result == 'login' && !RegExp(r'^[\w-]{24}$').hasMatch(code)) {
       notify('Paste the full one-time code.');
       return;
