@@ -45,7 +45,8 @@ a.tile:hover,.press:hover{transform:translateY(-2px)}
 .qrCard{scroll-margin-top:16px}
 .qrImage{width:min(224px,66vw);height:auto;aspect-ratio:1;padding:8px;background:#fff;border:var(--paisa-outline);border-radius:18px;box-shadow:var(--drop)}
 @media(min-width:1024px){
-.authGrid .qrImage{width:min(176px,36vh);padding:6px;border-radius:14px}
+.authGrid .qrCard{gap:6px;padding:10px 14px}
+.authGrid .qrImage{width:min(160px,32vh);padding:6px;border-radius:14px}
 .authGrid .qrCard h2{font-size:16px}
 .authGrid .matchNumber{padding:5px 14px;font-size:15px}
 .authGrid .qrSteps{gap:5px;font-size:12px}
