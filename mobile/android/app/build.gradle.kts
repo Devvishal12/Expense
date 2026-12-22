@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.devvishal12.expense_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
