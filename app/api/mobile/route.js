@@ -1,3 +1,4 @@
+import {changeMobileGroup} from '@/lib/mobile-groups.mjs'
 import {database} from '@/lib/database'
 import {snapshot,apply,digest} from '@/lib/cloud.mjs'
 import {randomBytes} from 'node:crypto'
@@ -61,6 +62,14 @@ export async function POST(request){
   if(error.code)throw error
   throw {status:409}
  }
+ }else if(body.op==='group_action'){
+  try{
+   const groupResult=await changeMobileGroup(db,user,body)
+   result={groupResult,...await snapshot(db,user)}
+  }catch(error){
+   if(error.code&&error.code!=='23505'&&error.code!=='22P02')throw error
+   throw {status:409}
+  }
  }else if(asking){
  paisaUser=user
  }else if(body.op==='logout'){
@@ -71,7 +80,7 @@ export async function POST(request){
  }else result=await apply(db,user,body)
  await db.query('COMMIT')
  committed=true
- if(confirming)revalidatePath('/dashboard','layout')
+ if(confirming||body.op==='group_action')revalidatePath('/dashboard','layout')
  if(!asking)return reply(result)
  }catch(e){
  if(!committed)await db.query('ROLLBACK')
