@@ -1,7 +1,6 @@
-import {liveInput} from '@/lib/live-input.mjs'
-import {liveTicket} from '@/app/voice'
+import {liveInput} from '../../lib/live-input.mjs'
 
-export function connectLive(hi,ui){
+export function connectLive(hi,ui,liveTicket){
  const ctx=new AudioContext()
  let ws,stream,mic,closed=false,paused=false,ready=false,timeout,idle,retry,retries=0,resuming=false,connectedAt=0
  const input=liveInput({...ui,reviewing:()=>true},{waitForTranscript:true})
@@ -30,7 +29,7 @@ export function connectLive(hi,ui){
   resuming=true
   retries++
   input.clear()
-  clearTimeout(timeout)
+  clearTimeout(timeout);clearTimeout(idle)
   const old=ws
   ws=null
   old?.close()
@@ -88,7 +87,7 @@ export function connectLive(hi,ui){
   const ticket=await liveTicket(hi)
   if(closed)return
   if(!ticket.token){
-   if(/429/.test(ticket.error||''))return fail('quota')
+   if(ticket.error==='daily limit'||/429/.test(ticket.error||''))return fail('quota')
    if(/token 5\d\d/.test(ticket.error||''))return recover('Gemini unavailable')
    return fail(ticket.error||'authorization')
   }

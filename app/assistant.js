@@ -52,21 +52,24 @@ export async function workspaceReply(question, scope=0, previous=''){
    !Number.isSafeInteger(scope)||scope<0||scope>2147483647||
    typeof previous!=='string'||previous.length>600)return null
  const db=database()
- const {workspaceContext,askWorkspaces}=await import('@/lib/paisa-workspaces.mjs')
+ const {workspaceContext,askWorkspaces,exactWorkspaceAnswer}=await import('@/lib/paisa-workspaces.mjs')
  const writable=explicitWorkspaceAdd(question)
  if(!writable&&!workspaceLookup(question)){
   const exact=await ledgerAnswer(db,userId,question,scope,previous)
   if(exact)return {answer:exact}
  }
- if(!await allowQuestion(db,'workspace:'+userId))return {error:'Paisa reached its daily Gemini limit. Try again after midnight IST.'}
  const profile=await currentUser().catch(()=>null)
  const names=[profile?.fullName,profile?.firstName,profile?.username].filter(Boolean)
  const context=await workspaceContext(db,userId,{name:names[0],aliases:names})
  if(!context.workspaces.some(w=>w.id===scope))return {error:'This workspace is no longer available.'}
+ const exact=!writable&&exactWorkspaceAnswer(context,question,scope)
+ if(!await allowQuestion(db,'workspace:'+userId))return exact?{answer:exact}:
+  {error:'Paisa reached its daily Gemini limit. Try again after midnight IST.'}
  try{
-  const result=await askWorkspaces(context,question,previous,writable)
+  const result=await askWorkspaces({...context,selectedScope:scope},question,previous,writable)
   if(result)return result
  }catch{}
+ if(exact)return {answer:exact}
  if(writable)return {error:'Gemini could not prepare the expense. Nothing was saved.',unavailable:true}
  const fallback=await ledgerAnswer(db,userId,question,scope,previous)
  return {answer:fallback||'Gemini could not look up that expense. Try again or check your transactions.'}

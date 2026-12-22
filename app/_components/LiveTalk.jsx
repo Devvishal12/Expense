@@ -12,12 +12,12 @@ import {savedSplitIntent} from '@/lib/saved-split.mjs'
 import {splitIntent} from '@/lib/voice-split.mjs'
 import {voiceSplit} from './voiceSplit'
 import ExpenseReview from './ExpenseReview'
-import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean,newExpenseIntent,requestedGroup,expenseLocationQuestion,locatedExpense,expenseReceipt,explicitWorkspaceAdd,workspaceLookup} from '@/lib/voice-expense.mjs'
+import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean,newExpenseIntent,requestedGroup,expenseLocationQuestion,locatedExpense,expenseReceipt,explicitWorkspaceAdd,workspaceLookup,correctWorkspaceDraft} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
 import {mixedDecision,orderedTurns} from '@/lib/live-input.mjs'
-import {connectLive} from './geminiLive'
+import {connectLive} from './geminiLive.mjs'
 import {workspaceReply,confirmWorkspaceExpense} from '@/app/assistant'
-import {speakPaisa} from '@/app/voice'
+import {liveTicket,speakPaisa} from '@/app/voice'
 import {ledgerQuestion,readFeature} from '@/lib/paisa-questions.mjs'
 import {today} from '@/lib/paisa.mjs'
 
@@ -179,14 +179,11 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
     const [result,groups]=await Promise.all([workspaceReply(q),api.destinations()])
     if(s.ended)return true
     if(result?.draft){
-     s.draft={...result.draft,groups,date:today(),budget:result.draft.groupOnly?-1:result.draft.budget}
+     s.draft={...result.draft,groups,date:today(),budget:result.draft.budget}
      display(s.draft)
      promptReview(s,review(s.draft,hi))
-    }else if(!purchase(q)||!result?.unavailable||/paid by|भुगतान|ने दिया/i.test(q)){
-     promptReview(s,result?.error??result?.answer??'Tell me the expense title, amount and workspace.')
-     return true
-    }
-    if(result?.draft)return true
+    }else promptReview(s,result?.error??result?.answer??'Tell me the expense title, amount and workspace.')
+    return true
    }catch{promptReview(s,'Could not prepare the expense. Nothing was saved.');return true}
    finally{s.saving=false}
   }
@@ -234,7 +231,7 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
     promptReview(s,d.original?editReview(d,hi):review(d,hi))
     return true
    }
-   if(choice==='save'&&!d.unclear&&d.budget&&d.group!==undefined){
+   if(choice==='save'&&!d.unclear&&(d.budget||d.groupOnly)&&d.group!==undefined){
     s.saving=true;s.draft=null;display(null)
     status(hi?'सेव हो रहा है…':'Saving…')
     try{
@@ -280,11 +277,12 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
     return true
    }
    if(typeof choice==='object'){
-    if(d.groupOnly&&choice.group===null){
-     promptReview(s,hi?'निजी खर्च के लिए पहले बजट बनाएँ।':'Create a personal budget before saving privately.')
+    const next=correctWorkspaceDraft(d,choice)
+    if(!next){
+     promptReview(s,hi?'दूसरे ग्रुप के लिए नया खर्च और भुगतान करने वाले का नाम बताइए।':'For another workspace, repeat the expense and name its payer.')
      return true
     }
-    s.draft={...d,...choice,unclear:false}
+    s.draft=next
    }
   }
   display(s.draft)
@@ -321,7 +319,7 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
    end('Gemini Live could not connect. Try again or use Ask Paisa.')
   }
   if(!window.AudioContext||!navigator.mediaDevices?.getUserMedia)return unavailable('microphone')
-  routeTo('Gemini Live · Kore voice')
+  routeTo('Gemini Live · Connecting voice…')
   status(hi?'जुड़ रही हूँ…':'Connecting…')
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
@@ -341,7 +339,7 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
     heard:show,end,fail:unavailable,
     review:()=>s.draft||null,
     onTurn:(q,seen)=>s.enqueue(q,null,seen),
-   })
+   },liveTicket)
   }catch{unavailable('startup')}
  }
  return <div className="liveTalk">

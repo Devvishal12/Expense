@@ -444,3 +444,80 @@ test('Paisa workspace context and confirmed writes stay within the signed-in acc
  assert.equal(cab.paid_by,'Friend QA')
  await assert.rejects(saveWorkspaceExpense(db,noBudget,{...paidByFriend,payer:'Unknown payer'}))
 })
+
+test('audit Hinglish workspace spending and tool writes through the Gemini HTTP SDK and PostgreSQL',async ()=>{
+ const {createServer}=await import('node:http')
+ const {GoogleGenAI}=await import('@google/genai')
+ const {workspaceContext,askWorkspaces,saveWorkspaceExpense}=await import('../lib/paisa-workspaces.mjs')
+ const {explicitWorkspaceAdd,workspaceLookup}=await import('../lib/voice-expense.mjs')
+ const requests=[]
+ const responses=[
+  {text:'₹231'},
+  {functionCall:{name:'add_expense',args:{workspace_name:'Goa Trip',title:'Zomato',amount:400,category:'Food & Dining'}}},
+  {functionCall:{name:'add_expense',args:{workspace_name:'Personal',title:'Chai',amount:60,category:'Food & Dining'}}},
+ ]
+ const server=createServer(async (req,res)=>{
+  let body=''
+  for await(const chunk of req)body+=chunk
+  requests.push(JSON.parse(body))
+  res.setHeader('Content-Type','application/json')
+  res.end(JSON.stringify({candidates:[{content:{role:'model',parts:[responses[requests.length-1]]},finishReason:'STOP'}]}))
+ })
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+ const ai=new GoogleGenAI({apiKey:'test-only',httpOptions:{baseUrl:'http://127.0.0.1:'+server.address().port,apiVersion:'v1beta'}})
+ await db.exec('BEGIN')
+ try{
+  const user=ledger(db,'audit-user'), shared=circles(db,'audit-user')
+  const [{id:budget}]=await user.saveBudget({name:'Food & Dining',amount:'5000',icon:'food'})
+  await user.addExpense(budget,{name:'Pav Bhaji',amount:'231.00'})
+  const {circle_id:goa}=await shared.create('Goa Trip','Vishal')
+  const {circle_id:car}=await shared.create('Car','Vishal')
+  const {circle_id:hidden}=await circles(db,'audit-stranger').create('Hidden','Owner')
+  await circles(db,'audit-stranger').share(hidden,{name:'Secret expense',amount:'231'})
+  const {invite}=await shared.invite(car)
+  await circles(db,'audit-stranger').join(invite,'Guest')
+  await circles(db,'audit-stranger').share(car,{name:'Not mine',amount:'231'})
+  const context=await workspaceContext(db,'audit-user',{name:'Vishal',aliases:[]})
+  const question='Aaj maine ₹231 kis cheez par aur kis workspace mein kharch kiye?'
+  assert.equal(workspaceLookup(question),true)
+  const {answer}=await askWorkspaces(context,question,'',false,ai)
+  assert.equal(answer,`Pav Bhaji पर ₹231 · Vishal · ${context.today}`)
+  const dataFromWire=JSON.parse(requests[0].systemInstruction.parts.map(p=>p.text).join('').split('Authorized data: ')[1])
+  assert.deepEqual(dataFromWire.workspaces.map(w=>w.name),['Vishal','Goa Trip','Car'])
+  const pavBhaji=dataFromWire.expenses.find(row=>row.title==='Pav Bhaji')
+  assert.equal(pavBhaji.paid_by,'Vishal')
+  assert.ok(pavBhaji.created_at)
+  assert.ok(dataFromWire.expenses.some(row=>row.title==='Not mine'&&!row.paid_by_me))
+  assert.ok(!dataFromWire.expenses.some(row=>row.title==='Secret expense'))
+  assert.equal(dataFromWire.today,context.today)
+  assert.equal(requests[0].tools,undefined)
+  const personalCommand='vIsHaL mein Zomato 400 add karo'
+  assert.equal(explicitWorkspaceAdd(personalCommand),true)
+  const {draft:personal}=await askWorkspaces(context,personalCommand,'',true,ai)
+  assert.equal(requests[1].tools[0].functionDeclarations[0].name,'add_expense')
+  assert.equal(personal.group,null)
+  assert.equal((await user.expenses()).length,1)
+  const receipt=await saveWorkspaceExpense(db,'audit-user',personal)
+  assert.equal(+receipt.amount,400)
+  const [storedPersonal]=await user.expenses()
+  assert.equal(storedPersonal.name,'Zomato')
+  assert.equal(storedPersonal.paisa_category,'Food & Dining')
+  const groupCommand='Goa Trip mein chai 60 add karo'
+  assert.equal(explicitWorkspaceAdd(groupCommand),true)
+  const {draft:group}=await askWorkspaces(context,groupCommand,'',true,ai)
+  assert.equal(group.group,goa)
+  assert.equal((await shared.feed(goa)).length,0)
+  const groupReceipt=await saveWorkspaceExpense(db,'audit-user',group)
+  assert.equal(groupReceipt.groupName,'Goa Trip')
+  assert.equal(+groupReceipt.amount,60)
+  const [storedGroup]=await shared.feed(goa)
+  assert.equal(storedGroup.purpose,'Chai')
+  assert.equal(storedGroup.source_expense_id,null)
+  assert.deepEqual((await shared.feed(car)).map(row=>row.purpose),['Not mine'])
+  assert.equal((await user.expenses()).length,2)
+ }finally{
+  await db.exec('ROLLBACK')
+  await new Promise(resolve=>server.close(resolve))
+ }
+ assert.equal((await ledger(db,'audit-user').expenses()).length,0)
+})

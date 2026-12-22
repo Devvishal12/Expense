@@ -9,7 +9,7 @@ export async function liveTicket(hi){
  const key=process.env.GEMINI_API_KEY
  if(!userId||!key||typeof hi!=='boolean')return {error:'configuration'}
  const db=database()
- if(!await allowQuestion(db,userId))return {error:'daily limit'}
+ if(!await allowQuestion(db,'live:'+userId))return {error:'daily limit'}
  const {liveSetup}=await import('@/lib/live-setup.mjs')
  const setup=liveSetup(hi)
  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens',{
@@ -19,6 +19,7 @@ export async function liveTicket(hi){
  })
  if(!response.ok)return {error:'token '+response.status}
  const {name}=await response.json()
+ if(typeof name!=='string'||!name.startsWith('auth_tokens/'))return {error:'malformed token'}
  return {token:name,model:setup.model}
 }
 

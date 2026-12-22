@@ -53,3 +53,8 @@ test('late completed input settles once and discard cancels pending approval',as
  late.accept({turnComplete:true})
  assert.deepEqual(turns,['हाँ।','हाँ।'])
 })
+
+test('a comma in a standalone Hindi confirmation is not a second command',()=>{
+ assert.equal(mixedDecision('हाँ, सेव करो।'),false)
+ assert.equal(mixedDecision('हाँ, Vishal में बदलो'),true)
+})
