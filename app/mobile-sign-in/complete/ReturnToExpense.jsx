@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {completeAndroidSignIn} from '@/app/mobile'
+import PhoneAuthShell from '../PhoneAuthShell'
 
 export default function ReturnToExpense({challenge,app}){
  const started=useRef(false)
@@ -16,11 +17,9 @@ export default function ReturnToExpense({challenge,app}){
    window.location.assign(target)
   }).catch(()=>setError(true))
  },[challenge,app])
- return <main className="paper mx-auto max-w-md px-4 py-10">
-  <section className="tile grid gap-4 p-5">
-   <h1 className="text-xl font-semibold">Return to Expense</h1>
+ return <PhoneAuthShell title="Return to Expense">
    {error?<p role="alert">Sign-in could not finish. Start again in Expense.</p>:
-    link?<a className="press" href={link}>Open Expense</a>:<p>Connecting your verified account…</p>}
-  </section>
- </main>
+    link?<><p>Your account is verified. Tap below if the app did not open automatically.</p>
+     <a className="press" href={link}>Open Expense</a></>:<p>Connecting your verified account…</p>}
+ </PhoneAuthShell>
 }

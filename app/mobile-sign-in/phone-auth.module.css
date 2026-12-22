@@ -1,0 +1,40 @@
+.screen {
+  --paper: #fcf6eb;
+  --card: #fffdf7;
+  --pen: #211c28;
+  --faint: #655b6e;
+  --butter: #ffe485;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 24px 16px;
+  background: var(--paper);
+  color: var(--pen);
+  color-scheme: light;
+  font-family: "DM Sans Variable", sans-serif;
+}
+.card {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 420px);
+  padding: clamp(18px, 5vw, 30px);
+  background: var(--card);
+  border: 2px solid var(--pen);
+  border-radius: 26px;
+  box-shadow: 4px 5px var(--pen);
+  overflow-wrap: anywhere;
+}
+.header { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+.card h1 { font-size: clamp(1.6rem, 6vw, 2rem); font-weight: 800; line-height: 1.1; }
+.card :global(.press), .card :global(.pill), .card :global(.field) {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 2px solid var(--pen);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--pen);
+}
+.card :global(.press), .card :global(.pill[aria-pressed="true"]) { background: #cbb8f8; }
+.card :global(.press), .card :global(.pill) { text-align: center; font-weight: 700; }
+.card :global(.press:disabled), .card :global(.pill:disabled) { opacity: .6; }

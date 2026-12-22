@@ -4,6 +4,7 @@ import {useState,useRef} from 'react'
 import {useClerk,useSession,useSignIn,useUser} from '@clerk/nextjs'
 import {useRouter} from 'next/navigation'
 import Link from 'next/link'
+import PhoneAuthShell from './PhoneAuthShell'
 
 export default function MobileSignIn({initialMethod,finish,androidLink}){
  const {isLoaded,signIn,setActive}=useSignIn()
@@ -70,9 +71,7 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
   }finally{running.current=false;wait(false)}
  }
 
- return <main className="paper mx-auto max-w-md px-4 py-10">
-  <section className="tile grid gap-4 p-5">
-   <h1 className="text-xl font-semibold">Sign in to Expense</h1>
+ return <PhoneAuthShell title="Sign in to Expense">
    {isSignedIn?<><p>Your browser is signed in as {user?.primaryEmailAddress?.emailAddress||user?.primaryPhoneNumber?.phoneNumber||user?.fullName||'your Expense account'}.</p>
     <p>To sign in again, choose Google or Phone OTP. This signs out the current browser session.</p>
     <div className="flex flex-wrap gap-2">
@@ -94,7 +93,7 @@ export default function MobileSignIn({initialMethod,finish,androidLink}){
      {factor&&<button type="button" disabled={busy} onClick={()=>{setFactor(null);setCode('');warn('')}}>Change phone number or request a new code</button>}
     </form>
    </>}
+   <div id="clerk-captcha"/>
    {error&&<p role="alert">{error}</p>}
-  </section>
- </main>
+ </PhoneAuthShell>
 }
