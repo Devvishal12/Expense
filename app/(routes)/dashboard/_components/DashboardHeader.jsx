@@ -50,7 +50,7 @@ export default function DashboardHeader() {
  const title=titles[path]?.[hi?1:0]||path.split('/').pop()
  return <header className="dashHeader">
   <div className="row py-6">
-  <div className="mr-auto"><small>{path==='/ask'?'Your AI money buddy':path==='/settings'?'Make it yours':new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',weekday:'long'})}</small>
+  <div className="mr-auto"><small>{path==='/ask'?'Your AI money buddy':path==='/settings'?'Make it yours':path==='/insights'?new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}):new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',weekday:'long'})}</small>
   <h1 className="headline">{path.match(/groups\/\d+/)?'Group':path==='/dashboard'?'Overview':/^\d+$/.test(title)?'Expenses':title}</h1></div>
   <Lookup/>
   <select className="tag" aria-label="Appearance" value={theme} onChange={e=>change(e.target.value)}>{['light','dark','system'].map(t=><option key={t} value={t}>{t[0].toUpperCase()+t.slice(1)}</option>)}</select>

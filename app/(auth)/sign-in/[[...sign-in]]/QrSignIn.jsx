@@ -16,7 +16,7 @@ export default function QrSignIn(){
  const {isLoaded,signIn,setActive}=useSignIn()
  const router=useRouter()
  const [qr,show]=useState(null),[status,report]=useState('')
- const request=useRef(null),working=useRef(false)
+ const request=useRef(null),working=useRef(false),started=useRef(false)
  useEffect(()=>()=>request.current?.abort(),[])
  async function start(){
   if(!isLoaded||working.current)return
@@ -50,6 +50,11 @@ export default function QrSignIn(){
    if(!signal.aborted){show(null);report(error instanceof Error?error.message:'Could not sign in with QR. Use the regular form below.')}
   }finally{working.current=false}
  }
+ useEffect(()=>{
+  if(!isLoaded||started.current)return
+  started.current=true
+  start()
+ },[isLoaded])
  return <section className="tile mb-4 flex w-full flex-col items-center gap-3 p-5 text-center">
   <h2 className="text-lg font-semibold">Sign in with your phone</h2>
   <p className="text-sm">In the signed-in Expense Android app, open Linked devices and scan the QR. Check that both screens show the same number before approving.</p>
