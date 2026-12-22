@@ -522,6 +522,31 @@ test('audit Hinglish workspace spending and tool writes through the Gemini HTTP 
  assert.equal((await ledger(db,'audit-user').expenses()).length,0)
 })
 
+test('A mobile Paisa review saves once into the ledger read by website Paisa',async()=>{
+ const {applyPaisaToolReview}=await import('../lib/paisa-tools.mjs')
+ const {replyInWorkspace}=await import('../lib/paisa-reply.mjs')
+ const {expenseDraft,workspaceContext}=await import('../lib/paisa-workspaces.mjs')
+ const owner='paisa-mobile-sync-owner',other='paisa-mobile-sync-other'
+ await db.exec('BEGIN')
+ try{
+  const groups=circles(db,owner)
+  await groups.create('Mobile Test Trip','You')
+  const {draft}=expenseDraft({title:'Mobile Test Coffee',amount:57,category:'Food & Dining',
+   workspace_name:'group Mobile Test Trip'},(await workspaceContext(db,owner)).workspaces)
+  assert.ok(draft?.groupOnly)
+  const {rows:[review]}=await db.query(
+   "INSERT INTO paisa_tool_reviews(owner_id,tool,payload) VALUES ($1,'add_expense',$2) RETURNING token",
+   [owner,JSON.stringify(draft)])
+  assert.equal((await groups.feed(draft.group)).length,0)
+  await assert.rejects(applyPaisaToolReview(db,other,review.token),/expired or was already used/)
+  assert.match(await applyPaisaToolReview(db,owner,review.token),/Saved Mobile Test Coffee/)
+  await assert.rejects(applyPaisaToolReview(db,owner,review.token),/expired or was already used/)
+  assert.equal((await groups.feed(draft.group)).length,1)
+  const website=await replyInWorkspace(db,owner,'What did I spend today?',draft.group)
+  assert.match(website.answer,/Mobile Test Coffee/)
+ }finally{await db.exec('ROLLBACK')}
+})
+
 test('Paisa extended tools validate contracts, isolate workspaces and consume confirmed reviews once',async ()=>{
  const {dispatchPaisaTool,applyPaisaToolReview,validToolArguments,paisaToolDeclarations}=await import('../lib/paisa-tools.mjs')
  const {toolConfirmation,toolRequest}=await import('../lib/paisa-tool-intent.mjs')

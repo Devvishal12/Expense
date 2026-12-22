@@ -5,6 +5,9 @@ import {clerkClient} from '@clerk/nextjs/server'
 import {allowQuestion} from '@/lib/assistant.mjs'
 import {ledgerAnswer} from '@/lib/paisa-ledger.mjs'
 import {askWorkspaces, workspaceContext} from '@/lib/paisa-workspaces.mjs'
+import {replyInWorkspace} from '@/lib/paisa-reply.mjs'
+import {applyPaisaToolReview} from '@/lib/paisa-tools.mjs'
+import {revalidatePath} from 'next/cache'
 const origin='https://expense-mobile-vishal12.vercel.app'
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Content-Type, X-Expense-Key','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'}
 export function OPTIONS(){return new Response(null,{headers,status:204})}
@@ -15,10 +18,16 @@ export async function POST(request){
  if(!/^[\w-]{24,64}$/.test(raw))return reply({},401)
  const body=await request.json().catch(()=>null)
  if(!body)return reply({},400)
- const asking=body.op==='ask'
+ const sharedAsk=body.op==='paisa_ask'
+ const asking=sharedAsk||body.op==='ask'
+ const confirming=body.op==='paisa_confirm'
+ const scope=body.scope??0
  const question=typeof body.question==='string'?body.question.trim():''
  const previous=body.previous??''
  if(asking&&(!question||question.length>600||typeof previous!=='string'||previous.length>600))return reply({},400)
+ if(sharedAsk&&(!Number.isSafeInteger(scope)||scope<0||scope>2147483647))return reply({},400)
+ if(confirming&&(typeof body.review!=='string'||!/^[-0-9a-f]{36}$/i.test(body.review)||
+   (body.budget!=null&&!Number.isSafeInteger(body.budget))))return reply({},400)
  const pool=database()
  const db=await pool.connect()
  let paisaUser
@@ -40,6 +49,14 @@ export async function POST(request){
  await db.query("UPDATE mobile_access SET digest=$1,pairing=false,expires=now()+interval '7 days' WHERE digest=$2",[digest(token),login.digest])
  const profile=await (await clerkClient()).users.getUser(user)
  result={token,account:profile.primaryEmailAddress?.emailAddress||profile.username||user,...await snapshot(db,user)}
+ }else if(confirming){
+ try{
+  const answer=await applyPaisaToolReview(db,user,body.review,body.budget)
+  result={answer,...await snapshot(db,user)}
+ }catch(error){
+  if(error.code)throw error
+  throw {status:409}
+ }
  }else if(asking){
  paisaUser=user
  }else if(body.op==='logout'){
@@ -50,12 +67,25 @@ export async function POST(request){
  }else result=await apply(db,user,body)
  await db.query('COMMIT')
  committed=true
+ if(confirming)revalidatePath('/dashboard','layout')
  if(!asking)return reply(result)
  }catch(e){
  if(!committed)await db.query('ROLLBACK')
  return reply({},[400,401,409,422].includes(e.status)?e.status:503)
  }finally{db.release()}
  try {
+  if(sharedAsk){
+   const result=await replyInWorkspace(pool,paisaUser,question,scope,previous,
+    async()=>(await clerkClient()).users.getUser(paisaUser))
+   const draft=result?.draft
+   if(draft&&!draft.toolToken){
+    const {rows:[review]}=await pool.query(
+     "INSERT INTO paisa_tool_reviews(owner_id,tool,payload) VALUES ($1,'add_expense',$2) RETURNING token",
+     [paisaUser,JSON.stringify(draft)])
+    return reply({draft:{...draft,toolToken:review.token}})
+   }
+   return reply(result??{error:'Paisa could not answer that question.'})
+  }
   if(!await allowQuestion(pool,'mobile-paisa:'+paisaUser))return reply({},429)
   const exact=await ledgerAnswer(pool,paisaUser,question,0,previous)
   if(exact)return reply({answer:exact,source:'ledger'})
