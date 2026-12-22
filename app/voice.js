@@ -33,16 +33,16 @@ export async function speakPaisa(text,lang){
  try{
   const {ttsRequest,ttsAudio}=await import('@/lib/paisa-tts.mjs')
   const body=JSON.stringify(ttsRequest(text,lang))
-  for(let attempt=0;attempt<2;attempt++){
+  for(const model of ['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts']){
    try{
-    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',{
+    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
      method:'POST',redirect:'error',signal:AbortSignal.timeout(6500),cache:'no-store',
      headers:{'Content-Type':'application/json','x-goog-api-key':key},
      body,
     })
     if(response.ok)return ttsAudio(await response.json())
-    if(response.status<500)return null
-   }catch{}
+    console.warn('Paisa speech failed',model,response.status)
+   }catch(error){console.warn('Paisa speech error',model,error?.name||'failed')}
   }
   return null
  }catch{return null}
