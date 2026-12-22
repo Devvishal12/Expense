@@ -7,7 +7,12 @@ async function linking(op,id,signal){
  const response=await fetch('/api/mobile/website-link',{
   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id}),signal,
  })
- if(!response.ok)throw Error(response.status===429?'Too many QR requests. Try again later.':'This QR expired or could not connect. Generate a new one.')
+ if(response.status===429){
+  const seconds=Number(response.headers.get('Retry-After'))
+  const minutes=Math.max(1,Math.ceil(seconds/60)||1)
+  throw Error(`Too many QR requests. Try again in about ${minutes} minute${minutes===1?'':'s'}.`)
+ }
+ if(!response.ok)throw Error('This QR expired or could not connect. Generate a new one.')
  return response.json()
 }
 
@@ -16,27 +21,29 @@ export default function QrSignIn(){
  const {isSignedIn}=useAuth()
  const {signOut}=useClerk()
  const [qr,show]=useState(null),[status,report]=useState(''),[switchAccount,showSwitch]=useState(false)
+ const [inProgress,setInProgress]=useState(false)
  const request=useRef(null),working=useRef(false),started=useRef(false)
  useEffect(()=>()=>request.current?.abort(),[])
  async function start(){
   if(!isLoaded||working.current)return
+  working.current=true
+  setInProgress(true)
   request.current?.abort()
   const controller=new AbortController()
   request.current=controller
   const {signal}=controller
   show(null);showSwitch(false);report('Generating QR…')
   try{
-   const [{id,match,payload},QRCode]=await Promise.all([linking('start',undefined,signal),import('qrcode')])
+   const [{id,match,payload,expiresIn},QRCode]=await Promise.all([linking('start',undefined,signal),import('qrcode')])
    const image=await QRCode.toDataURL(payload,{width:224,margin:3,errorCorrectionLevel:'M'})
    if(signal.aborted)return
    show({match,image});report('Waiting for phone approval…')
-   const deadline=Date.now()+180000
+   const deadline=Date.now()+expiresIn*1000
    while(!signal.aborted&&Date.now()<deadline){
     await new Promise(resolve=>setTimeout(resolve,2200))
     if(signal.aborted)return
     const {ticket}=await linking('poll',id,signal)
     if(!ticket)continue
-    working.current=true
     show(null);report('Signing in…')
     if(!isSignedIn){
      const result=await signIn.create({strategy:'ticket',ticket})
@@ -55,19 +62,22 @@ export default function QrSignIn(){
    if(!signal.aborted){show(null);report('QR expired. Generate a new one.')}
   }catch(error){
    if(!signal.aborted){show(null);report(error instanceof Error?error.message:'Could not sign in with QR. Generate a new QR code.')}
-  }finally{working.current=false}
+  }finally{working.current=false;if(!signal.aborted)setInProgress(false)}
  }
  useEffect(()=>{
   if(!isLoaded||started.current)return
-  started.current=true
-  start()
+  const timer=setTimeout(()=>{
+   started.current=true
+   start()
+  },0)
+  return ()=>clearTimeout(timer)
  },[isLoaded])
  return <section className="tile qrCard flex w-full flex-col items-center gap-3 p-4 text-center lg:gap-2 lg:p-3.5">
   <h2 className="text-lg font-semibold">Sign in with your phone</h2>
   {qr&&<><img className="qrImage" width="224" height="224" alt="Expense sign-in QR code" src={qr.image}/>
    <strong className="matchNumber tabular-nums">Matching number {qr.match}</strong></>}
   <p aria-live="polite" className="text-sm">{status}</p>
-  <button className="press min-h-11" disabled={!isLoaded||working.current} onClick={start}>{qr?'Generate a new QR':'Generate sign-in QR'}</button>
+  {!inProgress&&<button className="press min-h-11" disabled={!isLoaded} onClick={start}>Generate sign-in QR</button>}
   {switchAccount&&<button className="min-h-11" onClick={()=>signOut({redirectUrl:'/sign-in'})}>Sign out of this browser</button>}
   <ol className="qrSteps">
    <li><b>1</b><span>Open the Expense Android app and sign in.</span></li>

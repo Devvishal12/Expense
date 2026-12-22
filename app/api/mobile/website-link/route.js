@@ -2,9 +2,8 @@ import {NextResponse} from 'next/server'
 import {auth,clerkClient} from '@clerk/nextjs/server'
 import {cookies} from 'next/headers'
 import {database} from '@/lib/database'
-import {allowQuestion} from '@/lib/assistant.mjs'
 import {digest} from '@/lib/cloud.mjs'
-import {qrId,qrKey,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink,completeWebsiteLink} from '@/lib/website-qr.mjs'
+import {qrId,qrKey,allowWebsiteQr,resumeWebsiteLink,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink,completeWebsiteLink} from '@/lib/website-qr.mjs'
 
 import {issueWebsiteSession,websiteSessionCookie,websiteSessionAge} from '@/lib/website-session.mjs'
 
@@ -28,8 +27,18 @@ export async function POST(request){
  try{
   if(op==='start'){
    const pool=database()
+   const existing=(await cookies()).get(cookieName)?.value
+   if(qrKey.test(existing??'')){
+    const link=await resumeWebsiteLink(pool,existing)
+    if(link)return post(link)
+   }
    const tag=digest(request.headers.get('x-vercel-forwarded-for')||'local')
-   if(!await allowQuestion(pool,'website-qr:'+tag))return post({},429)
+   const retryAfter=await allowWebsiteQr(pool,tag)
+   if(retryAfter){
+    const response=post({retryAfter},429)
+    response.headers.set('Retry-After',String(retryAfter))
+    return response
+   }
    const {secret,...link}=await startWebsiteLink(pool)
    const response=post(link)
    response.cookies.set(cookieName,secret,{...cookieOptions,maxAge:180})
