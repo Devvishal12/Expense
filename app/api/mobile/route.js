@@ -7,6 +7,7 @@ import {ledgerAnswer} from '@/lib/paisa-ledger.mjs'
 import {askWorkspaces, workspaceContext} from '@/lib/paisa-workspaces.mjs'
 import {replyInWorkspace} from '@/lib/paisa-reply.mjs'
 import {applyPaisaToolReview} from '@/lib/paisa-tools.mjs'
+import {androidChallenge,androidGrantDigest,validAndroidChallenge} from '@/lib/android-login.mjs'
 import {revalidatePath} from 'next/cache'
 const origin='https://expense-mobile-vishal12.vercel.app'
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Content-Type, X-Expense-Key','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'}
@@ -18,6 +19,9 @@ export async function POST(request){
  if(!/^[\w-]{24,64}$/.test(raw))return reply({},401)
  const body=await request.json().catch(()=>null)
  if(!body)return reply({},400)
+ const androidLogin=body.op==='android_login'
+ if(androidLogin&&(!validAndroidChallenge(raw)||!validAndroidChallenge(body.verifier)))return reply({},400)
+ const accessDigest=androidLogin?androidGrantDigest(raw,androidChallenge(body.verifier)):digest(raw)
  const sharedAsk=body.op==='paisa_ask'
  const asking=sharedAsk||body.op==='ask'
  const confirming=body.op==='paisa_confirm'
@@ -34,8 +38,8 @@ export async function POST(request){
  let committed=false
  try{
  await db.query('BEGIN')
- const pairing=body.op==='login'
- const {rows:[login]}=await db.query('SELECT * FROM mobile_access WHERE digest=$1 AND pairing=$2 AND expires>now() FOR UPDATE',[digest(raw),pairing])
+ const pairing=body.op==='login'||androidLogin
+ const {rows:[login]}=await db.query('SELECT * FROM mobile_access WHERE digest=$1 AND pairing=$2 AND expires>now() FOR UPDATE',[accessDigest,pairing])
  if(!login)throw {status:401}
  const user=login.owner_id
  if(pairing||Date.now()-login.checked.getTime()>60000){

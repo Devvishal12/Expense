@@ -5,7 +5,7 @@ import {useSignIn,useUser} from '@clerk/nextjs'
 import {useRouter} from 'next/navigation'
 import Link from 'next/link'
 
-export default function MobileSignIn({initialMethod}){
+export default function MobileSignIn({initialMethod,finish,direct}){
  const {isLoaded,signIn,setActive}=useSignIn()
  const {isSignedIn,user}=useUser()
  const router=useRouter()
@@ -22,8 +22,8 @@ export default function MobileSignIn({initialMethod}){
    if(method==='google'){
     await signIn.authenticateWithRedirect({
      strategy:'oauth_google',
-     redirectUrl:'/mobile-sign-in/callback',
-     redirectUrlComplete:'/dashboard/connect',
+     redirectUrl:'/mobile-sign-in/callback?'+new URLSearchParams({finish}),
+     redirectUrlComplete:finish,
     })
     return
    }
@@ -34,7 +34,7 @@ export default function MobileSignIn({initialMethod}){
      return
     }
     await setActive({session:verdict.createdSessionId})
-    router.replace('/dashboard/connect')
+    router.replace(finish)
     return
    }
    const number=phone.replace(/[\s()-]/g,'')
@@ -59,7 +59,7 @@ export default function MobileSignIn({initialMethod}){
   <section className="tile grid gap-4 p-5">
    <h1 className="text-xl font-semibold">Sign in to Expense</h1>
    {isSignedIn?<><p>Signed in as {user?.primaryEmailAddress?.emailAddress||user?.primaryPhoneNumber?.phoneNumber||user?.fullName||'your Expense account'}.</p>
-    <Link className="press" href="/dashboard/connect">Connect this account to the app</Link></>:<>
+    <Link className="press" href={finish}>{direct?'Continue in Expense':'Connect this account to the app'}</Link></>:<>
     <div className="flex flex-wrap gap-2">
      <button className="pill" disabled={busy} aria-pressed={method==='google'} onClick={()=>{choose('google');warn('');setFactor(null);setCode('')}}>Google</button>
      <button className="pill" disabled={busy} aria-pressed={method==='phone'} onClick={()=>{choose('phone');warn('');setFactor(null);setCode('')}}>Phone OTP</button>
@@ -74,7 +74,7 @@ export default function MobileSignIn({initialMethod}){
      {factor&&<button type="button" disabled={busy} onClick={()=>{setFactor(null);setCode('');warn('')}}>Change phone number or request a new code</button>}
     </form>
     {error&&<p role="alert">{error}</p>}
-    <Link href="/sign-in?redirect_url=%2Fdashboard%2Fconnect">Open regular sign-in</Link>
+    <Link href={'/sign-in?'+new URLSearchParams({redirect_url:finish})}>Open regular sign-in</Link>
    </>}
   </section>
  </main>
