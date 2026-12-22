@@ -66,6 +66,6 @@ export default function QrSignIn(){
    <li><b>2</b><span>Go to Linked devices and scan this QR.</span></li>
    <li><b>3</b><span>Check that both screens show the same number, then approve.</span></li>
   </ol>
-  <p className="text-xs">Scanning not working? Use the email or phone form below.</p>
+  <p className="text-xs">Scanning not working? Use the email or phone option.</p>
  </section>
 }
