@@ -34,7 +34,7 @@ export default function Landing(){
   <Link className="brand" href="/"><img src="/paisa.svg" alt=""/>Expense</Link>
   <p>Made for trips, flatmates &amp; families</p>
   <div className="row"><Link href="/dashboard/groups">Open Groups</Link>
-   <Info name="Privacy">Demo entries stay in this page until you reload. Signed-in expenses sync across devices. Only share group invites with people you trust. Using voice chat sends audio and spending totals to Google.</Info>
+   <Info name="Privacy">Demo entries stay in this page until you reload. Signed-in expenses sync across devices. Only share group invites with people you trust. Paisa may send your question and relevant spending records to Google Gemini for a reply.</Info>
    <Info name="Terms">Use Expense to track your own spending and expenses you have permission to share. Check amounts and balances before settling with friends. The UPI preview does not transfer money.</Info>
   </div>
  </footer>
