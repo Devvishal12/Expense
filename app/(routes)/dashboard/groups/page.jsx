@@ -60,7 +60,8 @@ async function Diary({group,account}) {
             <p className="text-sm font-medium">No expenses yet</p>
             <p className="mt-1 text-sm text-zinc-600">Share your first expense above to start the diary.</p>
           </div>}
-          {rows.map(row=><article key={row.id} className="border-t pt-4 flex flex-wrap justify-between gap-2">
+          {rows.map((row,i)=>{const day=date.format(row.posted).split(',')[0],prev=i?date.format(rows[i-1].posted).split(',')[0]:''
+            return <div key={row.id}>{day!==prev&&<p className="expenseDay">{day}</p>}<article className="border-t pt-4 flex flex-wrap justify-between gap-2">
             <b className="avatar">{row.nickname[0]}</b><div className="min-w-0 flex-1 break-words"><h3 className="font-medium">{row.purpose}</h3>
               <p className="text-sm text-zinc-600"> {row.review&&<>{row.paisa_category??row.review.category} · {row.review.date}<br/>Paid by {row.review.paidBy.map(x=>x.member+' '+rupees.format(x.amount)).join(', ')}<br/>{row.review.splitType==='settlement'?'Received by':'Shares'} · {row.review.splits.map(x=>x.member+' '+rupees.format(x.owes)).join(', ')}<br/>Logged by </>}{row.nickname}{row.mine?' (you)':''} · {date.format(row.posted)} IST</p></div>
             <div><strong>{rupees.format(row.amount)}</strong>
@@ -68,7 +69,7 @@ async function Diary({group,account}) {
                 <input type="hidden" name="expense" value={row.id}/>
               </Form>}
             </div>
-          </article>)}
+          </article></div>})}
         </section>
 
         <section id="balances" className={panel}>
@@ -84,7 +85,7 @@ async function Diary({group,account}) {
           </div>)}
         </section>
       </div><aside className="stack"><AddAI admin={creator} key={id} id={id} names={members.map(m=>m.nickname)} me={members.find(m=>m.me)?.nickname}/>
-        <details className="tile"><summary>Manual entry</summary><Form action="share" group={id} label="Share expense">
+        <details className="tile manualEntry"><summary>Add expense manually</summary><Form action="share" group={id} label="Share expense">
           <input required name="name" maxLength={100} placeholder="Expense description"/>
           <input required name="amount" type="number" step="0.01" min="0.01" placeholder="Amount (₹)"/>
         </Form></details>
@@ -113,10 +114,11 @@ export default async function Groups({searchParams}) {
         <Link className="press" href="/dashboard/recycle-bin">Recycle Bin</Link>
         {groups.length>0 && !active && <SetupDialog activeId={active?.id}><Setup/></SetupDialog>}
       </div>
-      {groups.length===0 ? <>
-        <p className="text-zinc-600">Share expenses with family and friends. Your personal budgets stay private.</p>
+      {groups.length===0 ? <div className="tile stack emptyGroups">
+        <h2 className="headline">Start your first group</h2>
+        <p>Share expenses with family and friends. Your personal budgets stay private.</p>
         <Setup initial/>
-      </> : !g && <Board groups={stats.map(({id,title,members})=>({id,title,members,admin:groups.some(g=>g.id===id&&g.creator),spent:Math.round(Number(totals.rows.find(r=>r.circle_id===id)?.spent||0)*100)}))}/>}
+      </div> : !g && <Board groups={stats.map(({id,title,members})=>({id,title,members,admin:groups.some(g=>g.id===id&&g.creator),spent:Math.round(Number(totals.rows.find(r=>r.circle_id===id)?.spent||0)*100)}))}/>}
       {active ? <Diary key={active.id} group={active} account={account}/> : g && <p>Group unavailable.</p>}
     </div>
   </main>

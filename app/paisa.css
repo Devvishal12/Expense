@@ -36,11 +36,19 @@ a.tile:hover,.press:hover{transform:translateY(-2px)}
 @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes bob{50%{transform:translateY(-3px)}}
 .bob{animation:bob 3s ease-in-out infinite}
-@media(max-width:960px){.paper .spread{grid-template-columns:1fr;gap:70px}.sheet{max-width:685px;padding:18px 22px}.paper nav{display:none}#features{grid-template-columns:1fr 1fr}.demo img{right:0}}
+@media(max-width:960px){.paper .spread{grid-template-columns:1fr;gap:70px}.sheet{max-width:685px;padding:18px 22px}.paper header nav{display:flex;order:3;width:100%;justify-content:center;gap:18px;margin:0;padding:2px 0;overflow-x:auto;scrollbar-width:none}.paper header nav::-webkit-scrollbar{display:none}.paper header nav a{white-space:nowrap}#features{grid-template-columns:1fr 1fr}.demo img{right:0}}
 @media(max-width:600px){.sheet{padding:18px 14px}.paper header .press,.demo .tag{padding:7px;font-size:11px}.brand{gap:4px;font-size:19px}.brand img{width:32px}.paper .row{gap:7px}.paper h1{font-size:10.55vw}.spread section .press{font-size:14px;padding:12px}.demo{padding:12px}.trio{gap:7px}.trio .tile{padding:12px 6px;font-size:11px;border-radius:13px}.trio .tile h2{font-size:4.3vw}.demo img{width:52px}.entry strong{font-size:13px}#features{gap:9px}#features .tile{padding:12px}}
 @media(prefers-reduced-motion:reduce){:is(.paper,.workspace) *{animation:none!important;transition:none!important}}
 
 .expense-sign-in :is(.cl-rootBox,.cl-cardBox){width:100%;max-width:100%;min-width:0}
+.qrCard{scroll-margin-top:16px}
+.qrImage{width:min(224px,66vw);height:auto;aspect-ratio:1;padding:8px;background:#fff;border:var(--paisa-outline);border-radius:18px;box-shadow:var(--drop)}
+.matchNumber{display:inline-block;padding:7px 16px;border:var(--paisa-outline);border-radius:100px;background:var(--butter);color:#1b1b1f;font-size:17px;letter-spacing:.04em;box-shadow:2px 2px var(--hard)}
+.qrSteps{display:grid;gap:8px;width:100%;max-width:26rem;margin:4px 0 0;padding:0;list-style:none;text-align:left;font-size:13px;color:var(--pen)}
+.qrSteps li{display:flex;align-items:flex-start;gap:10px}
+.qrSteps b{display:grid;place-items:center;flex:none;width:24px;height:24px;border:var(--paisa-outline);border-radius:8px;background:var(--lav);color:#1b1b1f;font-size:12px;box-shadow:1px 1px var(--hard)}
+.qrSteps li:nth-child(2) b{background:var(--mint)}.qrSteps li:nth-child(3) b{background:var(--peach)}
+.paper :is(a,button,summary,input,select,textarea):focus-visible{outline:3px solid #8262df;outline-offset:3px;border-radius:10px}
 .expense-clerk-surface{
   color:var(--pen);
   background:var(--card);

@@ -59,7 +59,7 @@ export default function Ask(){
  <div className="messages" role="log" ref={ref}>
  {history.map(([q,a,action],i)=><div key={i}><p className="bubble mine">{q}</p><div className="bubble">{a}<Listen answer={a}/>{action&&<PaisaBrowserAction action={action}/>}</div></div>)}{busy&&'Thinking…'}</div>
  {review&&<PaisaWorkspaceReview draft={review} onDone={answer=>{setReview(null);log(h=>[...h,['Expense review',answer]])}}/>}
- <div className="row">{['How much did I spend this month?','Can I afford a ₹3,000 dinner?','Cut my food bill','Weekly report'].map(q=><button className="tag" key={q} disabled={!data||busy||!!review} onClick={()=>send(q)}>{q}</button>)}</div>
+ <div className="row askChips">{['How much did I spend this month?','Can I afford a ₹3,000 dinner?','Cut my food bill','Weekly report'].map(q=><button className="tag" key={q} disabled={!data||busy||!!review} onClick={()=>send(q)}>{q}</button>)}</div>
  <form className="row field" onSubmit={e=>{e.preventDefault();send(question)}}><input className="flex-1" aria-label="Ask Paisa" maxLength={450} placeholder="Ask anything…" value={question} onChange={e=>type(e.target.value)}/><button type="button" aria-label="Voice input" onClick={speak}><Mic size={19}/></button><button className="press lav" aria-label="Send" disabled={!data||busy||!!review}><ArrowRight size={18}/></button></form>
  <small>For Gemini replies, recent expenses and workspace names and members are sent to Google.</small><Link href="/dashboard/transactions" className="tag w-fit">Open personal transactions</Link></section>
  <section className="stack" style={{order:notesFirst?-1:0}}><div className="row"><h2 className="headline mr-auto">Money notes</h2>

@@ -11,10 +11,10 @@ export function Board({groups}){
  const {data,state}=usePaisa()
  const rows=(data?.groups||[]).flatMap(g=>g.items.map(r=>({...r,group:g.name,id:g.id}))).sort((a,b)=>b.date.localeCompare(a.date))
  return <><div className="groupGrid">{groups.map(({title,id,members,spent,admin},i)=>{
- const limit=state.limits?.[id]
- return <Link className="tile" href={'/dashboard/groups/'+id} key={id}><div style={{background:['var(--sky)','var(--butter)','var(--peach)'][i%3]}}><h2>{title}</h2>{members} members</div>
+ const limit=state.limits?.[id],over=limit&&spent>limit
+ return <Link className={'tile groupCard'+(over?' overBudget':'')} href={'/dashboard/groups/'+id} key={id}><div style={{background:['var(--sky)','var(--butter)','var(--peach)'][i%3]}}><h2>{title}</h2><span className="memberCount">{members} {members===1?'member':'members'}</span></div>
  <section>Spent <b>{cash(spent)}</b> <span className="float-right">{limit?'of '+cash(limit):admin?'Set budget →':'No limit set'}</span><meter min="0" max={limit||1} value={limit?Math.min(spent,limit):0}/>
- {limit&&<p className="mt-2">{spent>limit?'Over budget':'Remaining'} · <b>{cash(Math.abs(limit-spent))}</b></p>}</section></Link>
+ {limit&&<p className={'mt-2 '+(over?'overText':'okText')}>{over?'Over budget':'Remaining'} · <b>{cash(Math.abs(limit-spent))}</b></p>}</section></Link>
  })}</div>
  <div className="duo board"><section className="tile"><h2>Recent expenses</h2>{!rows.length&&<p className="py-6">Open a group to share your first expense.</p>}
  {rows.slice(0,8).map((r,i)=><Link className="entry" style={{animationDelay:i*60+'ms'}} key={i} href={'/dashboard/groups/'+r.id}><b>{r.payer[0]}</b><div><strong>{r.name}</strong><small>{r.payer} · {r.group} · {new Date(r.date).toLocaleDateString('en-IN')}</small></div><strong>{cash(r.cost)}</strong></Link>)}</section>

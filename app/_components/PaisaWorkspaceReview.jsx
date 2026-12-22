@@ -22,10 +22,10 @@ function ToolReview({draft,onDone}){
    warn('This change could not be confirmed. Check the current state and prepare a fresh review.')
   }finally{wait(false)}
  }
- return <section className="stack rounded-xl border p-3">
+ return <section className="stack rounded-xl border p-3 reviewCard">
   <p className="whitespace-pre-line">{draft.summary}</p>
   <div className="row">
-   <button type="button" disabled={busy} onClick={()=>onDone('Cancelled.')}>Cancel</button>
+   <button type="button" className="press" disabled={busy} onClick={()=>onDone('Cancelled.')}>Cancel</button>
    <button type="button" className="press black" disabled={busy||!!error} onClick={approve}>{busy?'Applying…':'Confirm change'}</button>
   </div>
   {error&&<p role="alert">{error}</p>}
@@ -60,7 +60,7 @@ function ExpenseReview({draft,onDone}){
    wait(false)
   }
  }
- return <div className="stack rounded-xl border p-3">
+ return <div className="stack rounded-xl border p-3 reviewCard">
   <strong>{draft.name} · ₹{Number(draft.amount).toLocaleString('en-IN')}</strong>
   <span>{draft.category}</span>
   <span>{draft.groupName?`Share with ${draft.groupName}`:`Personal workspace · ${draft.workspaceName}`}</span>
@@ -70,7 +70,7 @@ function ExpenseReview({draft,onDone}){
    {draft.budgets.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
   </select></label>}
   <div className="row">
-   <button type="button" disabled={busy} onClick={()=>onDone('Cancelled.')}>Cancel</button>
+   <button type="button" className="press" disabled={busy} onClick={()=>onDone('Cancelled.')}>Cancel</button>
    <button className="press black" type="button" onClick={save} disabled={(!budget&&!draft.groupOnly)||busy||!!error}>{busy?'Saving…':'Confirm & save'}</button>
   </div>
   {error&&<p role="alert">{error}</p>}

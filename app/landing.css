@@ -24,7 +24,15 @@
 .demoInput input{outline:none;min-height:44px}
 .demoInput input::placeholder{color:var(--faint)}
 .demo .chips button{border-radius:999px;background:var(--paper);border:1px solid var(--sand);font-size:13px;padding:4px 12px;font-weight:650}
+.paper #features .tile>small{display:inline-grid;place-items:center;width:36px;height:36px;border:var(--paisa-outline);border-radius:12px;background:var(--lav);color:#1b1b1f;font-weight:800;font-size:13px;letter-spacing:0;box-shadow:2px 2px var(--hard);margin-bottom:4px}
+.paper #features .tile:nth-child(2)>small{background:var(--mint)}
+.paper #features .tile:nth-child(3)>small{background:var(--butter)}
+.paper #features .tile:nth-child(4)>small{background:var(--peach)}
 .paper #features .tile:hover{border-color:var(--faint);box-shadow:4px 4px var(--hard)}
+.previewMeta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.liveTag{display:inline-flex;align-items:center;gap:6px;color:var(--pen);font-weight:700}
+.liveTag i{width:8px;height:8px;border-radius:50%;background:#2fa96b;box-shadow:0 0 0 3px #b8f0d080}
+.paper .press:focus-visible,.demo button:focus-visible{outline:3px solid #8262df;outline-offset:3px}
 .paper .guide{margin-top:72px;padding-top:45px;border-top:var(--paisa-outline)}
 .paper .guide h2{font-size:clamp(32px,4vw,46px);margin-bottom:32px}
 .paper .guide h3{font-size:22px;margin-bottom:9px}

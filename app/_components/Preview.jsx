@@ -52,7 +52,7 @@ export default function Preview(){
    <div role="group" aria-label="Preview view" className="views inline-flex rounded-full p-1 bg-[var(--sand)]">
     {['Expenses','Settle Up'].map((name,i)=><button key={name} aria-pressed={settle===!!i} onClick={()=>switchView(!!i)}>{name}</button>)}
    </div>
-   <small className={settle?"upiBadge":""}>{settle?'Settle via UPI · Preview':rows.length+' entries'}</small>
+   <span className="previewMeta"><small className="liveTag"><i aria-hidden="true"/>Live preview</small><small className={settle?"upiBadge":""}>{settle?'Settle via UPI · Preview':rows.length+' entries'}</small></span>
   </div>
   <div key={index+'-'+settle+'-'+rows.length} className="ledger my-2 overflow-y-auto" tabIndex={0} aria-label={settle?'Balances':'Expenses, newest first'}>
    {settle?<>

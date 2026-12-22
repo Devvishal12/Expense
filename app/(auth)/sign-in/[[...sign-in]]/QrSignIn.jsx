@@ -55,12 +55,17 @@ export default function QrSignIn(){
   started.current=true
   start()
  },[isLoaded])
- return <section className="tile mb-4 flex w-full flex-col items-center gap-3 p-5 text-center">
+ return <section className="tile qrCard mb-4 flex w-full flex-col items-center gap-3 p-5 text-center">
   <h2 className="text-lg font-semibold">Sign in with your phone</h2>
-  <p className="text-sm">In the signed-in Expense Android app, open Linked devices and scan the QR. Check that both screens show the same number before approving.</p>
-  {qr&&<><img width="224" height="224" alt="Expense sign-in QR code" src={qr.image}/>
-   <strong className="tabular-nums">Matching number {qr.match}</strong></>}
+  {qr&&<><img className="qrImage" width="224" height="224" alt="Expense sign-in QR code" src={qr.image}/>
+   <strong className="matchNumber tabular-nums">Matching number {qr.match}</strong></>}
   <p aria-live="polite" className="text-sm">{status}</p>
   <button className="press min-h-11" disabled={!isLoaded||working.current} onClick={start}>{qr?'Generate a new QR':'Generate sign-in QR'}</button>
+  <ol className="qrSteps">
+   <li><b>1</b><span>Open the Expense Android app and sign in.</span></li>
+   <li><b>2</b><span>Go to Linked devices and scan this QR.</span></li>
+   <li><b>3</b><span>Check that both screens show the same number, then approve.</span></li>
+  </ol>
+  <p className="text-xs">Scanning not working? Use the email or phone form below.</p>
  </section>
 }
