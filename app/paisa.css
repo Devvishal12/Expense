@@ -41,6 +41,7 @@ a.tile:hover,.press:hover{transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){:is(.paper,.workspace) *{animation:none!important;transition:none!important}}
 
 .expense-sign-in :is(.cl-rootBox,.cl-cardBox){width:100%;max-width:100%;min-width:0}
+.expense-sign-in .cl-headerTitle{font:800 22px/1.15 'Bricolage Grotesque Variable',sans-serif;letter-spacing:-.02em;margin:0}
 .qrCard{scroll-margin-top:16px}
 .qrImage{width:min(224px,66vw);height:auto;aspect-ratio:1;padding:8px;background:#fff;border:var(--paisa-outline);border-radius:18px;box-shadow:var(--drop)}
 @media(min-width:1024px){
