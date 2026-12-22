@@ -55,7 +55,7 @@ export default function QrSignIn(){
   started.current=true
   start()
  },[isLoaded])
- return <section className="tile qrCard mb-4 flex w-full flex-col items-center gap-3 p-5 text-center">
+ return <section className="tile qrCard flex w-full flex-col items-center gap-3 p-4 text-center lg:gap-2 lg:p-3.5">
   <h2 className="text-lg font-semibold">Sign in with your phone</h2>
   {qr&&<><img className="qrImage" width="224" height="224" alt="Expense sign-in QR code" src={qr.image}/>
    <strong className="matchNumber tabular-nums">Matching number {qr.match}</strong></>}

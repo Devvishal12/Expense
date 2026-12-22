@@ -43,6 +43,15 @@ a.tile:hover,.press:hover{transform:translateY(-2px)}
 .expense-sign-in :is(.cl-rootBox,.cl-cardBox){width:100%;max-width:100%;min-width:0}
 .qrCard{scroll-margin-top:16px}
 .qrImage{width:min(224px,66vw);height:auto;aspect-ratio:1;padding:8px;background:#fff;border:var(--paisa-outline);border-radius:18px;box-shadow:var(--drop)}
+@media(min-width:1024px){
+.authGrid .qrImage{width:min(176px,36vh);padding:6px;border-radius:14px}
+.authGrid .qrCard h2{font-size:16px}
+.authGrid .matchNumber{padding:5px 14px;font-size:15px}
+.authGrid .qrSteps{gap:5px;font-size:12px}
+.authGrid .expense-sign-in-intro.tile{padding:1.5rem}
+.authGrid .expense-sign-in .cl-card{padding:1.1rem 1.25rem;box-shadow:none}
+.authGrid .expense-sign-in .cl-footer{padding-bottom:.6rem}
+}
 .matchNumber{display:inline-block;padding:7px 16px;border:var(--paisa-outline);border-radius:100px;background:var(--butter);color:#1b1b1f;font-size:17px;letter-spacing:.04em;box-shadow:2px 2px var(--hard)}
 .qrSteps{display:grid;gap:8px;width:100%;max-width:26rem;margin:4px 0 0;padding:0;list-style:none;text-align:left;font-size:13px;color:var(--pen)}
 .qrSteps li{display:flex;align-items:flex-start;gap:10px}
