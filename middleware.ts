@@ -7,6 +7,7 @@ const isPublicRoute = createRouteMatcher([
   '/api/mobile',
   '/api/mobile/website-link',
   '/api/parse-expense',
+  '/mobile-sign-in(.*)',
   '/',              // Add root route for homepage
   '/sign-in(.*)',   // Keep sign-in routes public
   // Add any other public routes you need
