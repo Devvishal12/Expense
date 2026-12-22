@@ -206,13 +206,22 @@ extension Sync on _Dashboard {
                     cloud == null
                         ? [
                           const Text(
-                            'Sign in on the website and generate your one-time code. Until connected, changes stay on this device.',
+                            'Sign in with Google or your existing phone number. Then copy the app connection code and paste it here.',
                           ),
                           gap,
                           OutlinedButton(
                             onPressed:
-                                () => signInSite('$site/dashboard/connect'),
-                            child: const Text('Open website login'),
+                                () => signInSite(
+                                  '$site/mobile-sign-in?method=google',
+                                ),
+                            child: const Text('Continue with Google'),
+                          ),
+                          OutlinedButton(
+                            onPressed:
+                                () => signInSite(
+                                  '$site/mobile-sign-in?method=phone',
+                                ),
+                            child: const Text('Sign in with phone OTP'),
                           ),
                           gap,
                           TextField(
@@ -220,7 +229,7 @@ extension Sync on _Dashboard {
                             enableSuggestions: false,
                             onChanged: (v) => code = v.trim(),
                             decoration: const InputDecoration(
-                              labelText: 'One-time code',
+                              labelText: 'App connection code',
                             ),
                           ),
                           gap,

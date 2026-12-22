@@ -18,7 +18,7 @@ Ledger fileLedger(File file) => Ledger(
 );
 
 void signInSite(String url) {
-  const MethodChannel('expense.login').invokeMethod('open');
+  const MethodChannel('expense.login').invokeMethod('open', url);
 }
 
 Future<File> sessionFile() async =>
