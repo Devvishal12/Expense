@@ -1,8 +1,11 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { NextResponse } from 'next/server';
+import { websiteSessionCookie, verifyWebsiteSession } from '@/lib/website-session.mjs';
 
 // Define public routes
 const isPublicRoute = createRouteMatcher([
   '/invoice',
+  '/about',
   '/paisa-mic.js',
   '/api/mobile',
   '/api/mobile/website-link',
@@ -14,9 +17,11 @@ const isPublicRoute = createRouteMatcher([
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicRoute(request)) {
-    await auth.protect(); // Protect all non-public routes
-  }
+  if (isPublicRoute(request)) return;
+  const { userId, sessionId } = await auth();
+  if (await verifyWebsiteSession(process.env.CLERK_SECRET_KEY, userId, sessionId, request.cookies.get(websiteSessionCookie)?.value)) return;
+  if (request.nextUrl.pathname.startsWith('/api/')) return NextResponse.json({}, {status: 401});
+  return NextResponse.redirect(new URL('/sign-in', request.url), 303);
 });
 
 export const config = {

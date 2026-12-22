@@ -30,7 +30,7 @@ export default function MobileSignIn({initialMethod,finish,direct}){
    if(factor){
     const verdict=await signIn.attemptFirstFactor({strategy:'phone_code',code:code.trim()})
     if(verdict.status!=='complete'||!verdict.createdSessionId){
-     warn('This account needs an additional verification step. Continue with the regular sign-in page.')
+     warn('This account needs an additional verification step. Check your account in Expense.')
      return
     }
     await setActive({session:verdict.createdSessionId})
@@ -45,13 +45,13 @@ export default function MobileSignIn({initialMethod,finish,direct}){
    const attempt=await signIn.create({identifier:number})
    const next=attempt.supportedFirstFactors?.find(option=>option.strategy==='phone_code')
    if(!next?.phoneNumberId){
-    warn('SMS sign-in is unavailable for this account. Use Google or the regular sign-in page.')
+    warn('SMS sign-in is unavailable for this account. Try Google or check your account.')
     return
    }
    await signIn.prepareFirstFactor({strategy:'phone_code',phoneNumberId:next.phoneNumberId})
    setFactor(next)
   }catch{
-   warn(factor?'Could not verify the code. Check it and try again.':'Could not start sign-in. Check the details or use the regular sign-in page.')
+   warn(factor?'Could not verify the code. Check it and try again.':'Could not start sign-in. Check the details and try again.')
   }finally{running.current=false;wait(false)}
  }
 
@@ -74,7 +74,6 @@ export default function MobileSignIn({initialMethod,finish,direct}){
      {factor&&<button type="button" disabled={busy} onClick={()=>{setFactor(null);setCode('');warn('')}}>Change phone number or request a new code</button>}
     </form>
     {error&&<p role="alert">{error}</p>}
-    <Link href={'/sign-in?'+new URLSearchParams({redirect_url:finish})}>Open regular sign-in</Link>
    </>}
   </section>
  </main>

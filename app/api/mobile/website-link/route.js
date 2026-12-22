@@ -1,10 +1,12 @@
 import {NextResponse} from 'next/server'
-import {clerkClient} from '@clerk/nextjs/server'
+import {auth,clerkClient} from '@clerk/nextjs/server'
 import {cookies} from 'next/headers'
 import {database} from '@/lib/database'
 import {allowQuestion} from '@/lib/assistant.mjs'
 import {digest} from '@/lib/cloud.mjs'
-import {qrId,qrKey,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink} from '@/lib/website-qr.mjs'
+import {qrId,qrKey,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink,completeWebsiteLink} from '@/lib/website-qr.mjs'
+
+import {issueWebsiteSession,websiteSessionCookie,websiteSessionAge} from '@/lib/website-session.mjs'
 
 const cookieName='expense_website_qr'
 const path='/api/mobile/website-link'
@@ -15,8 +17,8 @@ export async function POST(request){
  if(!request.headers.get('content-type')?.includes('application/json'))return post({},415)
  const body=await request.json().catch(()=>null)
  const op=body?.op
- if(!['start','poll','inspect','approve'].includes(op))return post({},400)
- const browser=op==='start'||op==='poll'
+ if(!['start','poll','complete','inspect','approve'].includes(op))return post({},400)
+ const browser=op==='start'||op==='poll'||op==='complete'
  const origin=request.headers.get('origin')
  if(browser?origin!==new URL(request.url).origin:!!origin)return post({},403)
  if(op!=='start'&&(typeof body.id!=='string'||!qrId.test(body.id)))return post({},400)
@@ -42,13 +44,23 @@ export async function POST(request){
   }
   db=await database().connect()
   await db.query('BEGIN')
+  if(op==='complete'){
+   const {userId,sessionId}=await auth()
+   if(!userId||!sessionId)throw {status:401}
+   await completeWebsiteLink(db,{id:body.id,secret,user:userId},active)
+   const proof=await issueWebsiteSession(process.env.CLERK_SECRET_KEY,userId,sessionId)
+   await db.query('COMMIT')
+   const response=post({linked:true})
+   response.cookies.set(websiteSessionCookie,proof,{...cookieOptions,path:'/',sameSite:'lax',maxAge:websiteSessionAge})
+   response.cookies.set(cookieName,'',{...cookieOptions,maxAge:0})
+   return response
+  }
   const result=browser?await redeemWebsiteLink(db,{id:body.id,secret},active,async userId=>{
    const issued=await clerk.signInTokens.createSignInToken({userId,expiresInSeconds:25})
    return issued.token
   }):await inspectOrApproveWebsiteLink(db,{op,id:body.id,key,match:body.match},active)
   await db.query('COMMIT')
   const response=post(result)
-  if(result.ticket)response.cookies.set(cookieName,'',{...cookieOptions,maxAge:0})
   return response
  }catch(error){
   if(db)await db.query('ROLLBACK').catch(()=>{})

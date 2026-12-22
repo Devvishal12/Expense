@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {PGlite} from '@electric-sql/pglite'
 import {digest} from '../lib/cloud.mjs'
-import {qrId,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink} from '../lib/website-qr.mjs'
+import {qrId,startWebsiteLink,inspectOrApproveWebsiteLink,redeemWebsiteLink,completeWebsiteLink} from '../lib/website-qr.mjs'
+
+import {issueWebsiteSession,verifyWebsiteSession} from '../lib/website-session.mjs'
 
 const db=new PGlite()
 await db.exec(readFileSync('schema.sql','utf8'))
@@ -28,6 +30,10 @@ test('QR challenge binds browser, explicit phone approval and the verified Clerk
  await assert.rejects(redeemWebsiteLink(db,{id,secret},async()=>false,issue),error(401))
  assert.deepEqual(await redeemWebsiteLink(db,{id,secret},active,issue),{ticket:'one-use-clerk-ticket'})
  await assert.rejects(redeemWebsiteLink(db,{id,secret},active,issue),error(404))
+ await assert.rejects(completeWebsiteLink(db,{id,secret,user:'other'},active),error(401))
+ await assert.rejects(completeWebsiteLink(db,{id,secret:visitor,user:'qa-account'},active),error(401))
+ await completeWebsiteLink(db,{id,secret,user:'qa-account'},active)
+ await assert.rejects(completeWebsiteLink(db,{id,secret,user:'qa-account'},active),error(401))
 })
 
 test('expired QR challenges and disconnected phones cannot sign in a browser',async()=>{
@@ -38,4 +44,13 @@ test('expired QR challenges and disconnected phones cannot sign in a browser',as
  await inspectOrApproveWebsiteLink(db,{id:rest.id,key:phone,op:'approve',match:rest.match},active)
  await db.query('DELETE FROM mobile_access WHERE digest=$1',[digest(phone)])
  await assert.rejects(redeemWebsiteLink(db,rest,active,issue),error(401))
+})
+
+test('website proof is bound to the exact Clerk account and session',async()=>{
+ const key='test-secret'
+ const proof=await issueWebsiteSession(key,'qa-account','browser-session')
+ assert.equal(await verifyWebsiteSession(key,'qa-account','browser-session',proof),true)
+ assert.equal(await verifyWebsiteSession(key,'other','browser-session',proof),false)
+ assert.equal(await verifyWebsiteSession(key,'qa-account','other-session',proof),false)
+ assert.equal(await verifyWebsiteSession(key,'qa-account','browser-session',undefined),false)
 })
