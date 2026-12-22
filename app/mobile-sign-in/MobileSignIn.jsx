@@ -1,17 +1,31 @@
 'use client'
 
 import {useState,useRef} from 'react'
-import {useSignIn,useUser} from '@clerk/nextjs'
+import {useClerk,useSession,useSignIn,useUser} from '@clerk/nextjs'
 import {useRouter} from 'next/navigation'
 import Link from 'next/link'
 
-export default function MobileSignIn({initialMethod,finish,direct}){
+export default function MobileSignIn({initialMethod,finish,androidLink}){
  const {isLoaded,signIn,setActive}=useSignIn()
  const {isSignedIn,user}=useUser()
+ const {session}=useSession()
+ const {signOut}=useClerk()
  const router=useRouter()
  const [method,choose]=useState(initialMethod),[phone,setPhone]=useState('+91'),[code,setCode]=useState('')
  const [factor,setFactor]=useState(null),[busy,wait]=useState(false),[error,warn]=useState('')
  const running=useRef(false)
+
+ async function switchAccount(nextMethod){
+  if(!session?.id||running.current)return
+  running.current=true
+  wait(true);warn('')
+  try{
+   const restart='/mobile-sign-in?'+new URLSearchParams({...androidLink,method:nextMethod})
+   await signOut({sessionId:session.id,redirectUrl:restart})
+  }catch{
+   warn('Could not switch accounts. Please try again.')
+  }finally{running.current=false;wait(false)}
+ }
 
  async function submit(e){
   e.preventDefault()
@@ -22,6 +36,7 @@ export default function MobileSignIn({initialMethod,finish,direct}){
    if(method==='google'){
     await signIn.authenticateWithRedirect({
      strategy:'oauth_google',
+     oidcPrompt:'select_account',
      redirectUrl:'/mobile-sign-in/callback?'+new URLSearchParams({finish}),
      redirectUrlComplete:finish,
     })
@@ -58,8 +73,13 @@ export default function MobileSignIn({initialMethod,finish,direct}){
  return <main className="paper mx-auto max-w-md px-4 py-10">
   <section className="tile grid gap-4 p-5">
    <h1 className="text-xl font-semibold">Sign in to Expense</h1>
-   {isSignedIn?<><p>Signed in as {user?.primaryEmailAddress?.emailAddress||user?.primaryPhoneNumber?.phoneNumber||user?.fullName||'your Expense account'}.</p>
-    <Link className="press" href={finish}>{direct?'Continue in Expense':'Connect this account to the app'}</Link></>:<>
+   {isSignedIn?<><p>Your browser is signed in as {user?.primaryEmailAddress?.emailAddress||user?.primaryPhoneNumber?.phoneNumber||user?.fullName||'your Expense account'}.</p>
+    <p>To sign in again, choose Google or Phone OTP. This signs out the current browser session.</p>
+    <div className="flex flex-wrap gap-2">
+     <button className={initialMethod==='google'?'press':'pill'} disabled={busy||!session} onClick={()=>switchAccount('google')}>Sign in with Google</button>
+     <button className={initialMethod==='phone'?'press':'pill'} disabled={busy||!session} onClick={()=>switchAccount('phone')}>Sign in with phone OTP</button>
+    </div>
+    {!busy&&<Link className="pill" href={finish}>Continue with this account</Link>}</>:<>
     <div className="flex flex-wrap gap-2">
      <button className="pill" disabled={busy} aria-pressed={method==='google'} onClick={()=>{choose('google');warn('');setFactor(null);setCode('')}}>Google</button>
      <button className="pill" disabled={busy} aria-pressed={method==='phone'} onClick={()=>{choose('phone');warn('');setFactor(null);setCode('')}}>Phone OTP</button>
@@ -73,8 +93,8 @@ export default function MobileSignIn({initialMethod,finish,direct}){
      <button className="press" disabled={!isLoaded||busy}>{busy?'Please wait…':method==='google'?'Continue with Google':factor?'Verify SMS code':'Send SMS code'}</button>
      {factor&&<button type="button" disabled={busy} onClick={()=>{setFactor(null);setCode('');warn('')}}>Change phone number or request a new code</button>}
     </form>
-    {error&&<p role="alert">{error}</p>}
    </>}
+   {error&&<p role="alert">{error}</p>}
   </section>
  </main>
 }
