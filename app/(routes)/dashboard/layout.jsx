@@ -15,3 +15,5 @@ export default function Layout({children}) {
     </div>
   </div></Paisa>
 }
+
+export const maxDuration = 30
