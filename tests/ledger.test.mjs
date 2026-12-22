@@ -640,3 +640,104 @@ test('Paisa extended tools validate contracts, isolate workspaces and consume co
   assert.deepEqual((await groups.members(id)).map(m=>m.nickname),['Vishal'])
  }finally{await db.exec('ROLLBACK')}
 })
+
+test('Paisa gaps: budget periods, templates, cross-ledger moves, split edits, and browser actions',async()=>{
+ const {workspaceContext}=await import('../lib/paisa-workspaces.mjs')
+ const {dispatchPaisaTool,applyPaisaToolReview,validToolArguments}=await import('../lib/paisa-tools.mjs')
+ const {budgetPeriodSummary}=await import('../lib/paisa-budget-periods.mjs')
+ const {invoices}=await import('../lib/invoices.mjs')
+ const owner='gaps-owner',partner='gaps-partner',foreign='gaps-stranger'
+ await db.exec('BEGIN')
+ try{
+  const account=ledger(db,owner), groups=circles(db,owner)
+  const {circle_id:goa}=await groups.create('Goa Trip','Owner')
+  const {circle_id:family}=await groups.create('Family','Owner')
+  const {circle_id:other}=await circles(db,foreign).create('Other group','Guest')
+  for(const group of [goa,family]){
+   const {invite}=await groups.invite(group)
+   await circles(db,partner).join(invite,'Maya')
+  }
+  const activeInvite=await groups.invite(goa)
+  const send=async (name,args,question)=>dispatchPaisaTool(db,owner,await workspaceContext(db,owner,{name:'Vishal'}),question,{name,args})
+  const stage=async (name,args,question)=>{
+   const result=await send(name,args,question)
+   assert.ok(result.draft?.toolToken,JSON.stringify(result))
+   return result.draft
+  }
+  const confirm=async(name,args,question)=>applyPaisaToolReview(db,owner,(await stage(name,args,question)).toolToken)
+  assert.equal(validToolArguments('create_budget',{title:'Food',amount:500,start_date:'2026-01-01'}),false)
+  const range={start_date:'2026-12-01',end_date:'2026-12-10'}
+  await confirm('create_budget',{title:'Food',amount:1000,...range},'Create Food budget')
+  const [food]=await account.budgets()
+  const [{id:standard}]=await account.saveBudget({name:'Default period',amount:'1000',icon:'💰'})
+  await account.addExpense(standard,{name:'Last month',amount:'10'},null,'2026-11-30T18:29:00.000Z')
+  await account.addExpense(standard,{name:'This month',amount:'100'},null,'2026-11-30T18:30:00.000Z')
+  const standardPeriod=(await budgetPeriodSummary(db,owner,{id:0},'2026-12-05')).periods.find(p=>p.name==='Default period')
+  assert.deepEqual([standardPeriod.start,standardPeriod.end,standardPeriod.spent],['2026-12-01','2026-12-31',10000])
+  await account.removeBudget(standard)
+  await account.addExpense(food.id,{name:'Outside',amount:'200'},null,'2026-11-30T18:29:00.000Z')
+  const [{id:entry}]=await account.addExpense(food.id,{name:'Inside',amount:'400'},null,'2026-11-30T18:30:00.000Z')
+  const summary=await budgetPeriodSummary(db,owner,{id:0},'2026-12-05')
+  assert.equal(summary.spent,40000)
+  assert.equal(summary.pace,10000)
+  await confirm('update_budget',{title:'Food',start_date:'2026-11-30',end_date:'2026-12-10'},'Update Food budget')
+  assert.equal((await budgetPeriodSummary(db,owner,{id:0},'2026-12-05')).spent,60000)
+  await confirm('apply_budget_template',{template:'monthly_essentials',...range},'Apply monthly essentials template in Personal')
+  assert.equal((await account.budgets()).length,4)
+  await confirm('apply_budget_template',{template:'group_trip',workspace_name:'Goa Trip',...range},'Apply group trip budget template in Goa Trip')
+  const older=await groups.share(goa,{name:'Older activity',amount:'99'})
+  await db.query("UPDATE shared_expenses SET posted='2026-11-30T12:00:00Z' WHERE id=$1",[older.id])
+  const groupBudget=await budgetPeriodSummary(db,owner,{id:goa},'2026-12-05')
+  assert.equal(groupBudget.limit,1200000)
+  assert.equal(groupBudget.periods[0].end,'2026-12-10')
+  const move=await stage('edit_expense',{id:entry,workspace_name:'Personal',destination_workspace:'Goa Trip',
+   paid_by:'Maya',split_type:'exact',members:[{member:'Maya',owes:120},{member:'me',owes:280}]},'Move expense from Personal to Goa Trip')
+  assert.ok((await account.expenses()).some(e=>e.id===entry))
+  await assert.rejects(applyPaisaToolReview(db,foreign,move.toolToken))
+  await applyPaisaToolReview(db,owner,move.toolToken)
+  assert.ok(!(await account.expenses()).some(e=>e.id===entry))
+  let moved=(await groups.feed(goa)).find(r=>r.purpose==='Inside')
+  assert.equal(moved.review.paidBy[0].member,'Maya')
+  assert.deepEqual(moved.review.splits.map(s=>s.owes),[120,280])
+  assert.equal((await budgetPeriodSummary(db,owner,{id:goa},'2026-12-05')).spent,40000)
+  assert.ok((await send('edit_expense',{id:moved.id,workspace_name:'Goa Trip',destination_workspace:'Other group'},'Move expense from Goa Trip to Other group')).error)
+  assert.ok((await send('edit_expense',{id:moved.id,workspace_name:'Goa Trip',split_type:'exact',
+   members:[{member:'me',owes:1}]},'Edit Goa Trip expense split')).error)
+  await confirm('edit_expense',{id:moved.id,workspace_name:'Goa Trip',destination_workspace:'Family',
+   paid_by:'me',split_type:'equal',members:[{member:'Maya'},{member:'me'}]},'Move expense from Goa Trip to Family')
+  assert.ok(!(await groups.feed(goa)).some(e=>e.id===moved.id))
+  moved=(await groups.feed(family)).find(r=>r.purpose==='Inside')
+  assert.equal(moved.review.paidBy[0].member,'Owner')
+  assert.deepEqual(moved.review.splits.map(s=>s.owes),[200,200])
+  await confirm('edit_expense',{id:moved.id,workspace_name:'Family',destination_workspace:'Personal',destination_budget:'Food'},
+   'Move expense from Family to Personal')
+  assert.equal((await groups.feed(family)).length,0)
+  const personal=(await account.expenses()).find(r=>r.name==='Inside')
+  assert.equal(personal.budgetId,food.id)
+  const invite=await send('copy_invite',{workspace_name:'Goa Trip',format:'text'},'Copy Goa Trip invite')
+  assert.deepEqual(invite.uiAction,{kind:'copy_invite',code:activeInvite.invite,format:'text'})
+  assert.ok((await send('copy_invite',{workspace_name:'Goa Trip',format:'text'},'What is Goa Trip?')).error)
+  for(const format of ['csv','json']){
+   const action=(await send('export_group',{workspace_name:'Goa Trip',format},'Export Goa Trip')).uiAction
+   assert.equal(action.format,format)
+   assert.ok(action.rows.some(row=>row.name==='Older activity'))
+  }
+  const [{id:linked}]=await account.addExpense(food.id,{name:'Linked dinner',amount:'50'},goa)
+  await confirm('edit_expense',{id:linked,workspace_name:'Personal',destination_workspace:'Goa Trip'},
+   'Move expense from Personal to Goa Trip')
+  assert.equal((await groups.feed(goa)).filter(r=>r.purpose==='Linked dinner').length,1)
+  assert.equal((await groups.feed(goa)).find(r=>r.purpose==='Linked dinner').source_expense_id,null)
+  assert.ok(!(await account.expenses()).some(e=>e.id===linked))
+  const [{id:secondLink}]=await account.addExpense(food.id,{name:'Already in Personal',amount:'60'},family)
+  const shared=(await groups.feed(family)).find(e=>e.source_expense_id===secondLink)
+  await confirm('edit_expense',{id:shared.id,workspace_name:'Family',destination_workspace:'Personal'},
+   'Move expense from Family to Personal')
+  assert.equal((await account.expenses()).filter(e=>e.name==='Already in Personal').length,1)
+  assert.ok(!(await groups.feed(family)).some(e=>e.id===shared.id))
+  const link=await invoices(db,owner).create([personal.id])
+  const pdf=(await send('download_invoice',{code:link.token},'Download invoice PDF')).uiAction
+  assert.equal(pdf.invoice.entries[0].name,'Inside')
+  const forbidden=await dispatchPaisaTool(db,foreign,await workspaceContext(db,foreign),'Download invoice PDF',{name:'download_invoice',args:{code:link.token}})
+  assert.ok(forbidden.error)
+ }finally{await db.exec('ROLLBACK')}
+})

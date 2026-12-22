@@ -11,6 +11,7 @@ import {voiceDelete} from './voiceDelete'
 import {savedSplitIntent} from '@/lib/saved-split.mjs'
 import {splitIntent} from '@/lib/voice-split.mjs'
 import {voiceSplit} from './voiceSplit'
+import PaisaBrowserAction from './PaisaBrowserAction'
 import ExpenseReview from './ExpenseReview'
 import {purchase,decision,review,editIntent,editPatch,editReview,edited,candidates,clean,newExpenseIntent,requestedGroup,expenseLocationQuestion,locatedExpense,expenseReceipt,explicitWorkspaceAdd,workspaceLookup,correctWorkspaceDraft} from '@/lib/voice-expense.mjs'
 import {Mic,PhoneOff} from 'lucide-react'
@@ -41,11 +42,12 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
  const current=useRef(null)
  const router=useRouter()
  const [draft,display]=useState(null)
+ const [uiAction,setUiAction]=useState(null)
  const [phase,status]=useState(''),[heard,show]=useState(''),[reply,say]=useState(''),[error,warn]=useState('')
  function end(reason=''){
   const s=current.current
   if(s){s.ended=true;current.current=null;s.live?.close();s.audio?.pause();animate(false);stop()}
-  display(null);setRunning(false);status('');warn(reason)
+  display(null);setUiAction(null);setRunning(false);status('');warn(reason)
  }
  useEffect(()=>{
   function hide(){if(document.hidden)end()}
@@ -332,6 +334,7 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
     status(hi?'सोच रही हूँ…':'Thinking…')
     const response=await groundedAnswer(q,s)
     if(s.ended)return true
+    if(response?.uiAction)setUiAction(response.uiAction)
     if(response?.href){end();router.push(response.href);return true}
     if(Number.isSafeInteger(response?.scope)){s.scope=response.scope;s.lastLedger=''}
     if(response?.draft?.toolToken){s.draft=response.draft;display(s.draft);promptReview(s,s.draft.summary);return true}
@@ -373,6 +376,7 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
  return <div className="liveTalk">
  {running?<><small aria-live="polite">{route}</small><strong role="status">{phase==='speaking'?(hi?'बोल रही हूँ…':'Speaking…'):phase}</strong>
  {heard&&<p>{heard}</p>}{reply&&<p>{reply}</p>}
+ {uiAction&&<PaisaBrowserAction key={uiAction.kind+String(uiAction.code||uiAction.format||uiAction.invoice?.token)} action={uiAction}/>}
  <ExpenseReview draft={draft} act={act} hi={hi}/>
  {phase==='speaking'&&<button onClick={()=>{
   const s=current.current

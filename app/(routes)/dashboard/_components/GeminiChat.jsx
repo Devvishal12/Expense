@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Sparkles,Send} from 'lucide-react'
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
 import {workspaceReply} from '@/app/assistant'
+import PaisaBrowserAction from '@/app/_components/PaisaBrowserAction'
 import PaisaWorkspaceReview from '@/app/_components/PaisaWorkspaceReview'
 
 export default function GeminiChat(props){
@@ -37,7 +38,7 @@ function Chat(){
    if(result?.draft)setReview(result.draft)
    if(result?.answer)lastLedger.current=question
    if(result?.error)setError(result.error)
-   setHistory(old=>[...old,{question,answer:result?.draft?'Review the change below before confirming.':result?.answer}])
+   setHistory(old=>[...old,{question,action:result?.uiAction,answer:result?.draft?'Review the change below before confirming.':result?.answer}])
    setDraft('')
   }catch{setError('Could not reach Paisa. Try again.')}
   finally{active.current=false;setBusy(false)}
@@ -46,9 +47,9 @@ function Chat(){
   <DialogTitle>Chat with Gemini</DialogTitle>
   <DialogDescription>Personal and groups · Recent expenses and member names are sent to Gemini for AI replies.</DialogDescription>
   <div role="log" className="max-h-[36dvh] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed">
-   {history.map(({question,answer},i)=><div key={i}>
+   {history.map(({question,answer,action},i)=><div key={i}>
     {question&&<p className="ml-8 rounded-xl bg-blue-500/15 p-3">{question}</p>}
-    {answer&&<p className="py-4">{answer}</p>}
+    {answer&&<p className="py-4">{answer}</p>}{action&&<PaisaBrowserAction action={action}/>}
    </div>)}
    {busy&&'Thinking…'}<div ref={end}/>
   </div>

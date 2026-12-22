@@ -1,4 +1,5 @@
 'use client'
+import {downloadGroupLedger} from '@/app/_components/PaisaBrowserAction'
 import Parser from '@/app/_components/Parser'
 import {saveReviewedExpense} from '@/app/actions'
 import {useRouter} from 'next/navigation'
@@ -57,9 +58,7 @@ export function Export({id}){
  const {data}=usePaisa()
  const g=data?.groups.find(item=>item.id===id)
  function download(){
- const csv=[['Expense','Payer','Date','INR'],...g.items.map(r=>[r.name,r.payer,r.date,(r.cost/100).toFixed(2)])].map(line=>line.map(v=>'"'+v.replace(/^[=+@\s-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='group.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  downloadGroupLedger(g.items.map(r=>({name:r.name,payer:r.payer,date:r.date,amount:(r.cost/100).toFixed(2)})))
  }
  return <button className="press" disabled={!g} onClick={download}>Export</button>
 }

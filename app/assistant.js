@@ -8,7 +8,7 @@ import {database} from '@/lib/database'
 import {ledger} from '@/lib/ledger.mjs'
 import {explicitWorkspaceAdd,workspaceLookup} from '@/lib/voice-expense.mjs'
 import {applyPaisaToolReview,dispatchPaisaTool,paisaToolDeclarations} from '@/lib/paisa-tools.mjs'
-import {toolRequest,workspaceToolIntent,preferWorkspaceTool,nonExpenseToolAction} from '@/lib/paisa-tool-intent.mjs'
+import {toolRequest,workspaceToolIntent,preferWorkspaceTool,nonExpenseToolAction,budgetPeriodRequest} from '@/lib/paisa-tool-intent.mjs'
 import {ledgerAnswer} from '@/lib/paisa-ledger.mjs'
 import {allowQuestion,factsFor,localAnswer} from '@/lib/assistant.mjs'
 
@@ -56,8 +56,9 @@ export async function workspaceReply(question, scope=0, previous=''){
  const db=database()
  const {workspaceContext,askWorkspaces,exactWorkspaceAnswer}=await import('@/lib/paisa-workspaces.mjs')
  const writable=explicitWorkspaceAdd(question)&&!nonExpenseToolAction(question)
+ const periodSummary=!writable&&!toolRequest(question)&&budgetPeriodRequest(question)
  const useTools=workspaceToolIntent(question)||preferWorkspaceTool(question)
- if(!writable&&!workspaceLookup(question)&&(!useTools||!toolRequest(question)&&!preferWorkspaceTool(question))){
+ if(!writable&&!periodSummary&&!workspaceLookup(question)&&(!useTools||!toolRequest(question)&&!preferWorkspaceTool(question))){
   const exact=await ledgerAnswer(db,userId,question,scope,previous)
   if(exact)return {answer:exact}
  }
@@ -65,6 +66,7 @@ export async function workspaceReply(question, scope=0, previous=''){
  const names=[profile?.fullName,profile?.firstName,profile?.username].filter(Boolean)
  const context=await workspaceContext(db,userId,{name:names[0],aliases:names})
  if(!context.workspaces.some(w=>w.id===scope))return {error:'This workspace is no longer available.'}
+ if(periodSummary)return dispatchPaisaTool(db,userId,{...context,selectedScope:scope},question,{name:'budget_summary',args:{}})
  const exact=!writable&&exactWorkspaceAnswer(context,question,scope)
  if(!await allowQuestion(db,'workspace:'+userId))return exact?{answer:exact}:
   {error:'Paisa reached its daily Gemini limit. Try again after midnight IST.'}

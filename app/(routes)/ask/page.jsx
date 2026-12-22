@@ -8,6 +8,7 @@ import Link from 'next/link'
 import {usePathname,useRouter} from 'next/navigation'
 import {reply} from '@/lib/paisa.mjs'
 import {workspaceReply} from '@/app/assistant'
+import PaisaBrowserAction from '@/app/_components/PaisaBrowserAction'
 import PaisaWorkspaceReview from '@/app/_components/PaisaWorkspaceReview'
 import {options} from '@/lib/nano.mjs'
 export default function Ask(){
@@ -28,7 +29,7 @@ export default function Ask(){
    if(result?.draft){setReview(result.draft);log(h=>[...h,[q,'Review the change below before confirming.']])}
    else{
     if(result?.answer)lastLedger.current=q
-    log(h=>[...h,[q,result?.answer??result?.error??'Could not load your latest ledger. Try again.']])
+    log(h=>[...h,[q,result?.answer??result?.error??'Could not load your latest ledger. Try again.',result?.uiAction]])
    }
   }catch{log(h=>[...h,[q,'Could not load your latest ledger. Try again.']])}
   finally{wait(false)}
@@ -56,7 +57,7 @@ export default function Ask(){
  <div className="row"><strong className="mr-auto">✦ Ask Paisa</strong><VoiceLauncher/><select disabled={busy} aria-label="Spending scope" className="tag" value={scope} onChange={e=>{lastLedger.current='';choose(+e.target.value)}}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
  <Buddy compact={history.length>0} busy={busy} suggest={q=>{type(q);ref.current.closest('section').querySelector('form input').focus()}}/>
  <div className="messages" role="log" ref={ref}>
- {history.map(([q,a],i)=><div key={i}><p className="bubble mine">{q}</p><div className="bubble">{a}<Listen answer={a}/></div></div>)}{busy&&'Thinking…'}</div>
+ {history.map(([q,a,action],i)=><div key={i}><p className="bubble mine">{q}</p><div className="bubble">{a}<Listen answer={a}/>{action&&<PaisaBrowserAction action={action}/>}</div></div>)}{busy&&'Thinking…'}</div>
  {review&&<PaisaWorkspaceReview draft={review} onDone={answer=>{setReview(null);log(h=>[...h,['Expense review',answer]])}}/>}
  <div className="row">{['Cut my food bill','Weekly report','Can I afford ₹3,000?'].map(q=><button className="tag" key={q} disabled={!data||busy||!!review} onClick={()=>send(q)}>{q}</button>)}</div>
  <form className="row field" onSubmit={e=>{e.preventDefault();send(question)}}><input className="flex-1" aria-label="Ask Paisa" maxLength={450} placeholder="Ask anything…" value={question} onChange={e=>type(e.target.value)}/><button type="button" aria-label="Voice input" onClick={speak}><Mic size={19}/></button><button className="press lav" aria-label="Send" disabled={!data||busy||!!review}><ArrowRight size={18}/></button></form>

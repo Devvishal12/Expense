@@ -1,4 +1,5 @@
 'use client'
+import {copyGroupInvite} from '@/app/_components/PaisaBrowserAction'
 import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Plus, Trash2 } from 'lucide-react'
@@ -34,7 +35,7 @@ export function Invite({code}) {
   const [message,setMessage] = useState('Copy code')
   return <div className="mt-3 text-sm">
     <button className="press mb-3" onClick={async()=>{
-      try{await navigator.clipboard.writeText(location.origin+'/dashboard/groups#join='+code);copy('Link copied')}
+      try{await copyGroupInvite(code);copy('Link copied')}
       catch{copy('Copy the code below')}
     }}>{link}</button>
     <code className="break-all select-all">{code}</code>
