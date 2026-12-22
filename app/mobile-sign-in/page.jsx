@@ -7,5 +7,5 @@ export default async function Page({searchParams}){
  if(!direct)redirect('/sign-in')
  const androidLink={challenge,app}
  const finish='/mobile-sign-in/complete?'+new URLSearchParams(androidLink)
- return <MobileSignIn finish={finish} androidLink={androidLink} initialMethod={method==='phone'?'phone':'google'}/>
+ return <MobileSignIn finish={finish} androidLink={androidLink} initialMethod={method==='phone'||method==='email'?'email':'google'}/>
 }
