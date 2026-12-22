@@ -49,6 +49,7 @@ a.tile:hover,.press:hover{transform:translateY(-2px)}
 .authTabs button{flex:1;max-width:15rem;min-height:44px;padding:8px 14px;border:var(--paisa-outline);border-radius:100px;background:var(--card);color:var(--pen);font-weight:700;cursor:pointer;box-shadow:2px 2px var(--hard)}
 .authTabs button[aria-selected=true]{background:var(--butter);color:#1b1b1f}
 .authHidden{display:none}
+@media(max-width:639px){.authGrid .expense-sign-in-intro{display:none}}
 .authGrid .expense-sign-in-intro.tile{padding:1rem 1.25rem}
 .authGrid .expense-sign-in-intro h1{font-size:clamp(22px,6.3vw,30px);letter-spacing:-.03em}
 .authGrid .expense-sign-in-intro p{margin-top:6px;font-size:13px}
