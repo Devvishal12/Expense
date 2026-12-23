@@ -16,10 +16,16 @@ extension Sync on _Dashboard {
   }
 
   void notify(String text) {
-    if (mounted)
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(text)));
+    if (!mounted) return;
+    final service = NotificationService.instance;
+    if (text.startsWith('Imported')) {
+      service.success(text);
+    } else if (text.startsWith('Session ended') ||
+        text.startsWith('Only signed in')) {
+      service.paisa(text);
+    } else {
+      service.error(text);
+    }
   }
 
   Future<void> restore() async {
@@ -36,9 +42,10 @@ extension Sync on _Dashboard {
   }
 
   void accept(RowData r) {
+    final same = r['same'] == true;
     update(() {
       offline = false;
-      if (r['same'] == true) return;
+      if (same) return;
       final first = cloud == null;
       version = r['version'];
       feed = r['feed'];
@@ -53,6 +60,10 @@ extension Sync on _Dashboard {
         );
       }
     });
+    if (same || !mounted) return;
+    final alert = reconcileBudget();
+    update(() {});
+    if (alert != null) showBudgetAlert(alert);
   }
 
   Future<void> clearSession() async {
@@ -63,6 +74,10 @@ extension Sync on _Dashboard {
       offline = false;
     });
     await saveToken('');
+    if (mounted) {
+      reconcileBudget();
+      update(() {});
+    }
   }
 
   Future<void> pull() async {

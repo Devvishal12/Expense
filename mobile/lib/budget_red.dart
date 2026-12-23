@@ -205,6 +205,11 @@ class MonthlyBudgetTracker {
     dismissedMonth = istMonth(now);
   }
 
+  /// Removes one payment, for example after a delete or an undo.
+  void forget(String id) {
+    entries.remove(id);
+  }
+
   int spentFor(String month) {
     var sum = 0;
     for (final entry in entries.values) {
@@ -304,7 +309,7 @@ Map<String, dynamic> budgetPaymentFromRecord(RowDataLike r) {
   final price = r['cost'];
   final refund = r['refund'] == true;
   final eligible = mode == 1 && book == 0 && price is int && price > 0;
-  final amount = eligible ? (refund ? -(price as int) : price) : 0;
+  final amount = eligible ? (refund ? -price : price) : 0;
   final id =
       r['txnId']?.toString() ??
       r['id']?.toString() ??

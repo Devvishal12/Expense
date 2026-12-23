@@ -3,10 +3,14 @@ import 'storage_native.dart'
 import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'ledger.dart';
+import 'budget_red.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kDebugMode, kIsWeb;
+import 'ui/notify.dart';
+import 'ui/notify_debug.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:flutter/services.dart';
 
@@ -86,22 +90,27 @@ Future<void> main() async {
 
 class Expense extends StatelessWidget {
   final Ledger db;
-  const Expense(this.db, {super.key});
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  Expense(this.db, {super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData.dark().copyWith(
-      scaffoldBackgroundColor: ink,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: blue,
-        brightness: Brightness.dark,
-        primary: blue,
-        surface: panel,
+  Widget build(BuildContext context) {
+    NotificationService.instance.attach(_navigatorKey);
+    return MaterialApp(
+      navigatorKey: _navigatorKey,
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: ink,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: blue,
+          brightness: Brightness.dark,
+          primary: blue,
+          surface: panel,
+        ),
+        textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Inter'),
       ),
-      textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Inter'),
-    ),
-    home: Dashboard(db),
-  );
+      home: Dashboard(db),
+    );
+  }
 }
 
 class Dashboard extends StatefulWidget {
@@ -113,14 +122,205 @@ class Dashboard extends StatefulWidget {
 
 class _Dashboard extends State<Dashboard> {
   Ledger? cloud;
+  late MonthlyBudgetTracker monthly;
   String token = '', version = '', feed = '', account = '';
   bool busy = false, polling = false, offline = false;
   Timer? timer;
   @override
   void initState() {
     super.initState();
+    monthly = MonthlyBudgetTracker.fromJson(
+      widget.db.state['budgetRed'] as String?,
+    );
+    reconcileBudget(silent: true);
     timer = Timer.periodic(const Duration(seconds: 4), (_) => pull());
     restore();
+  }
+
+  String get budgetAccount =>
+      cloud == null ? 'local' : (account.isEmpty ? 'cloud' : account);
+
+  void saveBudget() {
+    widget.db.state['budgetRed'] = monthly.toJson();
+    widget.db.save?.call(jsonEncode(widget.db.state));
+  }
+
+  /// Feeds ledger records into the tracker. New records return a popup or
+  /// warning. Duplicate syncs, seeding after launch and account switches
+  /// never alert. Removed records stop counting toward the limit.
+  BudgetAlert? reconcileBudget({bool silent = false}) {
+    final id = budgetAccount;
+    final switched = monthly.account != id;
+    monthly.useAccount(id);
+    final active = <String>{};
+    BudgetAlert? latest;
+    for (final r in db.records.reversed) {
+      final p = budgetPaymentFromRecord(r);
+      final amount = p['amount'] as int;
+      active.add(p['id'] as String);
+      final res = monthly.record(
+        id: p['id'] as String,
+        occurred: p['occurred'],
+        amount: amount,
+        eligible: (p['eligible'] as bool) && amount != 0,
+        now: DateTime.now(),
+        accountId: id,
+      );
+      if (silent || switched) continue;
+      if (res.popup != null) {
+        latest = res;
+      } else if (latest == null && res.warning != null) {
+        latest = res;
+      }
+    }
+    monthly.entries.removeWhere((key, _) => !active.contains(key));
+    saveBudget();
+    return silent || switched ? null : latest;
+  }
+
+  void showBudgetAlert(BudgetAlert alert) {
+    if (!mounted) return;
+    final status = alert.status;
+    if (alert.popup != null) {
+      NotificationService.instance.budget(
+        alert.popup!,
+        'Monthly budget · ${inr(status.spent)} spent of ${inr(status.limit)}',
+      );
+      return;
+    }
+    if (alert.warning == null) return;
+    NotificationService.instance.budget(
+      'Budget warning',
+      alert.warning!,
+      actionLabel: 'Dismiss',
+      onAction: () {
+        monthly.dismissWarning(DateTime.now());
+        saveBudget();
+        if (mounted) setState(() {});
+      },
+    );
+  }
+
+  Widget redBanner() {
+    final s = monthly.status(DateTime.now());
+    if (!s.redBanner) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xff3a1216),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xffff6b6b).withAlpha(120)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.error_outline,
+                color: Color(0xffff8080),
+                size: 20,
+              ),
+              space,
+              Expanded(
+                child: txt(s.bannerText!, 16, const Color(0xffffd6d6), 7),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          txt(
+            'Monthly budget · ${inr(s.spent)} spent of ${inr(s.limit)}',
+            12,
+            const Color(0xffffb3b3),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> editMonthlyBudget() async {
+    String amount = '', error = '';
+    var threshold = monthly.thresholdPercent;
+    final save = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, update) => SafeArea(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      20,
+                      20,
+                      MediaQuery.viewInsetsOf(ctx).bottom + 24,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        txt('Monthly budget', 22, Colors.white, 7),
+                        const SizedBox(height: 6),
+                        txt(
+                          'One personal spending limit for each calendar month (IST). Transfers and group shares do not count.',
+                          13,
+                          muted,
+                        ),
+                        gap,
+                        TextField(
+                          key: const Key('monthlyLimitField'),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (v) => amount = v,
+                          decoration: const InputDecoration(
+                            labelText: 'Monthly limit (₹)',
+                            helperText: 'Enter 0 to turn off',
+                          ),
+                        ),
+                        gap,
+                        txt('Warning at', 14, muted),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          children: [
+                            for (final p in [0, 80, 90])
+                              ChoiceChip(
+                                label: Text(p == 0 ? 'Off' : '$p%'),
+                                selected: threshold == p,
+                                onSelected: (_) => update(() => threshold = p),
+                              ),
+                          ],
+                        ),
+                        gap,
+                        if (error.isNotEmpty) txt(error, 14, orange),
+                        FilledButton(
+                          onPressed: () {
+                            final n =
+                                calculate(amount.isEmpty ? '0' : amount) ?? -1;
+                            if (n < 0) {
+                              update(() => error = 'Check the amount');
+                              return;
+                            }
+                            Navigator.pop(ctx, true);
+                          },
+                          child: const Text('Create / save'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+          ),
+    );
+    if (save != true || !mounted) return;
+    final n = calculate(amount.isEmpty ? '0' : amount) ?? -1;
+    if (n < 0) return;
+    setState(() {
+      monthly.setLimit(n);
+      monthly.setThreshold(threshold);
+      saveBudget();
+    });
   }
 
   @override
@@ -192,10 +392,8 @@ class _Dashboard extends State<Dashboard> {
       }
       setState(action);
     } catch (_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not save. Reload or check storage.'),
-        ),
+      NotificationService.instance.error(
+        'Could not save. Reload or check storage.',
       );
     }
   }
@@ -208,13 +406,19 @@ class _Dashboard extends State<Dashboard> {
       ),
     );
     if (r == null || !mounted) return;
+    final id = DateTime.now().microsecondsSinceEpoch;
     commit(() {
-      db.post({...r, 'id': DateTime.now().microsecondsSinceEpoch});
+      db.post({...r, 'id': id});
       date = DateTime.parse(r['date'] + 'T00:00:00Z');
       group = r['book'];
       query = '';
       if (tab != 1) tab = 0;
     });
+    if (cloud == null && mounted) {
+      final alert = reconcileBudget();
+      setState(() {});
+      if (alert != null) showBudgetAlert(alert);
+    }
   }
 
   Future<void> create({bool wallet = false, int? budget}) async {
@@ -532,6 +736,7 @@ class _Dashboard extends State<Dashboard> {
     final mine = current.where((r) => r['payer'] == 'You');
     final income = total(mine.where((r) => r['mode'] == 0));
     return [
+      if (monthly.status(DateTime.now()).redBanner) ...[redBanner(), gap],
       atlas('Monthly balance', cash(income - spent), 'Income less expenses'),
       gap,
       box(
@@ -721,6 +926,18 @@ class _Dashboard extends State<Dashboard> {
         backgroundColor: ink,
         title: txt(names[tab], 23, Colors.white, 7),
         actions: [
+          if (kDebugMode)
+            IconButton(
+              tooltip: 'Notification debug',
+              icon: const Icon(Icons.bug_report_outlined),
+              onPressed:
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationDebugScreen(),
+                    ),
+                  ),
+            ),
           TextButton.icon(
             onPressed: busy ? null : connection,
             icon: Icon(
@@ -819,9 +1036,8 @@ class _Dashboard extends State<Dashboard> {
     return n;
   }
 
-  void info(String title, String value) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text('$title · $value')));
+  void info(String title, String value) =>
+      NotificationService.instance.success('$title · $value');
   Widget raised(
     IconData icon,
     String label,
@@ -1185,6 +1401,7 @@ class _Dashboard extends State<Dashboard> {
     ),
   );
   List<Widget> home() => [
+    if (monthly.status(DateTime.now()).redBanner) ...[redBanner(), gap],
     feature(),
     gap,
     if (rows.isNotEmpty) ...[
@@ -1246,6 +1463,53 @@ class _Dashboard extends State<Dashboard> {
     ),
   );
   List<Widget> budgets() => [
+    Builder(
+      builder: (_) {
+        final ms = monthly.status(DateTime.now());
+        return box(
+          color: ms.redBanner ? const Color(0xff3a1216) : panel,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              line(
+                txt('Monthly budget', 17, Colors.white, 7),
+                TextButton(
+                  onPressed: editMonthlyBudget,
+                  child: Text(ms.isSet ? 'Edit limit' : 'Set limit'),
+                ),
+              ),
+              const SizedBox(height: 6),
+              if (!ms.isSet)
+                txt(
+                  'Set one personal spending limit for each month. Transfers and group shares do not count.',
+                  13,
+                  muted,
+                )
+              else ...[
+                txt(
+                  '${inr(ms.spent)} spent of ${inr(ms.limit)}',
+                  16,
+                  ms.redBanner ? const Color(0xffffd6d6) : Colors.white,
+                  7,
+                ),
+                const SizedBox(height: 4),
+                txt(
+                  ms.over
+                      ? '${inr(ms.overBy)} over · Balance −${inr(ms.overBy)}'
+                      : ms.reached
+                      ? 'Limit reached · ₹0 left'
+                      : '${inr(ms.remaining)} left · warning at ${ms.thresholdPercent == 0 ? "off" : "${ms.thresholdPercent}%"}',
+                  13,
+                  ms.redBanner ? const Color(0xffff8080) : muted,
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    ),
+    gap,
+    if (monthly.status(DateTime.now()).redBanner) ...[redBanner(), gap],
     line(
       txt('My budgets (4)', 22, Colors.white, 7),
       raised(Icons.add, 'Record expense', add, active: true),
