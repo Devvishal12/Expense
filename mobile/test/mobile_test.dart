@@ -123,5 +123,9 @@ void main() {
     await t.enterText(find.byType(TextField).first, 'Home');
     await tap(find.text('Create / save'));
     expect(db.books.last['name'], 'Home');
+    // Let the delayed system font change message arrive and repaint so no
+    // transient callback is left when the widget tree is disposed.
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pump();
   });
 }
