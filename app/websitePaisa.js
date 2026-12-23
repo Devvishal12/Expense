@@ -50,16 +50,3 @@ export async function websitePaisa(expected,op=null){
   throw e
  }finally{db.release()}
 }
-
-export async function voiceReminderData(){
- const {userId}=await auth()
- if(!userId)throw Error('Sign in required')
- const [settings,budgets]=await Promise.all([websitePaisa(userId),ledger(database(),userId).budgets()])
- return {reminders:settings.automation?.reminders??[],budgets:budgets.map(({id,name})=>({id,name}))}
-}
-
-export async function confirmVoiceReminder(draft){
- const {userId}=await auth()
- const {id,due,date,budget,amount,name}=draft
- return websitePaisa(userId,{kind:'save-reminder-expense',id,due,date,budget,amount,name})
-}
