@@ -4,7 +4,8 @@
   const defaults = { mode:'dark', presetId:'lime', customButtonColor:null, customShadowColor:null }
   const presets = {
     lime:['Acid Lime','#C6F432'], violet:['Electric Violet','#A78BFA'],
-    coral:['Hyper Coral','#FB7185'], cyan:['Cyber Cyan','#22D3EE'], ink:['Mono Ink','#F4F4F5']
+    coral:['Hyper Coral','#FB7185'], cyan:['Cyber Cyan','#22D3EE'], ink:['Mono Ink','#F4F4F5'],
+    pastel:['Pastel Landscape','#B7A5FA']
   }
   const valid = v => typeof v==='string' && /^#[a-f0-9]{6}$/i.test(v)
   function read(){
@@ -33,6 +34,7 @@
     const fill=customButtonColor || (ink&&!dark?'#09090B':presets[presetId][1])
     const shadow=customShadowColor || (ink?'#C6F432':dark?'#F4F4F5':'#09090B')
     root.dataset.theme=dark?'dark':'light'
+    root.dataset.palette=presetId
     root.style.setProperty('--cta-bg',fill)
     root.style.setProperty('--cta-fg',foreground(fill))
     root.style.setProperty('--cta-shadow',customShadowColor||ink?shadow:'var(--cta-shadow-default)')

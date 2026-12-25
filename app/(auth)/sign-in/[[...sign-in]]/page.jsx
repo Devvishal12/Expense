@@ -1,3 +1,4 @@
+import PastelScene from '@/components/PastelScene'
 import Link from 'next/link'
 import QrSignIn from './QrSignIn'
 
@@ -21,6 +22,7 @@ export default function Page() {
           <p className="mt-2 max-w-sm text-sm sm:mt-3 sm:text-base">
             Scan the QR code with Expense on your phone to open your account here.
           </p>
+          <PastelScene/>
         </section>
         <QrSignIn />
         <Link href="/about" className="text-sm text-center lg:col-span-2">About Expense</Link>

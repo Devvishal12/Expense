@@ -1,4 +1,5 @@
 'use client'
+import PastelScene from '@/components/PastelScene'
 import {useState} from 'react'
 import {Card,Tabs,useAppearance} from '@/components/ui/fusion'
 import {Skeleton} from '@/components/ui/skeleton'
@@ -42,6 +43,7 @@ export default function Appearance(){
       <ColorField label="Shadow Color" value={shadow} update={customShadowColor=>set({customShadowColor})}/>
     </div>
     <div className="sample stack" aria-label="Live appearance preview">
+          <PastelScene/>
       <div className="row justify-between"><small>Balance</small><strong className="mono text-2xl">₹4,740</strong></div>
       <div className="row justify-between"><span className="activeScope">Personal</span>
         <button type="button" aria-label="Preview Add Expense" className="fusionCTA"><Plus size={16}/> Add Expense</button>

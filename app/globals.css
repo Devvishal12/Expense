@@ -270,3 +270,59 @@ html body [data-slot=select-item][data-highlighted]{background:var(--bg-inset);c
  .drawerLinks a{font-size:12px;gap:4px}
  .quickGrid .quickLink svg{display:none}
 }
+
+html[data-palette="pastel"][data-theme="light"] {
+  --bg-canvas: #FFF5F3;
+  --bg-bento: #FFFBFF;
+  --bg-inset: #F0E9FB;
+  --border-subtle: #E0D3EC;
+  --border-dotted: #D9CAE6;
+  --text-primary: #251E3D;
+  --text-muted: #605476;
+}
+html[data-palette="pastel"][data-theme="dark"] {
+  --bg-canvas: #101426;
+  --bg-bento: #181D34;
+  --bg-inset: #232942;
+  --border-subtle: #373F60;
+  --border-dotted: #373F60;
+  --text-primary: #FAF4FF;
+  --text-muted: #BCB5D2;
+}
+html[data-palette="pastel"] body .paper:has(.authGrid) {
+  background:
+    radial-gradient(ellipse at 10% 108%, #B7A5FA66 0 34%, transparent 34.5%),
+    radial-gradient(ellipse at 84% 122%, #F6ABCB59 0 53%, transparent 53.5%),
+    radial-gradient(ellipse at 92% -15%, #FBCB9666, transparent 56%),
+    var(--bg-canvas);
+}
+html[data-palette="pastel"] .authGrid h1 {
+  font-family: Georgia, serif;
+}
+.pastelScene { display:none }
+html[data-palette="pastel"] .pastelScene {
+  display:block; position:relative; overflow:hidden; border-radius:18px;
+  height:160px; margin-block:12px; background:linear-gradient(#98d7ff,#ffe5c8);
+}
+html[data-theme="dark"] .pastelScene { background:linear-gradient(#625491,#ffaabc) }
+.pastelScene svg { width:100%; height:100% }
+.expenseSamples {
+  position:absolute; inset:auto 4px 14px; display:flex; justify-content:center;
+  gap:5px; font:600 clamp(9px,2.5vw,12px) var(--mono); color:#171935;
+}
+.expenseSamples span { background:#ffe1b8; padding:6px; border-radius:9px }
+.expenseSamples span:nth-child(2) { background:#bbf1e5; animation-delay:180ms }
+.expenseSamples span:nth-child(3) { background:#efd8ff; animation-delay:360ms }
+@media (prefers-reduced-motion:no-preference) {
+  .pastelScene .floatingBalloon { animation:balloonFloat 4s ease-in-out infinite alternate }
+  .pastelScene .driftingCloud { animation:cloudSlide 12s ease-in-out infinite alternate }
+  .expenseSamples span { animation:expenseArrival .6s ease-out backwards }
+}
+@keyframes balloonFloat { to { transform:translate(-24px,-13px) } }
+@keyframes cloudSlide { to { transform:translateX(38px) } }
+@keyframes expenseArrival { from { opacity:0; transform:translateY(-38px) } }
+@media(max-width:639px) {
+  html[data-palette="pastel"] .authGrid .expense-sign-in-intro { display:block; padding:0 }
+  html[data-palette="pastel"] .expense-sign-in-intro > :is(img,h1,p) { display:none }
+  html[data-palette="pastel"] .authGrid .pastelScene { margin:0; height:128px }
+}
