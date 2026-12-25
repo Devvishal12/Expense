@@ -1,4 +1,4 @@
-import {prepareLinkedDesktops, registerDesktop, manageDesktop} from '@/lib/linked-desktops.mjs'
+import {registerDesktop, manageDesktop} from '@/lib/linked-desktops.mjs'
 import {NextResponse} from 'next/server'
 import {auth,clerkClient} from '@clerk/nextjs/server'
 import {cookies} from 'next/headers'
@@ -59,7 +59,6 @@ export async function POST(request){
    return session.status==='active'&&session.userId===owner
   }
   const managing=op==='devices'||op==='disconnect'
-  if(managing||op==='complete')await prepareLinkedDesktops(database())
   db=await database().connect()
   await db.query('BEGIN')
   if(managing){
