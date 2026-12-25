@@ -115,9 +115,7 @@ class _Composer extends State<Composer> {
       appBar: AppBar(
         leading: const CloseButton(),
         title: txt('New record', 18),
-        actions: [
-          TextButton(onPressed: save, child: txt('✓  Save', 16, mint, 7)),
-        ],
+        actions: [PopButton(onPressed: save, child: const Text('✓  Save'))],
       ),
       body: SafeArea(
         child: ListView(
@@ -281,12 +279,7 @@ class _Composer extends State<Composer> {
             Align(
               alignment: Alignment.centerRight,
               child: FittedBox(
-                child: txt(
-                  '₹ ${input.isEmpty ? "0" : input}',
-                  38,
-                  Colors.white,
-                  6,
-                ),
+                child: txt('₹ ${input.isEmpty ? "0" : input}', 38, pen, 6),
               ),
             ),
             gap,
@@ -336,18 +329,11 @@ class _KeyCap extends State<KeyCap> {
         height: 51,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: special ? const Color(0xffd6e9fc) : const Color(0xff222937),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white24),
-          boxShadow: [
-            BoxShadow(
-              color:
-                  special ? const Color(0xff7396ba) : const Color(0xff101521),
-              offset: Offset(-1, down ? 0 : 4),
-            ),
-          ],
+          color: special ? panel : inset,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: rule),
         ),
-        child: txt(widget.label, 21, special ? ink : Colors.white, 6),
+        child: txt(widget.label, 21, special ? blue : pen, 6),
       ),
     );
   }

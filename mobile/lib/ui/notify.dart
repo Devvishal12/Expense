@@ -19,29 +19,29 @@ class _Palette {
 
   static const light = _Palette(
     card: Color(0xFFFFFFFF),
-    page: Color(0xFFFFF8EE),
-    text: Color(0xFF1B1B1F),
-    muted: Color(0xFF55535A),
-    outline: Color(0xFF1B1B1F),
-    shadow: Color(0xFF1B1B1F),
+    page: Color(0xFFFFFDF7),
+    text: Color(0xFF09090B),
+    muted: Color(0xFF52525B),
+    outline: Color(0xFFE4E4E7),
+    shadow: Color(0xFF09090B),
   );
   static const dark = _Palette(
-    card: Color(0xFF1F1C27),
-    page: Color(0xFF15131A),
-    text: Color(0xFFF6F1FF),
-    muted: Color(0xFFC9C3D6),
-    outline: Color(0xFF4A4458),
+    card: Color(0xFF141417),
+    page: Color(0xFF0B0B0D),
+    text: Color(0xFFFAFAFA),
+    muted: Color(0xFFA1A1AA),
+    outline: Color(0xFF27272A),
     shadow: Color(0xFF000000),
   );
   static _Palette of(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
 }
 
-const _iconInk = Color(0xFF1B1B1F);
-const _tileExpense = Color(0xFFFFC9A8);
-const _tileBudget = Color(0xFFFFE58A);
+const _iconInk = Color(0xFF09090B);
+const _tileExpense = Color(0xFFFB7185);
+const _tileBudget = Color(0xFFF59E0B);
 const _tileReminder = Color(0xFFB8E3FF);
-const _tileSuccess = Color(0xFFB8F0D0);
+const _tileSuccess = Color(0xFFC6F432);
 const _tilePaisa = Color(0xFFC9B8FF);
 
 class _Notice {
@@ -334,10 +334,7 @@ class _NoticeCardState extends State<_NoticeCard>
       decoration: BoxDecoration(
         color: p.card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: p.outline, width: 2),
-        boxShadow: [
-          BoxShadow(color: p.shadow, offset: const Offset(3, 3), blurRadius: 0),
-        ],
+        border: Border.all(color: p.outline),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -430,7 +427,7 @@ class _NoticeCardState extends State<_NoticeCard>
                     decoration: BoxDecoration(
                       color: p.card,
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: p.outline, width: 2),
+                      border: Border.all(color: p.outline),
                     ),
                     child: Text(
                       n.actionLabel!,

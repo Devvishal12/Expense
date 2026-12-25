@@ -31,3 +31,17 @@ Future<String> readToken() async {
 Future<void> saveToken(String value) async {
   await (await sessionFile()).writeAsString(value, flush: true);
 }
+
+Future<String> readAppearance() async {
+  final file = File(
+    '${(await getApplicationSupportDirectory()).path}/appearance-v1.json',
+  );
+  return file.existsSync() ? file.readAsStringSync() : '{}';
+}
+
+Future<void> writeAppearance(String value) async {
+  final path =
+      '${(await getApplicationSupportDirectory()).path}/appearance-v1.json';
+  File('$path.part').writeAsStringSync(value, flush: true);
+  File('$path.part').renameSync(path);
+}

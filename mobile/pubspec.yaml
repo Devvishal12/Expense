@@ -1,7 +1,7 @@
 name: expense_mobile
 description: Expense mobile UI for family and friends
 publish_to: none
-version: 1.1.0+2
+version: 1.1.0-fusion.1+8
 environment:
   sdk: '>=3.7.0 <4.0.0'
 dependencies:
@@ -28,3 +28,6 @@ flutter:
     - family: Bricolage Grotesque
       fonts:
         - asset: assets/fonts/BricolageGrotesque.ttf
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf

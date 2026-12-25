@@ -112,8 +112,7 @@ void main() {
     BoxDecoration deco = card.decoration! as BoxDecoration;
     expect(deco.color, const Color(0xFFFFFFFF));
     expect(deco.borderRadius, BorderRadius.circular(16));
-    expect(deco.boxShadow!.first.color, const Color(0xFF1B1B1F));
-    expect(deco.boxShadow!.first.offset, const Offset(3, 3));
+    expect(deco.boxShadow, isNull);
 
     service.dismissAll();
     await t.pump();
@@ -125,8 +124,8 @@ void main() {
     expect(find.text('Dark theme check'), findsOneWidget);
     card = t.widget<Container>(find.byKey(const Key('notice_card')));
     deco = card.decoration! as BoxDecoration;
-    expect(deco.color, const Color(0xFF1F1C27));
-    expect(deco.boxShadow!.first.color, const Color(0xFF000000));
+    expect(deco.color, const Color(0xFF141417));
+    expect(deco.boxShadow, isNull);
 
     service.dismissAll();
     service.brightnessOverride = null;

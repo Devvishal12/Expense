@@ -31,3 +31,8 @@ Future<String> readToken() async =>
     sessionRead('expense.session'.toJS)?.toDart ?? '';
 Future<void> saveToken(String value) async =>
     sessionWrite('expense.session'.toJS, value.toJS);
+
+Future<String> readAppearance() async =>
+    read('app_appearance_v1'.toJS)?.toDart ?? '{}';
+Future<void> writeAppearance(String value) async =>
+    write('app_appearance_v1'.toJS, value.toJS);

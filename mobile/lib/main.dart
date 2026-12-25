@@ -18,13 +18,8 @@ part 'compose.dart';
 part 'sync.dart';
 part 'website_qr.dart';
 
-const ink = Color(0xff080809),
-    panel = Color(0xff121214),
-    muted = Color(0xffaaaab2),
-    blue = Color(0xff78aaff),
-    mint = Color(0xff73e3be),
-    violet = Color(0xffc1a5ff),
-    orange = Color(0xffffad75);
+part 'fusion.dart';
+
 const defaults = ['Food', 'Travel', 'Home', 'Shopping'];
 const icons = [
   Icons.restaurant_rounded,
@@ -32,7 +27,12 @@ const icons = [
   Icons.home_outlined,
   Icons.shopping_bag_outlined,
 ];
-const tones = [orange, blue, mint, violet];
+List<Color> get tones => [
+  accent,
+  const Color(0xff52525b),
+  const Color(0xfffb7185),
+  muted,
+];
 const groups = ['Family', 'Flatmates', 'Goa trip'];
 typedef Entry = ({String name, int cost, int day, int cat, int group});
 String cash(int n) {
@@ -44,35 +44,37 @@ String cash(int n) {
   return '${n < 0 ? "−" : ""}₹$rupees${f == 0 ? "" : ".${f.toString().padLeft(2, '0')}"}';
 }
 
-Widget txt(
-  String s, [
-  double size = 14,
-  Color color = Colors.white,
-  int weight = 5,
-]) => Text(
+Widget txt(String s, [double size = 14, Color? color, int weight = 5]) => Text(
   s,
   style: TextStyle(
     fontSize: size,
-    color: color,
+    fontFamily:
+        s.contains('₹') || RegExp(r'\d{2}[-/:]|\d%').hasMatch(s)
+            ? 'JetBrains Mono'
+            : size >= 21
+            ? 'Bricolage Grotesque'
+            : 'DM Sans',
+    color: color ?? pen,
     fontWeight: FontWeight.values[weight - 1],
     letterSpacing: -size * .032,
     height: 1.24,
   ),
 );
 const gap = SizedBox(height: 16), space = SizedBox(width: 12);
-Widget box(Widget child, {Color color = panel}) => Container(
+Widget box(Widget child, {Color? color}) => Container(
   width: double.infinity,
   padding: const EdgeInsets.all(18),
   decoration: BoxDecoration(
-    color: color,
-    borderRadius: BorderRadius.circular(25),
-    border: Border.all(color: Colors.white10),
+    color: color ?? panel,
+    borderRadius: BorderRadius.circular(16),
+    border: Border.all(color: rule),
   ),
   child: child,
 );
 Widget line(Widget a, Widget b) => Row(children: [Expanded(child: a), b]);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadTheme();
   try {
     runApp(Expense(await openLedger()));
   } catch (_) {
@@ -95,20 +97,18 @@ class Expense extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     NotificationService.instance.attach(_navigatorKey);
-    return MaterialApp(
-      navigatorKey: _navigatorKey,
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: ink,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: blue,
-          brightness: Brightness.dark,
-          primary: blue,
-          surface: panel,
-        ),
-        textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Inter'),
-      ),
-      home: Dashboard(db),
+    return ValueListenableBuilder<int>(
+      valueListenable: appearance,
+      builder: (context, _, child) {
+        MediaQuery.maybePlatformBrightnessOf(context);
+        return MaterialApp(
+          navigatorKey: _navigatorKey,
+          debugShowCheckedModeBanner: false,
+          theme: fusionTheme(),
+          themeAnimationDuration: Duration.zero,
+          home: Dashboard(db),
+        );
+      },
     );
   }
 }
@@ -260,7 +260,7 @@ class _Dashboard extends State<Dashboard> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        txt('Monthly budget', 22, Colors.white, 7),
+                        txt('Monthly budget', 22, pen, 7),
                         const SizedBox(height: 6),
                         txt(
                           'One personal spending limit for each calendar month (IST). Transfers and group shares do not count.',
@@ -295,7 +295,7 @@ class _Dashboard extends State<Dashboard> {
                         ),
                         gap,
                         if (error.isNotEmpty) txt(error, 14, orange),
-                        FilledButton(
+                        PopButton(
                           onPressed: () {
                             final n =
                                 calculate(amount.isEmpty ? '0' : amount) ?? -1;
@@ -447,7 +447,7 @@ class _Dashboard extends State<Dashboard> {
                               ? 'New account'
                               : 'Create book',
                           22,
-                          Colors.white,
+                          pen,
                           7,
                         ),
                         gap,
@@ -495,7 +495,7 @@ class _Dashboard extends State<Dashboard> {
                           ),
                         gap,
                         if (error.isNotEmpty) txt(error, 14, orange),
-                        FilledButton(
+                        PopButton(
                           onPressed: () {
                             final n =
                                 calculate(amount.isEmpty ? '0' : amount) ?? -1;
@@ -602,7 +602,7 @@ class _Dashboard extends State<Dashboard> {
                 onPressed: () => Navigator.pop(ctx),
                 child: const Text('Cancel'),
               ),
-              FilledButton(
+              PopButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('Mark paid'),
               ),
@@ -635,72 +635,76 @@ class _Dashboard extends State<Dashboard> {
             : r['payer'] == 'You'
             ? [mint, orange, blue][mode]
             : muted;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: tone.withAlpha(28),
-        child: Icon(
-          mode >= 2
-              ? Icons.swap_horiz
-              : mode == 0
-              ? Icons.south_west
-              : icons[r['cat'] % 4],
-          color: tone,
-        ),
-      ),
-      title: Text(r['name']),
-      subtitle: txt(
-        "${r['date']} · ${r['payer'] == 'You' ? r['wallet'] : "By ${r['payer']}"} · ${db.books[r['book']]['name']}",
-        11,
-        muted,
-      ),
-      trailing: txt(
-        '${r['payer'] == 'You' ? ['+', '−', '', ''][mode] : ''}${cash(r['cost'])}',
-        14,
-        tone,
-        7,
-      ),
-      onTap: () async {
-        final yes = await showDialog<bool>(
-          context: context,
-          builder:
-              (ctx) => AlertDialog(
-                title: Text(r['name']),
-                content: Text(
-                  "${modes[mode]} · ${cash(r['cost'])}\n${r['date']}\n${mode == 2
-                      ? "${r['wallet']} → ${r['to']}"
-                      : mode == 1
-                      ? "${categories[r['cat']]} · ${r['split'].join(', ')}"
-                      : r['payer']}",
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Close'),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: Text(
-                      cloud == null ? 'Delete record' : 'Delete everywhere',
+    return Column(
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+          tileColor: panel,
+          leading: CircleAvatar(
+            backgroundColor: tone.withAlpha(28),
+            child: Icon(
+              mode >= 2
+                  ? Icons.swap_horiz
+                  : mode == 0
+                  ? Icons.south_west
+                  : icons[r['cat'] % 4],
+              color: tone,
+            ),
+          ),
+          title: Text(r['name']),
+          subtitle: txt(
+            "${r['date']} · ${r['payer'] == 'You' ? r['wallet'] : "By ${r['payer']}"} · ${db.books[r['book']]['name']}",
+            11,
+            muted,
+          ),
+          trailing: txt(
+            '${r['payer'] == 'You' ? ['+', '−', '', ''][mode] : ''}${cash(r['cost'])}',
+            14,
+            tone,
+            7,
+          ),
+          onTap: () async {
+            final yes = await showDialog<bool>(
+              context: context,
+              builder:
+                  (ctx) => AlertDialog(
+                    title: Text(r['name']),
+                    content: Text(
+                      "${modes[mode]} · ${cash(r['cost'])}\n${r['date']}\n${mode == 2
+                          ? "${r['wallet']} → ${r['to']}"
+                          : mode == 1
+                          ? "${categories[r['cat']]} · ${r['split'].join(', ')}"
+                          : r['payer']}",
                     ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: const Text('Close'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: Text(
+                          cloud == null ? 'Delete record' : 'Delete everywhere',
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-        );
-        if (yes == true && mounted)
-          commit(() => db.change(() => db.records.remove(r)));
-      },
+            );
+            if (yes == true && mounted)
+              commit(() => db.change(() => db.records.remove(r)));
+          },
+        ),
+        const ReceiptRule(),
+      ],
     );
   }
 
   Widget atlas(String title, String amount, String caption) => Container(
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(26),
-      gradient: const LinearGradient(
-        colors: [Color(0xff1c3046), Color(0xff0c1525)],
-      ),
-      border: Border.all(color: Colors.white12),
+      borderRadius: BorderRadius.circular(16),
+      color: panel,
+      border: Border.all(color: rule),
     ),
     child: Stack(
       children: [
@@ -723,7 +727,7 @@ class _Dashboard extends State<Dashboard> {
             children: [
               txt(title, 13, blue),
               gap,
-              FittedBox(child: txt(amount, 29, Colors.white, 7)),
+              FittedBox(child: txt(amount, 29, pen, 7)),
               gap,
               txt(caption, 12, muted),
             ],
@@ -792,7 +796,7 @@ class _Dashboard extends State<Dashboard> {
               ListTile(
                 title: Text(e['name']),
                 subtitle: Text(e['payer']),
-                trailing: Text(cash(e['cost'])),
+                trailing: txt(cash(e['cost'])),
               ),
           ],
         ),
@@ -890,7 +894,7 @@ class _Dashboard extends State<Dashboard> {
               child: Text("Repeat ${r['name']} · ${cash(r['cost'])}"),
             ),
       gap,
-      FilledButton(
+      PopButton(
         onPressed: () => add(group),
         child: Text(kind == 'Collection' ? 'Add contribution' : 'Add record'),
       ),
@@ -924,8 +928,17 @@ class _Dashboard extends State<Dashboard> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: ink,
-        title: txt(names[tab], 23, Colors.white, 7),
+        title: txt(names[tab], 23, pen, 7),
         actions: [
+          IconButton(
+            tooltip: 'Appearance',
+            icon: const Icon(Icons.palette_outlined),
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AppearancePage()),
+                ),
+          ),
           if (kDebugMode)
             IconButton(
               tooltip: 'Notification debug',
@@ -960,13 +973,10 @@ class _Dashboard extends State<Dashboard> {
           space,
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'New record',
-        onPressed: add,
-        backgroundColor: blue,
-        foregroundColor: ink,
-        shape: const CircleBorder(),
-        child: const Icon(Icons.add),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Tooltip(
+        message: 'New record',
+        child: PopButton(onPressed: add, child: const Icon(Icons.add)),
       ),
       bottomNavigationBar: NavigationBar(
         height: 70,
@@ -1046,28 +1056,13 @@ class _Dashboard extends State<Dashboard> {
   }) => Container(
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors:
-            active
-                ? [blue, const Color(0xff5287ed)]
-                : [const Color(0xff28282b), panel],
-      ),
-      border: Border.all(color: Colors.white12),
-      boxShadow: const [
-        BoxShadow(color: Colors.black45, offset: Offset(1, 4), blurRadius: 6),
-        BoxShadow(
-          color: Colors.white24,
-          offset: Offset(-.6, -.7),
-          blurRadius: .7,
-        ),
-      ],
+      color: active ? accent : inset,
+      border: Border.all(color: rule),
     ),
     child: IconButton(
       tooltip: label,
       onPressed: tap,
-      icon: Icon(icon, size: 19, color: active ? Colors.white : muted),
+      icon: Icon(icon, size: 19, color: active ? onAccent : muted),
       constraints: const BoxConstraints.tightFor(width: 42, height: 44),
     ),
   );
@@ -1107,7 +1102,7 @@ class _Dashboard extends State<Dashboard> {
       children: [
         Row(
           children: [
-            txt('Expenses', 17, Colors.white, 6),
+            txt('Expenses', 17, pen, 6),
             const Spacer(),
             Flexible(
               flex: 5,
@@ -1127,15 +1122,12 @@ class _Dashboard extends State<Dashboard> {
                             ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(22),
-                              color:
-                                  period == i
-                                      ? Colors.white
-                                      : Colors.transparent,
+                              color: period == i ? pen : Colors.transparent,
                             ),
                             child: txt(
                               ['Weekly', 'Monthly', 'Yearly'][i],
                               13,
-                              i == period ? ink : Colors.white,
+                              i == period ? ink : pen,
                             ),
                           ),
                         ),
@@ -1151,7 +1143,7 @@ class _Dashboard extends State<Dashboard> {
           spacing: 12,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            txt(cash(total), 28, Colors.white, 6),
+            txt(cash(total), 28, pen, 6),
             txt('vs ${cash(previous)} previous period', 12, muted),
           ],
         ),
@@ -1210,26 +1202,11 @@ class _Dashboard extends State<Dashboard> {
 
   BoxDecoration rim(double radius) => BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
-    gradient: const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xff212124), Color(0xff151517)],
-    ),
-    border: Border.all(color: const Color(0xff39393c)),
-    boxShadow: const [
-      BoxShadow(color: Colors.black38, blurRadius: 5, offset: Offset(0, 3)),
-    ],
+    color: inset,
+    border: Border.all(color: rule),
   );
-  final glow = BoxDecoration(
-    borderRadius: BorderRadius.circular(8),
-    gradient: const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [Color(0xff96bcff), Color(0xff5388ec)],
-    ),
-    border: Border.all(color: blue),
-    boxShadow: const [BoxShadow(color: Color(0x445388ec), blurRadius: 9)],
-  );
+  BoxDecoration get glow =>
+      BoxDecoration(borderRadius: BorderRadius.circular(8), color: accent);
   Widget calendar() {
     final offset = month(0).weekday - 1,
         count = month(1).subtract(const Duration(days: 1)).day;
@@ -1292,7 +1269,7 @@ class _Dashboard extends State<Dashboard> {
                                     child: CircleAvatar(
                                       radius: 2.5,
                                       backgroundColor:
-                                          n == date.day ? Colors.white : blue,
+                                          n == date.day ? onAccent : blue,
                                     ),
                                   ),
                               ],
@@ -1318,8 +1295,8 @@ class _Dashboard extends State<Dashboard> {
     padding: const EdgeInsets.all(5),
     decoration: BoxDecoration(
       color: panel,
-      border: Border.all(color: Colors.white12),
-      borderRadius: BorderRadius.circular(25),
+      border: Border.all(color: rule),
+      borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
       children: [
@@ -1416,10 +1393,10 @@ class _Dashboard extends State<Dashboard> {
               ),
               space,
               Expanded(child: txt('Money Wrapped', 18)),
-              const Icon(Icons.play_circle, color: violet),
+              Icon(Icons.play_circle, color: violet),
             ],
           ),
-          color: const Color(0xff302348),
+          color: panel,
         ),
       ),
       gap,
@@ -1449,7 +1426,7 @@ class _Dashboard extends State<Dashboard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              txt(e.name, 15, Colors.white, 6),
+              txt(e.name, 15, pen, 6),
               txt(
                 '${categories[e.cat]} · ${e.group < 0 ? "Private" : db.books[e.group]['name']}',
                 12,
@@ -1458,7 +1435,7 @@ class _Dashboard extends State<Dashboard> {
             ],
           ),
         ),
-        txt(cash(e.cost), 16, Colors.white, 7),
+        txt(cash(e.cost), 16, pen, 7),
       ],
     ),
   );
@@ -1472,7 +1449,7 @@ class _Dashboard extends State<Dashboard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               line(
-                txt('Monthly budget', 17, Colors.white, 7),
+                txt('Monthly budget', 17, ms.redBanner ? Colors.white : pen, 7),
                 TextButton(
                   onPressed: editMonthlyBudget,
                   child: Text(ms.isSet ? 'Edit limit' : 'Set limit'),
@@ -1489,7 +1466,7 @@ class _Dashboard extends State<Dashboard> {
                 txt(
                   '${inr(ms.spent)} spent of ${inr(ms.limit)}',
                   16,
-                  ms.redBanner ? const Color(0xffffd6d6) : Colors.white,
+                  ms.redBanner ? const Color(0xffffd6d6) : pen,
                   7,
                 ),
                 const SizedBox(height: 4),
@@ -1511,7 +1488,7 @@ class _Dashboard extends State<Dashboard> {
     gap,
     if (monthly.status(DateTime.now()).redBanner) ...[redBanner(), gap],
     line(
-      txt('My budgets (4)', 22, Colors.white, 7),
+      txt('My budgets (4)', 22, pen, 7),
       raised(Icons.add, 'Record expense', add, active: true),
     ),
     gap,
@@ -1532,7 +1509,7 @@ class _Dashboard extends State<Dashboard> {
                       icon: Icon(icons[i % 4], color: tones[i % 4]),
                     ),
                     space,
-                    Expanded(child: txt(categories[i], 17, Colors.white, 7)),
+                    Expanded(child: txt(categories[i], 17, pen, 7)),
                     txt(cash(v), 17, tones[i % 4], 7),
                   ],
                 ),
@@ -1541,8 +1518,13 @@ class _Dashboard extends State<Dashboard> {
                   minHeight: 9,
                   borderRadius: BorderRadius.circular(8),
                   value: limits[i] == 0 ? 0 : math.min(1.0, v / limits[i]),
-                  color: tones[i % 4],
-                  backgroundColor: Colors.white12,
+                  color:
+                      rem < 0
+                          ? const Color(0xfffb7185)
+                          : limits[i] > 0 && v >= limits[i] * .75
+                          ? const Color(0xfff59e0b)
+                          : mint,
+                  backgroundColor: inset,
                 ),
                 gap,
                 line(
@@ -1657,8 +1639,8 @@ class _Story extends State<Story> with SingleTickerProviderStateMixin {
       IconButton.filled(
         tooltip: name,
         style: IconButton.styleFrom(
-          backgroundColor: Colors.white30,
-          foregroundColor: ink,
+          backgroundColor: inset,
+          foregroundColor: pen,
         ),
         onPressed: tap,
         icon: Icon(icon),
@@ -1666,15 +1648,7 @@ class _Story extends State<Story> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final slide = widget.slides[i];
-    final paper =
-        [
-          violet,
-          orange,
-          mint,
-          const Color(0xffff9adb),
-          blue,
-          const Color(0xffffe96c),
-        ][i];
+    final paper = panel;
     return Scaffold(
       backgroundColor: paper,
       body: SafeArea(
@@ -1699,7 +1673,7 @@ class _Story extends State<Story> with SingleTickerProviderStateMixin {
                                 padding: const EdgeInsets.all(2),
                                 child: LinearProgressIndicator(
                                   backgroundColor: Colors.black12,
-                                  color: ink,
+                                  color: pen,
                                   value:
                                       n < i || i == 5
                                           ? 1
@@ -1716,7 +1690,7 @@ class _Story extends State<Story> with SingleTickerProviderStateMixin {
                 Row(
                   children: [
                     Expanded(
-                      child: txt('${widget.label}  ·  ${i + 1}/6', 16, ink, 7),
+                      child: txt('${widget.label}  ·  ${i + 1}/6', 16, pen, 7),
                     ),
                     if (i != 5)
                       control(
@@ -1764,11 +1738,11 @@ class _Story extends State<Story> with SingleTickerProviderStateMixin {
                             ),
                           ),
                           const SizedBox(height: 36),
-                          txt(slide.$1.toUpperCase(), 14, ink, 7),
+                          txt(slide.$1.toUpperCase(), 14, pen, 7),
                           gap,
-                          FittedBox(child: txt(slide.$2, 58, ink, 9)),
+                          FittedBox(child: txt(slide.$2, 58, pen, 9)),
                           gap,
-                          txt(slide.$3, 16, ink, 6),
+                          txt(slide.$3, 16, pen, 6),
                         ],
                       ),
                     ),
@@ -1782,7 +1756,7 @@ class _Story extends State<Story> with SingleTickerProviderStateMixin {
                       'Back',
                       i == 0 ? null : () => move(i - 1),
                     ),
-                    txt('Money Wrapped', 16, ink, 8),
+                    txt('Money Wrapped', 16, pen, 8),
                     control(
                       i == 5 ? Icons.replay : Icons.chevron_right,
                       i == 5 ? 'Replay' : 'Next',
@@ -1818,7 +1792,7 @@ class Bloom extends CustomPainter {
           const Rect.fromLTWH(-11, -41, 22, 94),
           Radius.circular(index % 2 == 0 ? 11 : 2),
         ),
-        p..color = i.isEven ? ink : const Color(0xff7042fa),
+        p..color = i.isEven ? pen : accent,
       );
       canvas.restore();
     }
@@ -1831,7 +1805,7 @@ class Bloom extends CustomPainter {
           ..quadraticBezierTo(2, -2, 26, 0)
           ..lineTo(0, 0)
           ..close(),
-        p..color = ink,
+        p..color = pen,
       );
     }
   }
@@ -1847,7 +1821,7 @@ class Globe extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     const center = Offset(100, 100);
-    final p = Paint()..color = const Color(0xff152843);
+    final p = Paint()..color = inset;
     c.drawCircle(center, 94, p);
     Offset? project(num lat, num lon) {
       final a = lat * math.pi / 180,
@@ -1900,7 +1874,7 @@ class Stripes extends CustomPainter {
     if (stripes) {
       final p =
           Paint()
-            ..color = Colors.white.withAlpha(10)
+            ..color = pen.withAlpha(10)
             ..strokeWidth = 1;
       for (double y = 0; y < size.height + size.width; y += 6) {
         c.drawLine(Offset(0, y), Offset(size.width, y - size.width), p);
@@ -1912,7 +1886,7 @@ class Stripes extends CustomPainter {
           Rect.fromLTWH(size.width * .25, 5, size.width * .5, 3),
           const Radius.circular(2),
         ),
-        Paint()..color = Colors.white70,
+        Paint()..color = muted,
       );
   }
 
