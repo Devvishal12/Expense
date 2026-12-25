@@ -14,7 +14,7 @@ test('only owned linked desktop sessions can be revoked',async()=>{
  const db={async query(sql,args){
   calls.push([sql,args])
   if(sql.includes('FOR SHARE'))return {rows:[phone]}
-  if(sql.startsWith('SELECT id'))return {rows:[row]}
+  if(sql.startsWith('SELECT DISTINCT ON'))return {rows:[row]}
   return {rows:[]}
  }}
  let actualOwner='owner'
