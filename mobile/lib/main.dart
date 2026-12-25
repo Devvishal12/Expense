@@ -3,6 +3,7 @@ import 'storage_native.dart'
 import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'ledger.dart';
+import 'color_picker.dart' deferred as color_picker;
 import 'budget_red.dart';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -1310,11 +1311,11 @@ class _Dashboard extends State<Dashboard> {
     ),
   );
   List<Widget> analytics() => [
-    box(chart()),
+    Builder(builder: (_) => box(chart())),
     gap,
-    breakdown(),
+    Builder(builder: (_) => breakdown()),
     gap,
-    box(calendar()),
+    Builder(builder: (_) => box(calendar())),
   ];
   Widget breakdown() => box(
     Column(
@@ -1380,7 +1381,7 @@ class _Dashboard extends State<Dashboard> {
   );
   List<Widget> home() => [
     if (monthly.status(DateTime.now()).redBanner) ...[redBanner(), gap],
-    feature(),
+    Builder(builder: (_) => feature()),
     gap,
     if (rows.isNotEmpty) ...[
       InkWell(
@@ -1401,7 +1402,7 @@ class _Dashboard extends State<Dashboard> {
         ),
       ),
       gap,
-      breakdown(),
+      Builder(builder: (_) => breakdown()),
       gap,
       box(
         txt(
@@ -1409,7 +1410,7 @@ class _Dashboard extends State<Dashboard> {
         ),
       ),
       gap,
-      ...rows.take(3).map(tile),
+      ...rows.take(3).map((row) => Builder(builder: (_) => tile(row))),
     ] else
       txt('No expenses in $label'),
   ];
