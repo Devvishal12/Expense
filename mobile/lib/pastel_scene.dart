@@ -2,7 +2,8 @@ part of 'main.dart';
 
 class PastelScene extends StatefulWidget {
   final bool preview;
-  const PastelScene({super.key, this.preview = false});
+  final bool backdrop;
+  const PastelScene({super.key, this.preview = false, this.backdrop = false});
 
   @override
   State<PastelScene> createState() => _PastelSceneState();
@@ -33,6 +34,10 @@ class _PastelSceneState extends State<PastelScene>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.backdrop)
+      return CustomPaint(
+        painter: _LandscapePainter(drift, darkUI, backdrop: true),
+      );
     final still = MediaQuery.disableAnimationsOf(context);
     return ExcludeSemantics(
       child: RepaintBoundary(
@@ -109,11 +114,16 @@ class _PastelSceneState extends State<PastelScene>
 class _LandscapePainter extends CustomPainter {
   final Animation<double> drift;
   final bool dark;
-  _LandscapePainter(this.drift, this.dark) : super(repaint: drift);
+  final bool backdrop;
+  _LandscapePainter(this.drift, this.dark, {this.backdrop = false})
+    : super(repaint: drift);
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = Curves.easeInOut.transform(drift.value);
+    final hour = DateTime.now().hour;
+    final evening = hour >= 16 && hour < 20;
+    final night = hour < 6 || hour >= 20;
     final sky = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
@@ -142,7 +152,7 @@ class _LandscapePainter extends CustomPainter {
     }
     for (final (i, color)
         in [0xffffcf98, 0xffef96b3, 0xff977ddc, 0xff5151a6].indexed) {
-      final y = 78.0 + i * 14;
+      final y = backdrop ? size.height * (.42 + i * .10) : 78.0 + i * 14;
       final wave = i.isEven ? 28.0 : -28.0;
       final w = size.width;
       final hill =
@@ -153,6 +163,48 @@ class _LandscapePainter extends CustomPainter {
             ..lineTo(0, size.height)
             ..close();
       canvas.drawPath(hill, paint..color = Color(color));
+    }
+    if (backdrop) {
+      final hub = Offset(size.width * .18, size.height * .55);
+      canvas.drawPath(
+        Path()
+          ..moveTo(hub.dx - 4, hub.dy)
+          ..lineTo(hub.dx - 14, hub.dy + 100)
+          ..lineTo(hub.dx + 14, hub.dy + 100)
+          ..lineTo(hub.dx + 4, hub.dy)
+          ..close(),
+        paint..color = const Color(0xffffe6cd),
+      );
+      canvas.save();
+      canvas.translate(hub.dx, hub.dy);
+      canvas.rotate(t * math.pi * 2);
+      for (var i = 0; i < 4; i++) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(-4, -42, 8, 42),
+            const Radius.circular(3),
+          ),
+          paint..color = const Color(0xfffff6eb),
+        );
+        canvas.rotate(math.pi / 2);
+      }
+      canvas.restore();
+      for (var i = 0; i < 3; i++) {
+        final bird = Offset(
+          size.width * (.39 + t * .17) + i * 24,
+          size.height * .22 + (i.isEven ? 0 : 12),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(bird.dx - 9, bird.dy)
+            ..quadraticBezierTo(bird.dx - 3, bird.dy - 6, bird.dx, bird.dy + 2)
+            ..quadraticBezierTo(bird.dx + 3, bird.dy - 6, bird.dx + 9, bird.dy),
+          Paint()
+            ..color = const Color(0xff51416a)
+            ..strokeWidth = 2
+            ..style = PaintingStyle.stroke,
+        );
+      }
     }
     final center = Offset(size.width * (.83 - .08 * t), 44 - 12 * t);
     canvas.drawRect(

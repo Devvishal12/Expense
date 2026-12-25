@@ -262,6 +262,14 @@ extension Sync on _Dashboard {
                               icon: const Icon(Icons.qr_code_scanner),
                               label: const Text('Scan website QR'),
                             ),
+                          if (!kIsWeb &&
+                              defaultTargetPlatform == TargetPlatform.android)
+                            OutlinedButton.icon(
+                              onPressed:
+                                  () => Navigator.pop(ctx, 'manage-desktops'),
+                              icon: const Icon(Icons.desktop_windows_outlined),
+                              label: const Text('Manage linked devices'),
+                            ),
                           gap,
                           Text(
                             '${db.records.length} records · Updates every 4 seconds while open.',
@@ -291,6 +299,17 @@ extension Sync on _Dashboard {
           ),
     );
     if (!mounted || result == null) return;
+    if (result == 'manage-desktops') {
+      final phoneKey = token;
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder:
+              (_) =>
+                  _LinkedDesktops(phoneKey: phoneKey, currentKey: () => token),
+        ),
+      );
+      return;
+    }
     if (result == 'website-qr' && mounted) {
       await approveWebsiteQr();
       return;

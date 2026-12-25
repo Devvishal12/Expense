@@ -112,7 +112,8 @@ ThemeData fusionTheme() {
     colorScheme: scheme,
     fontFamily: 'DM Sans',
     fontFamilyFallback: const ['Inter'],
-    scaffoldBackgroundColor: ink,
+    scaffoldBackgroundColor:
+        palette == 'pastel' ? ink.withValues(alpha: .87) : ink,
     dividerColor: rule,
     appBarTheme: AppBarTheme(
       backgroundColor: ink,

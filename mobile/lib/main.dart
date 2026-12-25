@@ -109,6 +109,19 @@ class Expense extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: fusionTheme(),
           themeAnimationDuration: Duration.zero,
+          builder:
+              (context, child) =>
+                  palette == 'pastel'
+                      ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const IgnorePointer(
+                            child: PastelScene(backdrop: true),
+                          ),
+                          child!,
+                        ],
+                      )
+                      : child!,
           home: Dashboard(db),
         );
       },
