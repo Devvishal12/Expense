@@ -7,6 +7,7 @@ const swatches = {
   'coral': ('Hyper Coral', 0xfffb7185),
   'cyan': ('Cyber Cyan', 0xff22d3ee),
   'ink': ('Mono Ink', 0xfff4f4f5),
+  'pastel': ('Pastel Landscape', 0xffb7a5fa),
 };
 String themeChoice = 'dark', palette = 'lime';
 Color? customFill, customShadow;
@@ -15,12 +16,36 @@ bool get darkUI =>
     (themeChoice == 'system' &&
         WidgetsBinding.instance.platformDispatcher.platformBrightness ==
             Brightness.dark);
-Color get ink => Color(darkUI ? 0xff0b0b0d : 0xfffffdf7);
-Color get panel => Color(darkUI ? 0xff141417 : 0xffffffff);
-Color get inset => Color(darkUI ? 0xff1b1b20 : 0xfff4f4f5);
-Color get rule => Color(darkUI ? 0xff27272a : 0xffe4e4e7);
-Color get pen => Color(darkUI ? 0xfffafafa : 0xff09090b);
-Color get muted => Color(darkUI ? 0xffa1a1aa : 0xff52525b);
+Color get ink => Color(
+  palette == 'pastel'
+      ? (darkUI ? 0xff101426 : 0xfffff5f3)
+      : (darkUI ? 0xff0b0b0d : 0xfffffdf7),
+);
+Color get panel => Color(
+  palette == 'pastel'
+      ? (darkUI ? 0xff181d34 : 0xfffffbff)
+      : (darkUI ? 0xff141417 : 0xffffffff),
+);
+Color get inset => Color(
+  palette == 'pastel'
+      ? (darkUI ? 0xff232942 : 0xfff0e9fb)
+      : (darkUI ? 0xff1b1b20 : 0xfff4f4f5),
+);
+Color get rule => Color(
+  palette == 'pastel'
+      ? (darkUI ? 0xff373f60 : 0xffe0d3ec)
+      : (darkUI ? 0xff27272a : 0xffe4e4e7),
+);
+Color get pen => Color(
+  palette == 'pastel'
+      ? (darkUI ? 0xfffaf4ff : 0xff251e3d)
+      : (darkUI ? 0xfffafafa : 0xff09090b),
+);
+Color get muted => Color(
+  palette == 'pastel'
+      ? (darkUI ? 0xffbcb5d2 : 0xff605476)
+      : (darkUI ? 0xffa1a1aa : 0xff52525b),
+);
 Color get accent =>
     customFill ??
     Color(palette == 'ink' && !darkUI ? 0xff09090b : swatches[palette]!.$2);
@@ -190,29 +215,30 @@ class _AppearancePageState extends State<AppearancePage> {
     final library = color_picker.loadLibrary();
     final choice = await showDialog<Color>(
       context: context,
-      builder: (ctx) => FutureBuilder<void>(
-        future: library,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return AlertDialog(
-              title: const Text('Could not load color picker'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Close'),
-                ),
-              ],
-            );
-          }
-          if (snapshot.connectionState != ConnectionState.done) {
-            return Dialog(
-              backgroundColor: inset,
-              child: const SizedBox(height: 320, width: 300),
-            );
-          }
-          return color_picker.colorDialog(title, start);
-        },
-      ),
+      builder:
+          (ctx) => FutureBuilder<void>(
+            future: library,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return AlertDialog(
+                  title: const Text('Could not load color picker'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('Close'),
+                    ),
+                  ],
+                );
+              }
+              if (snapshot.connectionState != ConnectionState.done) {
+                return Dialog(
+                  backgroundColor: inset,
+                  child: const SizedBox(height: 320, width: 300),
+                );
+              }
+              return color_picker.colorDialog(title, start);
+            },
+          ),
     );
     if (!mounted || choice == null) return;
     revision++;
@@ -317,6 +343,7 @@ class _AppearancePageState extends State<AppearancePage> {
               box(
                 Column(
                   children: [
+                    if (palette == 'pastel') const PastelScene(preview: true),
                     line(txt('Balance', 14, muted), txt('₹4,740', 24, pen, 7)),
                     gap,
                     Wrap(

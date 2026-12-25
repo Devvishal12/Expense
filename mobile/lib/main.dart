@@ -20,6 +20,7 @@ part 'sync.dart';
 part 'website_qr.dart';
 
 part 'fusion.dart';
+part 'pastel_scene.dart';
 
 const defaults = ['Food', 'Travel', 'Home', 'Shopping'];
 const icons = [
@@ -1380,6 +1381,7 @@ class _Dashboard extends State<Dashboard> {
     ),
   );
   List<Widget> home() => [
+    if (palette == 'pastel') ...[const PastelScene(), gap],
     if (monthly.status(DateTime.now()).redBanner) ...[redBanner(), gap],
     Builder(builder: (_) => feature()),
     gap,
