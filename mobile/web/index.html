@@ -1,13 +1,23 @@
 <!doctype html>
 <html lang="en"><head><base href="$FLUTTER_BASE_HREF">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080809"><title>Expense · Mobile</title>
+<meta name="theme-color" content="#0B0B0D"><title>Expense · Mobile</title>
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
-html,body{height:100%;margin:0;background:#080809;color:white;font:15px system-ui}
-body{display:grid;place-items:center;background:radial-gradient(ellipse at top,#1a273c,#08090c 78%)}
-main{width:min(100%,464px);height:100dvh;overflow:hidden;background:#080809;position:relative}
-@media(min-width:560px){main{height:min(94dvh,960px);border-radius:30px;box-shadow:0 0 0 1px #383940,0 18px 75px #0007}}
+html,body{height:100%;margin:0;background:#0B0B0D;color:white;font:15px system-ui}
+body{display:grid;place-items:center;background:var(--outside,#141417)}
+main{width:min(100%,464px);height:100dvh;overflow:hidden;background:#0B0B0D;position:relative}
+@media(min-width:560px){main{height:min(94dvh,960px);border-radius:16px;border:1px solid var(--border,#27272A)}}
 #wait{position:absolute;inset:40% 0 auto;text-align:center}#wait img{border-radius:18px}
-</style></head><body><main id="app"><div id="wait"><img src="icon.png" width="68" alt=""><p>Opening Expense…</p></div></main>
+html.light{--outside:#F4F4F5;--border:#E4E4E7;color:#09090B}
+html.light main{background:#FFFDF7;color:#09090B}
+</style><script>
+try {
+ const mode=JSON.parse(localStorage.getItem('app_appearance_v1')||'{}').mode;
+ if(mode==='light'||(mode==='system'&&matchMedia('(prefers-color-scheme: light)').matches)){
+   document.documentElement.classList.add('light');
+   document.querySelector('meta[name=theme-color]').content='#FFFDF7';
+ }
+} catch {}
+</script></head><body><main id="app"><div id="wait"><img src="icon.png" width="68" alt=""><p>Opening Expense…</p></div></main>
 <script src="flutter_bootstrap.js" async></script></body></html>
