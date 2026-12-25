@@ -1,7 +1,6 @@
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/jetbrains-mono'
-import {readFileSync} from 'node:fs'
 import {MotionRoot} from '@/components/ui/fusion'
 import './paisa.css'
 import { ClerkProvider } from '@clerk/nextjs'
@@ -37,7 +36,9 @@ const accountAppearance = {
 export default function RootLayout({ children }) {
   return <ClerkProvider appearance={accountAppearance} signInFallbackRedirectUrl="/dashboard/groups" signUpFallbackRedirectUrl="/dashboard/groups">
     <html lang="en" suppressHydrationWarning><head>
-      <script dangerouslySetInnerHTML={{__html:readFileSync(process.cwd()+'/public/appearance.js','utf8')}}/>
+      {/* Load saved appearance before rendering the page. */}
+      {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+      <script src="/appearance.js"/>
     </head><body className="antialiased"><MotionRoot><Toaster />{children}</MotionRoot></body></html>
   </ClerkProvider>
 }
