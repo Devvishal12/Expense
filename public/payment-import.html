@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Payment import · Expense</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f2;color:#17362f;font:16px/1.5 system-ui;margin:0}main{max-width:580px;margin:5vh auto;padding:20px}header,footer{display:flex;justify-content:space-between;align-items:center}header{font-weight:750}small{letter-spacing:.12em;font-size:11px}h1{letter-spacing:-1.5px;margin-bottom:0}p{margin:6px 0 20px;color:#50665e}section{background:#123f34;color:white;border-radius:22px;padding:24px;margin:22px 0}strong{font-size:38px;display:block}#banner{padding:12px;border-radius:12px;background:#fee4e1;color:#99162a;font-weight:700;margin-top:14px}#banner:empty{display:none}button,textarea{font:inherit;border-radius:12px;padding:12px;border:1px solid #ced9d3;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:hover{border-color:#19755b}textarea{display:block;width:100%;margin:12px 0}#review,#confirm{background:#146348;color:white;width:100%}#samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#samples button{font-size:14px;padding:8px 12px}output{display:block;margin:14px 0}footer{font-size:13px;color:#50665e}
+</style>
+<main><header>Expense <small>INTERACTIVE DEMO</small></header>
+<h1>Payment import</h1><p>Try a sample SMS. This demo runs in your browser and resets on reload. Use fictional details only.</p>
+<section>Personal · Monthly budget ₹100<strong id="total">₹0</strong><div id="banner" role="status"></div></section>
+<b>Choose a sample or paste a test message</b><div id="samples"></div>
+<textarea id="sms" rows="3" aria-label="Sample payment SMS" maxlength="2048" spellcheck="false" autocomplete="off" placeholder="Paste a fictional SMS here"></textarea>
+<button id="review">Review import</button><output id="result" aria-live="polite"></output><button id="confirm" hidden>Confirm demo expense</button>
+<footer>Demo only · No account sync<button id="reset">Reset</button></footer></main>
+<script src="payment-preview.js"></script><script src="payment-demo.js"></script></html>
