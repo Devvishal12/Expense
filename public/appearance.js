@@ -1,7 +1,7 @@
 // Runs before paint in both Next and the static payment demo.
 (() => {
   const key = 'app_appearance_v1'
-  const defaults = { mode:'dark', presetId:'lime', customButtonColor:null, customShadowColor:null }
+  const defaults = { mode:'dark', presetId:'pastel', customButtonColor:null, customShadowColor:null }
   const presets = {
     lime:['Acid Lime','#C6F432'], violet:['Electric Violet','#A78BFA'],
     coral:['Hyper Coral','#FB7185'], cyan:['Cyber Cyan','#22D3EE'], ink:['Mono Ink','#F4F4F5'],
@@ -42,6 +42,12 @@
     if(persist)try{localStorage.setItem(key,JSON.stringify(settings))}catch{}
     listeners.forEach(fn=>fn())
   }
+  function updateSky(){
+    const hour = new Date().getHours()
+    root.dataset.sky = hour < 6 || hour >= 20 ? 'night' : hour >= 16 ? 'evening' : 'day'
+  }
+  updateSky()
+  window.setInterval?.(updateSky, 60000)
   apply(read())
   media.addEventListener('change',()=>{if(current.mode==='system')apply(current)})
   window.addEventListener('storage',e=>{if(!e.key||e.key===key)apply(read())})

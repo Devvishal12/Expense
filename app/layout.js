@@ -1,3 +1,4 @@
+import Landscape from '@/components/Landscape'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/jetbrains-mono'
@@ -5,6 +6,7 @@ import {MotionRoot} from '@/components/ui/fusion'
 import './paisa.css'
 import { ClerkProvider } from '@clerk/nextjs'
 import './globals.css'
+import './landscape.css'
 import { Toaster } from '@/components/ui/sonner'
 
 export const metadata = { title: 'Expense | Family & friends', description: 'Share expenses in private groups.' }
@@ -39,6 +41,6 @@ export default function RootLayout({ children }) {
       {/* Load saved appearance before rendering the page. */}
       {/* eslint-disable-next-line @next/next/no-sync-scripts */}
       <script src="/appearance.js"/>
-    </head><body className="antialiased"><MotionRoot><Toaster />{children}</MotionRoot></body></html>
+    </head><body className="antialiased"><Landscape/><MotionRoot><Toaster />{children}</MotionRoot></body></html>
   </ClerkProvider>
 }

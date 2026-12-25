@@ -1,0 +1,109 @@
+.landscape { display:none }
+html[data-palette=pastel] {
+  --sky-top:#87c8f4; --horizon:#fff1d5;
+  --hill0:#ffe097; --hill1:#96d6a3; --hill2:#5cc4b0; --hill3:#5598d7; --hill4:#545db6;
+}
+html[data-palette=pastel][data-sky=evening] {
+  --sky-top:#db8fbe; --horizon:#ffd6b8;
+  --hill0:#ffd29b; --hill1:#ed97b3; --hill2:#bc84cf; --hill3:#8578d0; --hill4:#5359a9;
+}
+html[data-palette=pastel][data-sky=night] {
+  --sky-top:#20294f; --horizon:#af8bc7;
+  --hill0:#ad92cb; --hill1:#8878bc; --hill2:#6362aa; --hill3:#464f93; --hill4:#343967;
+}
+html[data-palette=pastel] body { isolation:isolate }
+[data-palette=pastel] .landscape {
+  display:block; position:fixed; inset:0; pointer-events:none; z-index:-1; overflow:hidden;
+  background:linear-gradient(var(--sky-top),var(--horizon) 72%);
+}
+.landscape > * { position:absolute }
+.sunDisk {
+  width:clamp(65px,8vw,130px); aspect-ratio:1; left:12%; top:12%; border-radius:50%;
+  background:#ffdc80; box-shadow:0 0 0 12px #fff5bd55,0 0 60px #ffeba5;
+}
+[data-sky=night] .sunDisk { background:#fff3cf; box-shadow:0 0 50px #ffe8bb88 }
+.cloudBank {
+  top:24%; left:26%; width:100px; height:18px; border-radius:80px 80px 0 0;
+  background:#fff9f0; opacity:.82; filter:drop-shadow(0 5px 4px #503c6c28);
+}
+.cloudBank::before,.cloudBank::after {
+  content:""; position:absolute; bottom:0; left:14%; background:inherit;
+  width:42%; aspect-ratio:1; border-radius:50% 50% 0 0;
+}
+.cloudBank::after { left:48%; width:30% }
+.cloudBank.distant { left:68%; top:11%; opacity:.55 }
+.flock { width:96px; top:15%; left:43%; color:#3d365c }
+[data-sky=night] .flock { color:#fff5dc }
+.airship { width:clamp(54px,6vw,90px); top:24%; right:8% }
+.valley { width:100%; height:68%; inset:auto 0 0 }
+.valley path { filter:drop-shadow(0 -5px 8px #39315e30) }
+.windmill { width:clamp(78px,10vw,165px); bottom:29%; left:4% }
+.rotor { transform-origin:65px 65px }
+html[data-palette=pastel] body :is(.workspace,.paper,.paper:has(.authGrid)) { background:transparent!important }
+html[data-palette=pastel] body :is(.workspace>div.min-w-0,.paper:not(:has(.authGrid))>section,.authGrid .expense-sign-in-intro,.qrCard,.workspace .rail) {
+  background:color-mix(in srgb,var(--card) 96%,transparent)!important;
+  border-radius:26px!important; box-shadow:0 15px 44px #25306824!important;
+}
+html[data-palette=pastel] .workspace>div.min-w-0 { margin-block:16px; padding:0 clamp(12px,2vw,32px) 24px }
+html[data-palette=pastel] body :is(.tile,.box,.bento,.feature,.budgetCard,.calendar,[data-slot=dialog-content],[data-sonner-toast]) {
+  border-radius:21px!important; box-shadow:0 5px 20px #25194d12!important;
+}
+html[data-palette=pastel] body :is(.headline,.paper h1,.qrCard h2,.workspace h1,.workspace .dashHeader .headline) {
+  font-family:Georgia,serif; font-weight:500; letter-spacing:-.035em; line-height:1.12;
+}
+html[data-palette=pastel] .qrCard h2 { font-size:1.8rem }
+html[data-palette=pastel] body :is(.fusionCTA,.press.black,.activeScope,.expense-auth-primary,.primaryPill,.raisedAction,.paisaParser .prompt button) {
+  border-radius:999px!important; border:1px solid var(--cta-shadow)!important; box-shadow:0 3px 0 var(--cta-shadow)!important;
+}
+html[data-palette=pastel] .workspace .rail .navLink[aria-current] {
+  background:color-mix(in srgb,var(--cta-bg) 22%,var(--card))!important;
+}
+html[data-palette=pastel] .workspace .bars button:not(:hover,:focus-visible,.highlight,[aria-pressed=true]) .column {background:#9386d6}
+html[data-palette=pastel] .workspace .bars button:nth-child(even):not(:hover,:focus-visible,.highlight,[aria-pressed=true]) .column {background:#61b7ac}
+html[data-palette=pastel] .paper>header,html[data-palette=pastel] .authGrid>a {
+  background:var(--card); border-radius:22px; width:fit-content; padding:10px 20px; margin:14px auto;
+}
+html[data-palette=pastel] .paper:not(:has(.authGrid))>section {padding:clamp(16px,3vw,40px)}
+@media(min-width:1024px) {
+  html[data-palette=pastel] .workspace {padding-inline:clamp(24px,5vw,110px)}
+  html[data-palette=pastel] .authGrid {max-width:1120px; gap:4vw}
+}
+@media(max-width:767px) {
+  html[data-palette=pastel] .workspace>div.min-w-0 {margin-top:100px}
+  .airship {top:8px;right:10%}
+  .sunDisk {top:15px;left:10%;width:48px}
+  .cloudBank {top:62px;left:37%}
+  .cloudBank.distant {display:none}
+  .flock {top:12px;width:65px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .airship {animation:balloonFloat 5s ease-in-out infinite alternate}
+  .cloudBank {animation:cloudSlide 9s ease-in-out infinite alternate}
+  .rotor {animation:millTurn 12s linear infinite}
+  .flock {animation:birdFlight 14s ease-in-out infinite alternate}
+  [data-palette=pastel] :is(.workspace main,.authGrid,.bars .column) {animation:valleyEnter .32s ease-out}
+  [data-palette=pastel] .bars .column {transform-origin:bottom; animation-name:growColumn}
+}
+@keyframes millTurn { to {transform:rotate(360deg)} }
+@keyframes birdFlight { to {transform:translate(13vw,-26px)} }
+@keyframes valleyEnter { from {opacity:0;transform:translateY(8px)} }
+@keyframes growColumn { from {transform:scaleY(0)} }
+@media print { html[data-palette=pastel] .landscape {display:none} }
+html[data-palette=pastel] .paper .sheet {
+  background:color-mix(in srgb,var(--card) 96%,transparent);
+  width:min(92%,1240px); margin:5vh auto; border-radius:28px; padding-block:20px;
+}
+html[data-palette=pastel] .workspace .pastelScene {display:none}
+html[data-palette=pastel] .workspace .appearance .pastelScene {display:block}
+@media(min-width:640px) {
+  html[data-palette=pastel] .authGrid .pastelScene {height:auto;background:transparent;margin:24px 0 0}
+  html[data-palette=pastel] .authGrid .pastelScene svg {display:none}
+  html[data-palette=pastel] .authGrid .expenseSamples {position:static;display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  html[data-palette=pastel] .authGrid .expenseSamples span {padding:14px;font-size:14px}
+  html[data-palette=pastel] .authGrid .expenseSamples span:first-child {grid-column:span 2}
+}
+@media(min-width:1024px) {
+  html[data-palette=pastel] .workspace {padding-top:clamp(48px,10vh,110px)}
+  html[data-palette=pastel] .workspace .rail {height:calc(90dvh - 32px); overflow-y:auto}
+  body:has(.workspace) .landscape .airship {top:2%}
+}

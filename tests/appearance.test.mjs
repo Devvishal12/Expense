@@ -19,7 +19,7 @@ function browser(saved,blocked=false){
 test('first paint defaults to dark even when the system is light or storage is blocked',()=>{
   for(const b of [browser(),browser('{'),browser(null,true)]){
     assert.equal(b.root.dataset.theme,'dark')
-    assert.equal(b.vars['--cta-bg'],'#C6F432')
+    assert.equal(b.vars['--cta-bg'],'#B7A5FA')
     b.store.set({mode:'light'})
     assert.equal(b.root.dataset.theme,'light')
   }
@@ -50,5 +50,5 @@ test('only validated overrides survive reload and reset restores paired defaults
   assert.equal(copy.vars['--cta-shadow'],'var(--cta-shadow-default)')
   copy.store.reset()
   assert.equal(copy.root.dataset.theme,'dark')
-  assert.equal(copy.vars['--cta-bg'],'#C6F432')
+  assert.equal(copy.vars['--cta-bg'],'#B7A5FA')
 })
