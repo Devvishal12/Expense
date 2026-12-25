@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Bar, BarChart, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 function BarChartDashboard({ budgetList }) {
   const [isLoading, setIsLoading] = useState(true);
@@ -16,11 +16,11 @@ function BarChartDashboard({ budgetList }) {
       const spent = payload[1].value || 0;  // Default to 0 if undefined
       const remaining = budget - spent;
       return (
-        <div className="bg-gray-800 text-white p-4 rounded-lg shadow-lg">
+        <div className="bento mono">
           <p className="font-semibold mb-2">{label}</p>
-          <p className="text-blue-300">Budget: ₹{budget.toLocaleString('en-IN')}</p>
-          <p className="text-purple-300">Spent: ₹{spent.toLocaleString('en-IN')}</p>
-          <p className={remaining >= 0 ? "text-green-300" : "text-red-300"}>
+          <p className="muted">Budget: ₹{budget.toLocaleString('en-IN')}</p>
+          <p className="muted">Spent: ₹{spent.toLocaleString('en-IN')}</p>
+          <p className={remaining >= 0 ? "okText" : "overText"}>
             Remaining: ₹{remaining.toLocaleString('en-IN')}
           </p>
         </div>
@@ -30,7 +30,7 @@ function BarChartDashboard({ budgetList }) {
   };
 
   const SkeletonChart = () => (
-    <div className="bg-white p-6 rounded-lg shadow-md">
+    <div className="bento ">
       <div className="animate-pulse space-y-4">
         <div className="h-6 w-48 bg-gray-200 rounded"></div>
         <div className="h-96 w-full bg-gray-100 rounded-lg"></div>
@@ -50,8 +50,8 @@ function BarChartDashboard({ budgetList }) {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="bg-white p-6 rounded-lg shadow-md"
+      transition={{ duration: 0.22 }}
+      className="bento "
     >
       {isLoading ? (
         <SkeletonChart />
@@ -68,8 +68,8 @@ function BarChartDashboard({ budgetList }) {
               <YAxis tickFormatter={(value) => `₹${value.toLocaleString('en-IN')}`} tick={{ fill: 'var(--dim)' }} />
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" height={36} />
-              <Bar dataKey="amount" fill="#93c5fd" radius={[4, 4, 0, 0]} name="Total Budget" />
-              <Bar dataKey="totalSpend" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Amount Spent" />
+              <Bar isAnimationActive={false} dataKey="amount" fill="#52525B" radius={[4, 4, 0, 0]} name="Total Budget" />
+              <Bar isAnimationActive={false} dataKey="totalSpend" fill="var(--cta-bg)" radius={[4, 4, 0, 0]} name="Amount Spent" />
             </BarChart>
           </ResponsiveContainer>
         </>

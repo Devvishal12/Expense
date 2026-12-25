@@ -5,16 +5,16 @@
 .paisaParser button:disabled{opacity:.55;cursor:default}
 .paisaParser .prompt{display:flex;align-items:center;padding:4px;border:var(--paisa-outline);border-radius:16px;background:var(--card)}
 .paisaParser .prompt input{flex:1;background:transparent;border:none;padding:0 8px;width:0}
-.paisaParser .prompt button{display:grid;place-items:center;width:44px;border-radius:12px;background:var(--butter);color:#1b1b1f}
+.paisaParser .prompt button{display:grid;place-items:center;width:44px;border-radius:12px;background:var(--butter);color:var(--pen)}
 .paisaParser .examples{display:flex;flex-wrap:wrap;gap:7px}
 .paisaParser .examples button{border-radius:20px;background:var(--paper);border:1px solid var(--sand);font-size:12px;flex:1;padding:5px 9px}
 .paisaParser .examples button:hover{border-color:var(--faint)}
-.paisaParser .clarify{padding:14px;background:#fff0c1;color:#563b0a;border-radius:14px}
+.paisaParser .clarify{padding:14px;background:var(--bg-inset);border-left:3px solid var(--warning);color:var(--pen);border-radius:14px}
 .paisaParser .clarify p{color:inherit;font-size:14px;margin:6px 0}
 .paisaParser :is(.clarify,.review) button:not(.press),.paisaParser .clarify a{text-decoration:underline;display:inline-flex;align-items:center;margin-right:10px}
 .paisaParser .review{padding-top:8px;border-top:1px solid var(--sand)}
 .paisaParser .review :is(input,select){border:1px solid var(--faint);border-radius:12px;padding:6px 9px;width:100%;background:var(--card);color:var(--pen)}
-.paisaParser .review select,.paisaParser .payer{background:var(--lav);color:#1b1b1f;border-radius:20px}
+.paisaParser .review select,.paisaParser .payer{background:var(--lav);color:var(--pen);border-radius:20px}
 .paisaParser .values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px}
 .paisaParser legend{font-weight:bold;margin-bottom:6px}
 .paisaParser :is(.payer,.share){display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}

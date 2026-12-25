@@ -3,7 +3,7 @@ import BudgetList from './_components/BudgetList';
 
 function Budgets() {
   return (
-    <div className='p-4 md:p-6'>
+    <div className='overview'>
       <h2 className='font-medium text-xl' >Your budgets</h2>
       <BudgetList />
     </div>

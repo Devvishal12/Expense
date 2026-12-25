@@ -1,5 +1,7 @@
 'use client'
+import {Receipt,Receipts,Badge} from '@/components/ui/fusion'
 import {useEffect,useState} from 'react'
+import {Skeleton} from '@/components/ui/skeleton'
 import MoneyWrapped from './_components/MoneyWrapped'
 import GroupGlobe from './_components/GroupGlobe'
 import {useUser} from '@clerk/nextjs'
@@ -8,6 +10,7 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import {toast} from 'sonner'
 import {Chart,Calendar,Breakdown} from './_components/Analytics'
+import GeminiChat from './_components/GeminiChat'
 import Assistant from './_components/Assistant'
 import {analyze,dateKey,indiaDate,format,money} from '@/lib/spending.mjs'
 import ShareExpense,{useGroups} from '@/components/ShareExpense'
@@ -47,7 +50,7 @@ function Overview({userId}){
     catch{toast.error('Could not delete expense')}
   }
   if(error)return <button className="tool px-4" onClick={refresh}>Unable to load · Retry</button>
-  if(!info)return <p role="status" className="p-6">Loading your overview…</p>
+  if(!info)return <div role="status" aria-label="Loading your overview" className="stack"><Skeleton className="h-80"/><Skeleton className="h-44"/></div>
   const {budgets,data,totals}=info
   const view=analyze(data,anchor,period)
   const shown=day?data.filter(e=>e.day===day):filter?data.filter(e=>e.day>=filter.day&&e.day<filter.end):data
@@ -58,7 +61,12 @@ function Overview({userId}){
         select={b=>{setDay(null);setFilter(b);setAll(false)}}/>
       <Calendar data={data} anchor={anchor} day={day} choose={choose}/>
     </div>
-    <div id="wrapped"><MoneyWrapped rows={data}/></div>
+
+    <div className="quickGrid">
+      <GeminiChat quick/>
+      <Link className="bento quickLink" href="#budgets"><span>Budgets</span><Badge>{budgets.length}</Badge><small className="w-full mono">{budgets.length?budgets.filter(b=>Number(b.totalSpend)>Number(b.amount)).length+' over limit':'Set your first limit'}</small><ArrowUpRight size={18}/></Link>
+      <Link className="bento quickLink" href="/dashboard/groups"><span>Group splits</span><Badge>{totals.length}</Badge><small className="w-full">Review balances</small><ArrowUpRight size={18}/></Link>
+    </div>
     <div className="lower">
       <Assistant key={[period,dateKey(anchor),view.spent,budgets.length,data.length].join('-')} view={view} budgets={budgets} period={period} anchor={anchor}/>
       <Breakdown view={view}/>
@@ -69,7 +77,7 @@ function Overview({userId}){
         </div>
         {(day||filter) && <button className="pill mini mt-2" onClick={()=>choose(anchor)}>{day??filter.label} · Clear filter ×</button>}
         {!shown.length && <p className="muted py-8 text-sm">No expenses here yet. Choose a budget to add one.</p>}
-        {(all?shown:shown.slice(0,3)).map(e=><div key={e.id} className="transaction">
+        <Receipts>{(all?shown:shown.slice(0,3)).map(e=><Receipt key={e.id} className="transaction">
           <Link className="min-w-0 flex-1" href={'/dashboard/expenses/'+e.budgetId}>
             <p className="truncate text-sm">{e.name}</p>
             <small className="block truncate">{format(indiaDate(e.createdAt),{day:'numeric',month:'short',year:'numeric'})} · {e.category}</small>
@@ -78,7 +86,7 @@ function Overview({userId}){
             <ShareExpense expense={e} groups={groups} refresh={refresh}/>
           </div>
           <button title="Delete expense" className="pill iconOnly danger" onClick={()=>remove(e)}><Trash2 size={15}/></button>
-        </div>)}
+        </Receipt>)}</Receipts>
         {shown.length>3 && <button className="mt-4 flex items-center gap-1 text-sm" onClick={()=>setAll(!all)}>{all?'Show less':'View all transactions'} <ArrowUpRight size={15}/></button>}
       </section>
     </div>
@@ -103,5 +111,6 @@ function Overview({userId}){
         <CreateBudget refreshData={refresh}/>
       </div>
     </section>
+    <div id="wrapped"><MoneyWrapped rows={data}/></div>
   </main>
 }

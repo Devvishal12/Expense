@@ -1,5 +1,6 @@
 'use client'
 
+import {Receipt,Receipts} from '@/components/ui/fusion'
 import {useRef, useState} from 'react'
 import {useRouter} from 'next/navigation'
 import {ArchiveRestore, Trash2} from 'lucide-react'
@@ -64,7 +65,7 @@ export default function RecycleBin({items,budgets}){
         <span className="rounded-2xl bg-[var(--butter)] p-3 text-zinc-900"><Trash2 size={25}/></span>
         <div>
           <h2 className="text-xl font-bold">{t('Deleted expenses','हटाए गए खर्च')}</h2>
-          <p className="text-sm opacity-75">{t('Only your entries appear here. You can restore them for 30 days after deletion.','सिर्फ़ आपकी एंट्री यहाँ दिखती हैं। हटाने के बाद 30 दिन तक इन्हें वापस ला सकते हैं।')}</p>
+          <p className="mono text-sm opacity-75">{t('Only your entries appear here. You can restore them for 30 days after deletion.','सिर्फ़ आपकी एंट्री यहाँ दिखती हैं। हटाने के बाद 30 दिन तक इन्हें वापस ला सकते हैं।')}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -79,25 +80,25 @@ export default function RecycleBin({items,budgets}){
     {!visible.length && <div className="tile p-8 text-center">
       {items.length?t('No matching expenses','कोई खर्च नहीं मिला'):t('Your recycle bin is empty','रीसायकल बिन खाली है')}
     </div>}
-    {visible.map(row=><article className="tile space-y-3 p-5" key={row.token}>
+    {!!visible.length&&<section className="bento"><Receipts>{visible.map(row=><Receipt className="border-t border-dotted space-y-3 py-4" key={row.token}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-medium">{row.personal?personal:group} · {row.title}</p>
           <h3 className="text-lg font-bold">{row.purpose}</h3>
         </div>
-        <strong className="text-xl tabular-nums">{money.format(row.amount)}</strong>
+        <strong className="mono text-xl">{money.format(row.amount)}</strong>
       </div>
-      <p className="text-sm opacity-75">{t('Expense','खर्च')} · {row.day}<br/>{t('Deleted','हटाया गया')} · {row.deleted} IST</p>
+      <p className="mono text-sm opacity-75">{t('Expense','खर्च')} · {row.day}<br/>{t('Deleted','हटाया गया')} · {row.deleted} IST</p>
       {!!row.splits?.length && <div className="flex flex-wrap gap-2">
         {row.splits.map((s,i)=><span className="rounded-xl bg-[var(--sand)] px-3 py-1 text-sm" key={i}>{s.member} · {money.format(s.owes)}</span>)}
       </div>}
       <div className="flex flex-wrap gap-3">
-        <button className="press black" onClick={()=>review(row,false)}><ArchiveRestore size={17}/>{restore}</button>
+        <button className="press" onClick={()=>review(row,false)}><ArchiveRestore size={17}/>{restore}</button>
         <button className="press" onClick={()=>review(row,true)}><Trash2 size={17}/>{purge}</button>
       </div>
-    </article>)}
+    </Receipt>)}</Receipts></section>}
     <dialog ref={dialog} aria-labelledby="bin-title" onCancel={e=>{if(busy)e.preventDefault()}}
-      className="fixed inset-0 m-auto w-[min(26rem,92vw)] rounded-3xl bg-[var(--card)] p-6 text-[var(--pen)] shadow-xl backdrop:bg-black/50">
+      className="fixed inset-0 m-auto w-[min(26rem,92vw)] rounded-3xl bg-[var(--card)] p-6 text-[var(--pen)]  backdrop:bg-black/50">
       <h2 id="bin-title" className="text-xl font-bold">{choice?.remove?purge:restore}?</h2>
       {choice && <p className="my-4 font-medium">{choice.row.purpose} · {money.format(choice.row.amount)}<br/>{choice.row.personal?personal:group} · {choice.row.title} · {choice.row.day}<br/>{t('Deleted','हटाया गया')} · {choice.row.deleted} IST</p>}
       <p className="mb-5 text-sm">{choice?.row.personal?
@@ -116,7 +117,7 @@ export default function RecycleBin({items,budgets}){
           </select>}
         </label>}
         <button className="press" disabled={busy} onClick={()=>dialog.current.close()}>{t('Cancel','रद्द करें')}</button>
-        <button className="rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-60" style={{background:choice?.remove?'#b42338':'#18181b'}}
+        <button className="rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-60" style={{background:choice?.remove?'#b42338':'var(--cta-bg)',color:choice?.remove?'white':'var(--cta-fg)'}}
           disabled={busy||(needsBudget&&!destination)} onClick={confirm}>{busy?'…':choice?.remove?purge:restore}</button>
       </div>
     </dialog>

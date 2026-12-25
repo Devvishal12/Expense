@@ -1,5 +1,6 @@
 'use client'
 
+import {Receipts,Receipt} from '@/components/ui/fusion'
 import {useState,useTransition} from 'react'
 import {useRouter} from 'next/navigation'
 import InvoiceDialog from './InvoiceDialog'
@@ -40,7 +41,7 @@ export default function History({rows,groups,from,to}){
     <section className="box">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2>Transaction history</h2>
-        <Link className="pill" href="/dashboard/budgets"><Plus size={16}/> Add expense</Link>
+        <Link className="pill primaryPill" href="/dashboard/budgets"><Plus size={16}/> Add expense</Link>
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5 text-sm [&_label]:grid [&_label]:min-w-0 [&_label]:gap-2 [&_input]:w-full [&_select]:w-full [&_input]:rounded-xl [&_select]:rounded-xl [&_input]:p-3 [&_select]:p-3">
         <label>Search expenses<input type="search" placeholder="Name or budget" {...field('search')}/></label>
@@ -66,7 +67,7 @@ export default function History({rows,groups,from,to}){
         <InvoiceDialog rows={selected}/>
       </div>
       {!invalid && !shown.length && <p className="muted py-6">{rows.length?'No matching expenses.':'Your personal expenses will appear here.'}</p>}
-      {shown.map(e=><article key={e.id} className="transaction flex-wrap">
+      <Receipts>{shown.map(e=><Receipt key={e.id} className="transaction flex-wrap">
         <input type="checkbox" className="size-4 shrink-0" aria-label={'Select '+e.name} checked={checked.includes(e.id)}
           onChange={ev=>check(ev.target.checked?[...checked,e.id]:checked.filter(id=>id!==e.id))}/>
         <Link className="min-w-0 flex-1 basis-36" href={'/dashboard/expenses/'+e.budgetId}>
@@ -77,7 +78,7 @@ export default function History({rows,groups,from,to}){
           <ShareExpense expense={e} groups={groups} refresh={()=>router.refresh()}/>
           <button disabled={pending} aria-label={'Delete '+e.name} className="pill iconOnly danger" onClick={()=>remove(e)}><Trash2 size={15}/></button>
         </div>
-      </article>)}
+      </Receipt>)}</Receipts>
     </section>
   </main>
 }

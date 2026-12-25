@@ -34,7 +34,7 @@ export default function Report({rows}){
     <div className="box">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2>Personal spending</h2>
-        <span className="text-sm">{from}{to!==from && ' – '+to}</span>
+        <span className="mono text-sm">{from}{to!==from && ' – '+to}</span>
         {(focus||day) && <button className="pill mini" onClick={()=>choose(anchor)}>Clear selection</button>}
         <Link className="pill gap-1" href={'/dashboard/transactions?from='+from+'&to='+to}>View transactions <ArrowUpRight size={16}/></Link>
       </div>

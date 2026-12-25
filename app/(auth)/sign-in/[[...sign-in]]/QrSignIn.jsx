@@ -77,7 +77,7 @@ export default function QrSignIn(){
   {qr&&<><img className="qrImage" width="224" height="224" alt="Expense sign-in QR code" src={qr.image}/>
    <strong className="matchNumber tabular-nums">Matching number {qr.match}</strong></>}
   <p aria-live="polite" className="text-sm">{status}</p>
-  {!inProgress&&<button className="press min-h-11" disabled={!isLoaded} onClick={start}>Generate sign-in QR</button>}
+  {!inProgress&&<button className="press black min-h-11" disabled={!isLoaded} onClick={start}>Generate sign-in QR</button>}
   {switchAccount&&<button className="min-h-11" onClick={()=>signOut({redirectUrl:'/sign-in'})}>Sign out of this browser</button>}
   <ol className="qrSteps">
    <li><b>1</b><span>Open the Expense Android app and sign in.</span></li>

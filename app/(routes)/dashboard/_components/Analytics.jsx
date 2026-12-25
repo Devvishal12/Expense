@@ -1,7 +1,8 @@
+import {Tabs} from '@/components/ui/fusion'
 import {ChevronLeft,ChevronRight,ChartColumn} from 'lucide-react'
 import {dateKey,indiaDate,shift,monthStart,money,total,format} from '@/lib/spending.mjs'
 
-const shades=['#ff9347','#57cb97','#ffcd4b','#79a8ff','#b699ff','#74747e']
+const shades=['var(--cta-bg)','#52525B','#FB7185','color-mix(in srgb,var(--cta-bg),#52525B)','var(--text-muted)','color-mix(in srgb,#FB7185,#52525B)']
 const short=n=>new Intl.NumberFormat('en-IN',{notation:'compact',maximumFractionDigits:1}).format(n/100)
 
 export function Chart({view,period,setPeriod,focus,select}){
@@ -13,8 +14,7 @@ export function Chart({view,period,setPeriod,focus,select}){
   return <section className="graph">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2>Expenses</h2>
-      <div className="segments">{['Weekly','Monthly','Yearly'].map(name=>
-        <button key={name} aria-pressed={name===period} onClick={()=>setPeriod(name)}>{name}</button>)}</div>
+      <Tabs label="Spending period" items={['Weekly','Monthly','Yearly']} value={period} onChange={setPeriod}/>
     </div>
     <div className="mt-3 flex flex-wrap items-center gap-3">
       <strong className="figure">{money(spent)}</strong>

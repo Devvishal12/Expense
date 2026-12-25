@@ -1,8 +1,37 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Payment import · Expense</title>
+<script src="appearance.js"></script>
 <style>
-*{box-sizing:border-box}body{background:#f4f6f2;color:#17362f;font:16px/1.5 system-ui;margin:0}main{max-width:580px;margin:5vh auto;padding:20px}header,footer{display:flex;justify-content:space-between;align-items:center}header{font-weight:750}small{letter-spacing:.12em;font-size:11px}h1{letter-spacing:-1.5px;margin-bottom:0}p{margin:6px 0 20px;color:#50665e}section{background:#123f34;color:white;border-radius:22px;padding:24px;margin:22px 0}strong{font-size:38px;display:block}#banner{padding:12px;border-radius:12px;background:#fee4e1;color:#99162a;font-weight:700;margin-top:14px}#banner:empty{display:none}button,textarea{font:inherit;border-radius:12px;padding:12px;border:1px solid #ced9d3;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:hover{border-color:#19755b}textarea{display:block;width:100%;margin:12px 0}#review,#confirm{background:#146348;color:white;width:100%}#samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#samples button{font-size:14px;padding:8px 12px}output{display:block;margin:14px 0}footer{font-size:13px;color:#50665e}
+:root,[data-theme="light"] {
+  color-scheme:light;
+  --bg-canvas:#FFFDF7; --bg-bento:#FFFFFF; --bg-inset:#F4F4F5;
+  --border-subtle:#E4E4E7; --border-dotted:#D4D4D8;
+  --text-primary:#09090B; --text-muted:#52525B;
+  --cta-border:#09090B; --cta-shadow-default:#09090B;
+  --positive:#10B981; --good-ink:#047857; --bad-ink:#be123c;
+}
+[data-theme="dark"] {
+  color-scheme:dark;
+  --bg-canvas:#0B0B0D; --bg-bento:#141417; --bg-inset:#1B1B20;
+  --border-subtle:#27272A; --border-dotted:#27272A;
+  --text-primary:#FAFAFA; --text-muted:#A1A1AA;
+  --cta-border:#09090B; --cta-shadow-default:#F4F4F5;
+  --positive:#C6F432; --good-ink:var(--positive); --bad-ink:var(--overspent);
+}
+:root {
+  --cta-bg:#C6F432; --cta-fg:#09090B; --cta-shadow:var(--cta-shadow-default);
+  --warning:#F59E0B; --overspent:#FB7185;
+  --sans:'DM Sans Variable',sans-serif; --mono:'JetBrains Mono Variable',monospace;
+  --radius:1rem;
+}
+
+*{box-sizing:border-box}body{background:var(--bg-canvas);color:var(--text-primary);font:16px/1.5 system-ui;margin:0}main{max-width:580px;margin:5vh auto;padding:20px}header,footer{display:flex;justify-content:space-between;align-items:center}header{font-weight:750}small{letter-spacing:.12em;font-size:11px}h1{letter-spacing:-1.5px;margin-bottom:0}p{margin:6px 0 20px;color:var(--text-muted)}section{background:var(--bg-bento);border:1px solid var(--border-subtle);border-radius:16px;padding:24px;margin:22px 0}strong{font-size:38px;display:block}#banner{padding:12px;border-radius:12px;background:#fee4e1;color:#99162a;font-weight:700;margin-top:14px}#banner:empty{display:none}button,textarea{font:inherit;border-radius:12px;padding:12px;border:1px solid var(--border-subtle);background:var(--bg-inset);color:inherit}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--text-muted)}textarea{display:block;width:100%;margin:12px 0}#review,#confirm{background:var(--cta-bg);color:var(--cta-fg);border:2px solid var(--cta-border);box-shadow:3px 3px 0 var(--cta-shadow);width:100%}#samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#samples button{font-size:14px;padding:8px 12px}output{display:block;margin:14px 0}footer{font-size:13px;color:var(--text-muted)}
+
+#confirm:active,#review:active{transform:translate(2px,2px);box-shadow:none}
+:is(strong,#banner,#samples,small,output){font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--cta-bg);outline-offset:3px}
+#banner{background:var(--bg-inset);color:var(--bad-ink)}
 </style>
 <main><header>Expense <small>INTERACTIVE DEMO</small></header>
 <h1>Payment import</h1><p>Try a sample SMS. This demo runs in your browser and resets on reload. Use fictional details only.</p>

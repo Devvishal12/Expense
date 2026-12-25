@@ -44,7 +44,7 @@ function BudgetList() {
             />
           ))
         ) : (
-          <div className="col-span-full text-center py-10 bg-white rounded-lg shadow-md">
+          <div className="col-span-full text-center py-10 bento ">
             <p className="text-gray-500">No budgets found. Create one to get started!</p>
           </div>
         )}

@@ -30,7 +30,7 @@ export default function Assistant({view,budgets,anchor,period}){
     }catch{setReply({error:'Could not connect. Try again.',question})}
     finally{setBusy(false)}
   }
-  const title=<span className="flex items-center gap-2"><Sparkles size={19} color="#83afff"/> How can I help you?</span>
+  const title=<span className="flex items-center gap-2"><Sparkles size={19} color="currentColor"/> How can I help you?</span>
   function composer(){
     return <form className="askBox" onSubmit={e=>{e.preventDefault();send(draft)}}>
       <input value={draft} onChange={e=>setDraft(e.target.value)} disabled={busy} required maxLength={350}

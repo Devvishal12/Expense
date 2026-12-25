@@ -1,3 +1,4 @@
+import {Receipts,Receipt,Progress} from '@/components/ui/fusion'
 import {Export,Board,Stats,AddAI} from './Board'
 import { auth } from '@clerk/nextjs/server'
 import Link from 'next/link'
@@ -60,25 +61,25 @@ async function Diary({group,account}) {
             <p className="text-sm font-medium">No expenses yet</p>
             <p className="mt-1 text-sm text-zinc-600">Share your first expense above to start the diary.</p>
           </div>}
-          {rows.map((row,i)=>{const day=date.format(row.posted).split(',')[0],prev=i?date.format(rows[i-1].posted).split(',')[0]:''
-            return <div key={row.id}>{day!==prev&&<p className="expenseDay">{day}</p>}<article className="border-t pt-4 flex flex-wrap justify-between gap-2">
+          <Receipts>{rows.map((row,i)=>{const day=date.format(row.posted).split(',')[0],prev=i?date.format(rows[i-1].posted).split(',')[0]:''
+            return <Receipt key={row.id}>{day!==prev&&<p className="expenseDay">{day}</p>}<article className="border-t pt-4 flex flex-wrap justify-between gap-2">
             <b className="avatar">{row.nickname[0]}</b><div className="min-w-0 flex-1 break-words"><h3 className="font-medium">{row.purpose}</h3>
-              <p className="text-sm text-zinc-600"> {row.review&&<>{row.paisa_category??row.review.category} · {row.review.date}<br/>Paid by {row.review.paidBy.map(x=>x.member+' '+rupees.format(x.amount)).join(', ')}<br/>{row.review.splitType==='settlement'?'Received by':'Shares'} · {row.review.splits.map(x=>x.member+' '+rupees.format(x.owes)).join(', ')}<br/>Logged by </>}{row.nickname}{row.mine?' (you)':''} · {date.format(row.posted)} IST</p></div>
-            <div><strong>{rupees.format(row.amount)}</strong>
+              <p className="mono text-sm text-zinc-600"> {row.review&&<>{row.paisa_category??row.review.category} · {row.review.date}<br/>Paid by {row.review.paidBy.map(x=>x.member+' '+rupees.format(x.amount)).join(', ')}<br/>{row.review.splitType==='settlement'?'Received by':'Shares'} · {row.review.splits.map(x=>x.member+' '+rupees.format(x.owes)).join(', ')}<br/>Logged by </>}{row.nickname}{row.mine?' (you)':''} · {date.format(row.posted)} IST</p></div>
+            <div><strong className="mono">{rupees.format(row.amount)}</strong>
               {row.mine && <Form action="unshare" group={id} label="Delete" confirmText="Delete this entry for everyone?">
                 <input type="hidden" name="expense" value={row.id}/>
               </Form>}
             </div>
-          </article></div>})}
+          </article></Receipt>})}</Receipts>
         </section>
 
         <section id="balances" className={panel}>
           <h2 className="font-semibold">Member contributions</h2>
           {Array.from(totals,([key,person])=><div key={key} className="space-y-2">
             <div className="flex flex-wrap justify-between items-center text-sm gap-1"><span className="flex min-w-0 items-center gap-2 break-all"><span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-stone-100 font-semibold">{Array.from(person.nickname)[0].toUpperCase()}</span>{person.nickname}{person.me?' (you)':''}</span>
-              <strong>{rupees.format(person.paise/100)}</strong></div>
-            <div className="rounded-full bg-slate-100 h-2"><div className="bg-emerald-600 h-full rounded-full" style={{width:(total?person.paise*100/total:0)+'%'}}/></div>
-             {!!person.net&&<small>{person.net>0?'To receive':'Owes'} {rupees.format(Math.abs(person.net)/100)} · reviewed splits only</small>}
+              <strong className="mono">{rupees.format(person.paise/100)}</strong></div>
+            <Progress label="Contribution share" value={total?person.paise*100/total:0} neutral/>
+             {!!person.net&&<small className={person.net>0?"mono okText":"mono overText"}>{person.net>0?'To receive':'Owes'} {rupees.format(Math.abs(person.net)/100)} · reviewed splits only</small>}
             {creator && !person.me && person.member_id && <Form action="remove" group={id} label="Remove member" confirmText={'Remove '+person.nickname+'? Their past expenses will stay visible.'}>
               <input type="hidden" name="member" value={key}/>
             </Form>}

@@ -65,6 +65,6 @@ export default function Ask(){
  <textarea className="field" required placeholder="Write a note" maxLength={1500} value={edit.body} onChange={e=>set({...edit,body:e.target.value})}/>
  <div className="row"><select className="tag" value={edit.tag} onChange={e=>set({...edit,tag:e.target.value})}><option>Goal</option><option>Idea</option><option>Bill</option></select><button disabled={saving} className="press black">Save</button><button type="button" onClick={()=>set(null)}>Cancel</button>
  {edit.id&&<button type="button" disabled={saving} onClick={async()=>{if(confirm('Delete this note?')&&await save({kind:'note',previous:edit.original,value:null}))set(null)}}>Delete</button>}</div></form>}
- <div className="noteGrid">{notes.map((n,i)=><button className="tile stack text-left" key={n.id} onClick={()=>set({...n,original:n})} style={{background:['var(--butter)','var(--mint)','var(--peach)','var(--sky)'][i%4],color:'#1b1b1f'}}><strong>{n.title}</strong><p>{n.body}</p><span className="tag w-fit">{n.tag}</span></button>)}</div>
+ <div className="noteGrid">{notes.map(n=><button className="tile stack text-left" key={n.id} onClick={()=>set({...n,original:n})}><strong>{n.title}</strong><p>{n.body}</p><span className="tag w-fit">{n.tag}</span></button>)}</div>
  <small>Goals, ideas and bills are synced across your signed-in devices.</small></section></main>
 }

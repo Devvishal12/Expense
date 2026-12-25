@@ -5,7 +5,7 @@ import {highlights,label,periods} from '@/lib/wrapped.mjs'
 import {money} from '@/lib/spending.mjs'
 import s from './wrapped.module.css'
 
-const colors=[['#c0a4ff','#221048','#6537ef'],['#ff8258','#30102a','#ec3358'],['#b4ff72','#0a342f','#21ba84'],['#ff9adb','#430631','#eb3995'],['#87dbff','#10265a','#4967ff'],['#ffe96c','#302046','#ff802d']]
+
 function Bloom({index=0}){
   return <svg aria-hidden="true" viewBox="-110 -110 220 220" className={s.art}>
     {Array.from({length:24},(_,i)=><g key={i} transform={'rotate('+i*15+')'}>
@@ -23,7 +23,7 @@ function Story({slides,period,close}){
   const [paused,pause]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const last=index===slides.length-1
   const slide=slides[index]
-  const [paper,ink,accent]=colors[index]
+
   const next=()=>setIndex(last?0:index+1)
   const back=()=>setIndex(Math.max(0,index-1))
   useEffect(()=>{
@@ -34,7 +34,7 @@ function Story({slides,period,close}){
     return ()=>{el.close();document.removeEventListener('visibilitychange',hide)}
   },[])
   return <dialog ref={dialog} aria-label="Money Wrapped" onCancel={close} className={s.story}
-    style={{'--paper':paper,'--ink2':ink,'--accent':accent,'--motion':paused?'paused':'running'}}
+    style={{'--paper':'var(--bg-bento)','--ink2':'var(--text-primary)','--accent':'var(--cta-bg)','--motion':paused?'paused':'running'}}
     onKeyDown={e=>{
       if(e.key==='ArrowRight')next()
       if(e.key==='ArrowLeft')back()

@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation'
 import { SignOutButton } from '@clerk/nextjs'
 import Link from 'next/link'
 import {usePaisa} from "./Paisa"
-import { Trash2, Settings,Notebook,Sparkles,ChartColumn,House, PanelLeft, Wallet, Users, LogOut, ChartNoAxesCombined, ReceiptText } from 'lucide-react'
+import {Dialog,Drawer,DialogTrigger,DialogTitle,DialogClose} from '@/components/ui/dialog'
+import {Menu,Plus, Trash2, Settings,Notebook,Sparkles,ChartColumn,House, PanelLeft, Wallet, Users, LogOut, ChartNoAxesCombined, ReceiptText } from 'lucide-react'
 
 const links = [
 
@@ -25,12 +26,13 @@ const links = [
 export function Navigation({compact=false,mobile=false}) {
   const {hi}=usePaisa()
   const path = usePathname()
-  return <nav aria-label="Dashboard" className={mobile?'flex gap-2 overflow-auto md:hidden':'space-y-1'}>
+  if(mobile)return <MobileNav path={path} hi={hi}/>
+  return <nav aria-label="Dashboard" className="space-y-1">
     {links.map(([label,href,Icon],index)=>{
       const active=path===href || (label==='Groups'&&path.startsWith('/dashboard/groups/')) || (label==='Budgets' && path.startsWith('/dashboard/expenses/'))
       return <Link key={href} href={href} aria-current={active?'page':undefined} title={label}
-        className={'navLink '+(mobile?'justify-center text-xs '+(index<3?'col-span-2':'col-span-3'):compact?'justify-center':'px-4 text-sm')}>
-        {label==='Ask Paisa'?<img className="navCoin" width="24" src="/paisa.svg" alt=""/>:<Icon size={mobile?16:19} strokeWidth={1.8} aria-hidden/>}
+        className={'navLink '+(compact?'justify-center':'px-4 text-sm')}>
+        {label==='Ask Paisa'?<img className="navCoin" width="24" src="/paisa.svg" alt=""/>:<Icon size={19} strokeWidth={1.8} aria-hidden/>}
         <span className={compact?'sr-only':''}>{hi?['समूह','निजी','नोट्स','विश्लेषण','पैसा से पूछें','इनसाइट्स','लेनदेन','रीसायकल बिन','बजट','सेटिंग्स'][index]:label}</span>
       </Link>
     })}
@@ -53,4 +55,20 @@ export default function SideNav(){
     <SignOutButton redirectUrl="/"><button className="navLink justify-center" title="Sign out"><LogOut size={18}/>{!compact && 'Sign out'}</button></SignOutButton>
     </div>
   </aside>
+}
+
+function MobileNav({path,hi}){
+  return <nav className="mobileDock" aria-label="Dashboard">
+    {[1,0,-1,6,9].map((index,i)=>{
+      if(index===-1)return <Link key="add" className="fusionCTA" href="/dashboard/budgets" aria-label="Choose a budget to add an expense"><Plus/></Link>
+      if(index===9)return <Dialog key="more"><DialogTrigger><Menu/>{hi?'और':'More'}</DialogTrigger>
+        <Drawer aria-describedby={undefined}><DialogTitle>Menu</DialogTitle>
+          <div className="drawerLinks">{links.map(([name,url,Icon])=>
+            <DialogClose key={url} asChild><Link href={url} aria-current={path===url?'page':undefined}><Icon size={18}/>{name}</Link></DialogClose>)}</div>
+          <SignOutButton redirectUrl="/"><button className="press">Sign out</button></SignOutButton>
+        </Drawer></Dialog>
+      const [name,url,Icon]=links[index]
+      return <Link key={url} href={url} aria-current={path===url||(index===0&&path.startsWith(url+'/'))?'page':undefined}><Icon/>{hi?['निजी','समूह','','लेनदेन'][i]:i===3?'History':name}</Link>
+    })}
+  </nav>
 }

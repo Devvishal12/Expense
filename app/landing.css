@@ -7,36 +7,36 @@
 .paper .demo{padding:20px 22px}
 .paper .demo img{width:69px;top:-47px;right:2px}
 .demo button{min-height:44px;cursor:pointer}
-.demo button:hover{box-shadow:inset 0 0 0 1px var(--rule)}
+.demo button:hover{}
 .demo .tag{gap:6px;padding:7px 12px}
 .demo .trio{margin:15px 0 12px}
 .demo .trio .tile{padding:13px 11px;border-radius:16px}
 .demo .trio h2{font-size:clamp(19px,2vw,26px);animation:none}
-.demo .views button{padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;transition:background .2s}
-.demo .views [aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #1b1b1f25}
+.demo .views button{padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;}
+.demo .views [aria-pressed=true]{background:var(--card);}
 .demo .ledger{height:234px;scrollbar-width:thin}
 .demo .entry{min-height:57px;padding:7px 2px;gap:12px}
 .demo .entry>b{width:38px;height:38px;border-radius:13px}
 .demo .entry strong:last-child{margin-left:auto;text-align:right;max-width:43%}
 .demo .entry small{margin-top:2px;line-height:1.35}
 .demoInput{border:var(--paisa-outline);border-radius:17px;font-size:14px}
-.demoInput:focus-within{box-shadow:0 0 0 3px var(--lav)}
+.demoInput:focus-within{}
 .demoInput input{outline:none;min-height:44px}
 .demoInput input::placeholder{color:var(--faint)}
 .demo .chips button{border-radius:999px;background:var(--paper);border:1px solid var(--sand);font-size:13px;padding:4px 12px;font-weight:650}
-.paper #features .tile>small{display:inline-grid;place-items:center;width:36px;height:36px;border:var(--paisa-outline);border-radius:12px;background:var(--lav);color:#1b1b1f;font-weight:800;font-size:13px;letter-spacing:0;box-shadow:2px 2px var(--hard);margin-bottom:4px}
+.paper #features .tile>small{display:inline-grid;place-items:center;width:36px;height:36px;border:var(--paisa-outline);border-radius:12px;background:var(--lav);color:var(--pen);font-weight:800;font-size:13px;letter-spacing:0;margin-bottom:4px}
 .paper #features .tile:nth-child(2)>small{background:var(--mint)}
 .paper #features .tile:nth-child(3)>small{background:var(--butter)}
 .paper #features .tile:nth-child(4)>small{background:var(--peach)}
-.paper #features .tile:hover{border-color:var(--faint);box-shadow:4px 4px var(--hard)}
+.paper #features .tile:hover{border-color:var(--faint);}
 .previewMeta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .liveTag{display:inline-flex;align-items:center;gap:6px;color:var(--pen);font-weight:700}
-.liveTag i{width:8px;height:8px;border-radius:50%;background:#2fa96b;box-shadow:0 0 0 3px #b8f0d080}
+.liveTag i{width:8px;height:8px;border-radius:50%;background:#2fa96b;}
 .paper .press:focus-visible,.demo button:focus-visible{outline:3px solid #8262df;outline-offset:3px}
 .paper .guide{margin-top:72px;padding-top:45px;border-top:var(--paisa-outline)}
 .paper .guide h2{font-size:clamp(32px,4vw,46px);margin-bottom:32px}
 .paper .guide h3{font-size:22px;margin-bottom:9px}
-.paper .step{display:grid;place-items:center;width:48px;height:48px;border:var(--paisa-outline);border-radius:16px;background:var(--lav);color:#1b1b1f;box-shadow:var(--drop)}
+.paper .step{display:grid;place-items:center;width:48px;height:48px;border:var(--paisa-outline);border-radius:16px;background:var(--lav);color:var(--pen);}
 .paper li:nth-child(2) .step{background:var(--mint)}
 .paper li:nth-child(3) .step{background:var(--butter)}
 .paper li small{font-weight:750;letter-spacing:.08em;text-transform:uppercase}
@@ -77,5 +77,5 @@
  .demo .trio h2{font-size:13px}
  .paper header nav{gap:20px}
 }
-.demo .upiBadge{background:var(--mint);color:#1b1b1f;border-radius:99px;padding:5px 9px;font-weight:700}
+.demo .upiBadge{background:var(--mint);color:var(--pen);border-radius:99px;padding:5px 9px;font-weight:700}
 @media(min-width:961px) and (max-width:1050px){.demoGroups .tag{padding-inline:8px}}

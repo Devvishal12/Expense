@@ -1,12 +1,12 @@
 "use client"
 
-import { useTheme } from "next-themes"
+import { useAppearance } from "./fusion"
 import { Toaster as Sonner } from "sonner";
 
 const Toaster = ({
   ...props
 }) => {
-  const { theme = "system" } = useTheme()
+  const theme = useAppearance()?.dark===false?'light':'dark'
 
   return (
     (<Sonner

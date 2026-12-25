@@ -3,7 +3,9 @@
 import {useEffect,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {usePaisa} from './Paisa'
-import {Moon, Sun, Search} from 'lucide-react'
+import {useAppearance} from '@/components/ui/fusion'
+import {motion} from 'motion/react'
+import {Search} from 'lucide-react'
 import Notifications from './Notifications'
 import { Navigation } from './SideNav'
 import { UserButton } from '@clerk/nextjs'
@@ -45,15 +47,23 @@ function Lookup(){
 export default function DashboardHeader() {
 
   const path=usePathname()
-  const {theme,change,hi}=usePaisa()
+  const {hi}=usePaisa()
+  const theme=useAppearance()?.mode??'dark'
+  const grouped=path.startsWith('/dashboard/groups')
  const titles={'/dashboard/recycle-bin':['Recycle Bin','रीसायकल बिन'],'/ask':['Ask Paisa','पैसा से पूछें'],'/notes':['Money notes','नोट्स'],'/settings':['Settings','सेटिंग्स'],'/insights':['Insights','इनसाइट्स'],'/dashboard/groups':['Your groups','आपके समूह']}
  const title=titles[path]?.[hi?1:0]||path.split('/').pop()
  return <header className="dashHeader">
   <div className="row py-6">
   <div className="mr-auto"><small>{path==='/ask'?'Your AI money buddy':path==='/settings'?'Make it yours':path==='/insights'?new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}):new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',weekday:'long'})}</small>
   <h1 className="headline">{path.match(/groups\/\d+/)?'Group':path==='/dashboard'?'Overview':/^\d+$/.test(title)?'Expenses':title}</h1></div>
+  <div className="scopeSwitch" aria-label="Workspace">
+    {['Personal','Group'].map((label,i)=><Link key={label} href={i?'/dashboard/groups':'/dashboard'} aria-current={Boolean(i)===grouped?'page':undefined}>
+      {Boolean(i)===grouped&&<motion.i layoutId="workspace-scope" className="activeScope"/>}
+      {label}
+    </Link>)}
+  </div>
   <Lookup/>
-  <select className="tag" aria-label="Appearance" value={theme} onChange={e=>change(e.target.value)}>{['light','dark','system'].map(t=><option key={t} value={t}>{t[0].toUpperCase()+t.slice(1)}</option>)}</select>
+  <select className="tag" aria-label="Appearance" value={theme} onChange={e=>window.expenseAppearance.set({mode:e.target.value})}>{['light','dark','system'].map(t=><option key={t} value={t}>{t[0].toUpperCase()+t.slice(1)}</option>)}</select>
   <Link className="tag" href="/settings">{hi?'हि':'EN'}</Link>
   <Notifications/><UserButton appearance={{elements:{avatarBox:'size-10'}}}/>
   </div><Navigation mobile/>

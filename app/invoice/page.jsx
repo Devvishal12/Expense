@@ -21,15 +21,15 @@ export default function Invoice(){
   const total=item.entries.reduce((sum,e)=>sum+Math.round(Number(e.amount)*100),0)
   return <main className="mx-auto my-8 max-w-2xl rounded-2xl border p-5 sm:p-9 tabular-nums">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><small>Expense · INV-{item.token.slice(0,8).toUpperCase()}</small>
+      <div><small className="mono">Expense · INV-{item.token.slice(0,8).toUpperCase()}</small>
         <h1 className="text-2xl font-semibold">Expense invoice</h1></div>
       <DownloadInvoice invoice={item}/>
     </div>
-    <p className="mb-6 mt-2 text-sm">Issued {format(indiaDate(item.issued),{dateStyle:'medium'})} · Personal expense summary</p>
+    <p className="mono mb-6 mt-2 text-sm">Issued {format(indiaDate(item.issued),{dateStyle:'medium'})} · Personal expense summary</p>
     {item.entries.map((e,i)=><article className="flex flex-wrap justify-between gap-2 border-t py-4" key={i}>
-      <div className="min-w-0 break-words"><strong>{e.name}</strong><p className="text-sm text-zinc-600">{e.category} · {format(indiaDate(e.createdAt),{dateStyle:'medium'})}</p></div>
-      <span>{money(Math.round(Number(e.amount)*100))}</span>
+      <div className="min-w-0 break-words"><strong>{e.name}</strong><p className="mono text-sm text-zinc-600">{e.category} · {format(indiaDate(e.createdAt),{dateStyle:'medium'})}</p></div>
+      <span className="mono">{money(Math.round(Number(e.amount)*100))}</span>
     </article>)}
-    <div className="flex flex-wrap justify-between rounded-lg bg-zinc-900 p-4 text-lg text-white">Total <strong>{money(total)}</strong></div>
+    <div className="flex flex-wrap justify-between rounded-lg bg-zinc-900 p-4 text-lg text-white">Total <strong className="mono">{money(total)}</strong></div>
   </main>
 }

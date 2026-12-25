@@ -41,14 +41,14 @@ export default function InvoiceDialog({rows}){
     finally{setBusy(false)}
   }
   return <Dialog open={!!draft} onOpenChange={show}>
-    <DialogTrigger className="pill raisedAction"><FileText size={16}/>Invoice &amp; share</DialogTrigger>
+    <DialogTrigger className="pill"><FileText size={16}/>Invoice &amp; share</DialogTrigger>
     {draft && <DialogContent>
       <DialogTitle>Expense invoice</DialogTitle>
       <DialogDescription>Only the checked expenses are included. Anyone with the link can view and download a copy for 7 days, even if you later delete the original expense.</DialogDescription>
       {draft.entries.length>0 ? <>
         <strong>{draft.entries.length} selected · {money(total(draft.entries))}</strong>
         <ul className="max-h-36 overflow-auto text-sm">{draft.entries.map(e=>
-          <li key={e.id} className="flex flex-wrap justify-between gap-2 border-t py-2"><span className="break-all">{e.name} · {e.category} · {e.day}</span>{money(e.paise)}</li>)}</ul>
+          <li key={e.id} className="mono flex flex-wrap justify-between gap-2 border-t border-dotted py-2"><span className="break-all">{e.name} · {e.category} · {e.day}</span>{money(e.paise)}</li>)}</ul>
         <div className="flex flex-wrap gap-3">
           <DownloadInvoice invoice={draft}/>
           {!active && <button disabled={busy} onClick={generate} className="pill raisedAction">Create share link</button>}

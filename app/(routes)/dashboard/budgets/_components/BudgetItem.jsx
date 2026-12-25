@@ -1,4 +1,5 @@
 "use client";
+import {Progress} from '@/components/ui/fusion'
 import React, { useState } from 'react';
 import NextLink from 'next/link';
 import {
@@ -80,7 +81,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
   return (
     <div className="relative">
       <NextLink href={`/dashboard/expenses/${budget?.id}`} className="block">
-        <div className="budgetCard p-5 border border-gray-200 rounded-lg bg-white hover:shadow-md transition-shadow">
+        <div className="budgetCard p-5 pt-12">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="text-3xl p-3 bg-gray-100 rounded-full">{budget?.icon || '💰'}</div>
@@ -90,20 +91,16 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
               </div>
             </div>
             <div className="text-right">
-              <h2 className="text-xl font-bold text-gray-900">₹{budget.amount || 0}</h2>
+              <h2 className="mono text-xl font-bold text-gray-900">₹{budget.amount || 0}</h2>
             </div>
           </div>
           <div className="mt-5">
             <div className="flex justify-between items-center gap-4 mb-3">
-              <h2 className="text-xs text-gray-500">₹{budget.totalSpend || 0} Spent</h2>
-              <h2 className="text-xs text-gray-500">₹{Number((Number(budget.amount) - Number(budget.totalSpend || 0)).toFixed(2))} Remaining</h2>
+              <h2 className="mono text-xs text-gray-500">₹{budget.totalSpend || 0} Spent</h2>
+              <h2 className="mono text-xs text-gray-500">₹{Number((Number(budget.amount) - Number(budget.totalSpend || 0)).toFixed(2))} Remaining</h2>
             </div>
-            <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
-              <div
-                className="bg-indigo-600 h-2 rounded-full transition-all duration-1000 ease-in-out"
-                style={{ width: `${progressWidth}%` }}
-              />
-            </div>
+            <Progress value={Number(budget.totalSpend)>Number(budget.amount)?101:progressWidth} label={budget.name+' budget used'}/>
+
           </div>
         </div>
       </NextLink>
@@ -114,7 +111,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
               <Pencil size={16} />
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-white rounded-lg shadow-md">
+          <DialogContent className="bg-white rounded-lg ">
             <DialogHeader>
               <DialogTitle className="text-xl font-semibold text-gray-900">Edit Budget</DialogTitle>
               <DialogDescription asChild className="text-gray-600">
@@ -178,11 +175,11 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
               <Trash2 size={16} />
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-white rounded-lg shadow-md">
+          <DialogContent className="bg-white rounded-lg ">
             <DialogHeader>
               <DialogTitle className="text-xl font-semibold text-gray-900">Delete Budget</DialogTitle>
               <DialogDescription className="text-gray-600">
-                Are you sure you want to delete "{budget.name}"? Its expenses will also be removed from shared groups. This action cannot be undone.
+                Are you sure you want to delete &quot;{budget.name}&quot;? Its expenses will also be removed from shared groups. This action cannot be undone.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter className="mt-6 flex gap-2">

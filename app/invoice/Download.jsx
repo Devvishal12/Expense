@@ -13,7 +13,7 @@ export default function DownloadInvoice({invoice}){
     }catch{toast.error('PDF failed. Please retry.')}
     finally{setBusy(false)}
   }
-  return <button disabled={busy} onClick={download} className="pill flex min-h-11 items-center justify-center gap-2 rounded-full bg-zinc-900 px-5 text-sm text-white">
+  return <button disabled={busy} onClick={download} className="pill primaryPill flex min-h-11 items-center justify-center gap-2 rounded-full bg-zinc-900 px-5 text-sm text-white">
     <Download size={16}/>{busy?'Preparing…':'Download PDF'}
   </button>
 }

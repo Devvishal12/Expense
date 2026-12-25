@@ -38,12 +38,12 @@ function CreateBudget({ refreshData }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="bg-gray-50 p-10 rounded-lg flex flex-col items-center border-2 border-dashed border-gray-200 cursor-pointer hover:shadow-md transition-shadow">
-          <h2 className="text-3xl text-gray-700">+</h2>
+        <div className="bento min-h-48 flex flex-col items-center justify-center cursor-pointer ">
+          <h2 className="fusionCTA rounded-xl flex items-center justify-center size-11 mb-3 text-2xl">+</h2>
           <h2 className="text-lg font-semibold text-gray-900">Create New Budget</h2>
         </div>
       </DialogTrigger>
-      <DialogContent className="bg-white rounded-lg shadow-md">
+      <DialogContent className="bg-white rounded-lg ">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold text-gray-900">Create New Budget</DialogTitle>
           <DialogDescription asChild className="text-gray-600">

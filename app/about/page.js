@@ -21,15 +21,14 @@ export default function Landing(){
  return <main className="paper"><div className="sheet">
  <header className="row"><Link className="brand" href="/about"><img src="/paisa.svg" alt=""/>Expense</Link>
  <nav className="row" aria-label="Main"><a href="#features">Features</a><Link href="/dashboard/groups">Groups</Link><Link href="/ask">Paisa AI</Link></nav>
- <Link href="/dashboard/groups">Open groups</Link>
  <Link className="press black" href="/dashboard/groups">Get Started</Link></header>
- <div className="spread"><section><span className="tag yellow">Private • Real-time • Zero spreadsheets</span>
- <h1>Family &amp; friends.<br/>One shared<br/>expense diary.</h1>
+ <div className="spread"><section><span className="eyebrow">Private groups / Live spending</span>
+ <h1>One diary.<br/><em>Shared expenses.</em></h1>
  <p>Make a private group, invite your people, and see what everyone spent, wherever they live. Paisa AI does the typing.</p>
  <div className="row"><Link className="press black" href="/dashboard/groups">Get Started</Link><Link className="press" href="/dashboard/groups">Open groups</Link></div>
  <small>Free to use • Instant invite links • Works on mobile &amp; desktop</small></section>
  <Preview/></div>
- <div id="features">{features.map(([name,description,url],i)=><Link className="tile" key={name} href={url}><small>0{i+1}</small><h3>{name}</h3><p>{description}</p></Link>)}</div>
+ <div id="features">{features.map(([name,description,url],i)=><Link className="tile" key={name} href={url}><small className="mono">0{i+1} / 04</small><h3>{name}</h3><p>{description}</p></Link>)}</div>
  <footer className="row">
   <Link className="brand" href="/about"><img src="/paisa.svg" alt=""/>Expense</Link>
   <p>Made for trips, flatmates &amp; families</p>

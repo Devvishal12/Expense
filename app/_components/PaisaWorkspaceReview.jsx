@@ -23,7 +23,7 @@ function ToolReview({draft,onDone}){
   }finally{wait(false)}
  }
  return <section className="stack rounded-xl border p-3 reviewCard">
-  <p className="whitespace-pre-line">{draft.summary}</p>
+  <p className="mono whitespace-pre-line">{draft.summary}</p>
   <div className="row">
    <button type="button" className="press" disabled={busy} onClick={()=>onDone('Cancelled.')}>Cancel</button>
    <button type="button" className="press black" disabled={busy||!!error} onClick={approve}>{busy?'Applying…':'Confirm change'}</button>

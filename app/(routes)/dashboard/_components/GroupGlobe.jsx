@@ -1,5 +1,7 @@
 'use client'
 import {useEffect,useState,useRef} from 'react'
+import Link from 'next/link'
+import {useAppearance} from '@/components/ui/fusion'
 import {MapPin,Globe2} from 'lucide-react'
 import {globe,setCity} from '@/app/actions'
 import {money} from '@/lib/spending.mjs'
@@ -9,6 +11,7 @@ import points from '@/lib/land.json'
 
 function Earth({names,focus,select}){
   const canvas=useRef(null)
+  const theme=useAppearance()
   const [turn,rotate]=useState(0)
   const drag=useRef(null),markers=useRef([])
   useEffect(()=>{rotate(0)},[focus])
@@ -30,25 +33,23 @@ function Earth({names,focus,select}){
       const z=Math.cos(u)*Math.cos(v)
       return [75*Math.cos(u)*Math.sin(v),75*(z*Math.sin(tilt)-Math.sin(u)*Math.cos(tilt)),z*Math.cos(tilt)+Math.sin(u)*Math.sin(tilt)]
     }
-    const sea=ctx.createRadialGradient(-22,-32,8,0,0,76)
-    sea.addColorStop(0,'#1e3456')
-    sea.addColorStop(.88,'#0c1321')
-    sea.addColorStop(1,'#324e7b')
-    fill(0,0,76,sea)
+    const style=getComputedStyle(canvas.current)
+    const accent=style.getPropertyValue('--cta-bg').trim()
+    fill(0,0,76,style.getPropertyValue('--bg-inset').trim())
     for(const point of points){
       const [x,y,z]=project(point)
-      if(z>0)fill(x,y,.55+.43*z,'rgba(158,201,255,'+(.32+.68*z)+')')
+      if(z>0)fill(x,y,.55+.43*z,'rgba(128,128,139,'+(.32+.68*z)+')')
     }
     markers.current=[]
     for(const name of names){
       const [x,y,z]=project(cities[name])
       if(z<=0)continue
       markers.current.push({name,x,y})
-      fill(x,y,9,'#50edc335')
-      fill(x,y,4,'#41dfb6')
-      fill(x,y,2,'white')
+      fill(x,y,9,accent+'35')
+      fill(x,y,4,accent)
+      fill(x,y,2,style.getPropertyValue('--cta-fg').trim())
     }
-  },[names,focus,turn])
+  },[names,focus,turn,theme])
   return <canvas className="shrink-0 cursor-grab touch-pan-y active:cursor-grabbing" aria-label="Dotted globe. Drag to rotate." ref={canvas} width="328" height="328" style={{width:'48%',maxWidth:164,height:'auto'}}
     onPointerDown={e=>{drag.current={x:e.clientX,turn};e.currentTarget.setPointerCapture(e.pointerId)}}
     onPointerMove={e=>{if(drag.current)rotate(drag.current.turn+e.clientX-drag.current.x)}}
@@ -130,11 +131,11 @@ export default function GroupGlobe({groups}){
   const group=groups.find(g=>String(g.id)===id)||groups[0]
   return <section className="box min-w-0">
     <div className="flex items-center justify-between gap-2">
-      <h2 className="flex items-center gap-2"><Globe2 size={17} color="#93bcff"/>Group map</h2>
+      <h2 className="flex items-center gap-2"><Globe2 size={17} color="currentColor"/>Group map</h2>
       {group&&<select className="max-w-[45%] min-w-0 min-h-11 rounded-lg px-2" aria-label="Map group" value={group.id} onChange={e=>choose(e.target.value)}>
         {groups.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}
       </select>}
     </div>
-    {group?<Places key={group.id} group={group}/>:<div className="flex items-center gap-3"><Earth names={[]}/><a className="text-sm" href="/dashboard/groups">Join a group to add city pins →</a></div>}
+    {group?<Places key={group.id} group={group}/>:<div className="flex items-center gap-3"><Earth names={[]}/><Link className="text-sm" href="/dashboard/groups">Join a group to add city pins →</Link></div>}
   </section>
 }

@@ -1,4 +1,5 @@
 "use client";
+import {Receipts,Receipt} from '@/components/ui/fusion'
 import ShareExpense, { useGroups, GroupPicker } from '@/components/ShareExpense'
 import * as api from '@/app/actions';
 import { useUser } from '@clerk/nextjs';
@@ -88,7 +89,7 @@ function ExpensesScreen({ params: route }) {
 
   if (!isLoading && !budgetInfo) return <Link href="/dashboard/budgets">Budget unavailable. Return to budgets</Link>
   return (
-    <div className="p-6">
+    <div className="overview">
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <Link href="/dashboard/budgets">
           <Button variant="outline" className="pill flex items-center gap-2 border-gray-300 text-gray-700 hover:bg-gray-100">
@@ -103,7 +104,7 @@ function ExpensesScreen({ params: route }) {
         <BudgetItem key={budgetInfo?.id} budget={budgetInfo} isLoading={isLoading} refreshData={getBudgetInfo} />
       </div>
 
-      <div className="mb-8 bg-white p-6 rounded-lg shadow-md">
+      <div className="mb-8 bento">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Expense</h3>
         <form onSubmit={addExpense} className="grid gap-4 lg:grid-cols-2">
           <Input
@@ -133,23 +134,23 @@ function ExpensesScreen({ params: route }) {
         </form>
       </div>
 
-      <div className="bg-white p-6 rounded-lg shadow-md">
+      <div className="bento">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Expense List</h3>
         {expensesList.length > 0 ? (
-          <div className="space-y-4">
+          <Receipts>
             {expensesList.map((expense) => (
-              <div
+              <Receipt
                 key={expense.id}
-                className="flex flex-wrap gap-2 justify-between items-center p-4 border border-gray-200 rounded-lg"
+                className="transaction flex-wrap justify-between"
               >
                 <div>
                   <p className="font-medium text-gray-900">{expense.name}</p>
-                  <p className="text-sm text-gray-500">
+                  <p className="mono text-sm text-gray-500">
                     {new Date(expense.createdAt).toLocaleString()}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <p className="font-bold text-gray-900">₹{expense.amount}</p>
+                  <p className="mono font-bold">₹{expense.amount}</p>
                   <ShareExpense expense={expense} groups={groups} refresh={getExpensesList}/>
                   <Button
                     variant="ghost"
@@ -160,9 +161,9 @@ function ExpensesScreen({ params: route }) {
                     <Trash2 size={16} />
                   </Button>
                 </div>
-              </div>
+              </Receipt>
             ))}
-          </div>
+          </Receipts>
         ) : (
           <p className="text-gray-500">No expenses found for this budget.</p>
         )}

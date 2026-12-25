@@ -1,5 +1,8 @@
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/jetbrains-mono'
+import {readFileSync} from 'node:fs'
+import {MotionRoot} from '@/components/ui/fusion'
 import './paisa.css'
 import { ClerkProvider } from '@clerk/nextjs'
 import './globals.css'
@@ -15,8 +18,8 @@ const accountAppearance = {
     colorTextSecondary: 'var(--faint)',
     colorInputBackground: 'var(--card)',
     colorInputText: 'var(--pen)',
-    colorPrimary: 'var(--butter)',
-    colorTextOnPrimaryBackground: '#1b1b1f',
+    colorPrimary: 'var(--cta-bg)',
+    colorTextOnPrimaryBackground: 'var(--cta-fg)',
     borderRadius: '0.85rem',
   },
   elements: {
@@ -33,6 +36,8 @@ const accountAppearance = {
 
 export default function RootLayout({ children }) {
   return <ClerkProvider appearance={accountAppearance} signInFallbackRedirectUrl="/dashboard/groups" signUpFallbackRedirectUrl="/dashboard/groups">
-    <html lang="en" suppressHydrationWarning><body className="antialiased"><script dangerouslySetInnerHTML={{__html:"try{document.documentElement.dataset.theme=localStorage.getItem('expense-mode')??'light'}catch{}"}}/><Toaster />{children}</body></html>
+    <html lang="en" suppressHydrationWarning><head>
+      <script dangerouslySetInnerHTML={{__html:readFileSync(process.cwd()+'/public/appearance.js','utf8')}}/>
+    </head><body className="antialiased"><MotionRoot><Toaster />{children}</MotionRoot></body></html>
   </ClerkProvider>
 }
