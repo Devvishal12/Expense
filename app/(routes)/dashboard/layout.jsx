@@ -1,3 +1,4 @@
+import DesktopSessionMonitor from './DesktopSessionMonitor'
 import Paisa from './_components/Paisa'
 import CloudLive from './CloudLive'
 import '@fontsource-variable/inter'
@@ -11,6 +12,7 @@ export default function Layout({children}) {
     <div className="min-w-0 flex-1">
       <DashboardHeader/>
       <CloudLive/>
+      <DesktopSessionMonitor/>
       {children}
     </div>
   </div></Paisa>

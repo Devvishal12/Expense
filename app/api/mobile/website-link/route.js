@@ -1,3 +1,4 @@
+import {prepareLinkedDesktops, registerDesktop, manageDesktop} from '@/lib/linked-desktops.mjs'
 import {NextResponse} from 'next/server'
 import {auth,clerkClient} from '@clerk/nextjs/server'
 import {cookies} from 'next/headers'
@@ -16,11 +17,11 @@ export async function POST(request){
  if(!request.headers.get('content-type')?.includes('application/json'))return post({},415)
  const body=await request.json().catch(()=>null)
  const op=body?.op
- if(!['start','poll','complete','inspect','approve'].includes(op))return post({},400)
+ if(!['start','poll','complete','inspect','approve','devices','disconnect'].includes(op))return post({},400)
  const browser=op==='start'||op==='poll'||op==='complete'
  const origin=request.headers.get('origin')
  if(browser?origin!==new URL(request.url).origin:!!origin)return post({},403)
- if(op!=='start'&&(typeof body.id!=='string'||!qrId.test(body.id)))return post({},400)
+ if(!['start','devices'].includes(op)&&(typeof body.id!=='string'||!qrId.test(body.id)))return post({},400)
  const key=request.headers.get('x-expense-key')??''
  if(!browser&&!qrKey.test(key))return post({},401)
  let db,stage=op
@@ -57,12 +58,21 @@ export async function POST(request){
    const session=await clerk.sessions.getSession(sid)
    return session.status==='active'&&session.userId===owner
   }
+  const managing=op==='devices'||op==='disconnect'
+  if(managing||op==='complete')await prepareLinkedDesktops(database())
   db=await database().connect()
   await db.query('BEGIN')
+  if(managing){
+   const result=await manageDesktop(db,clerk,{op,id:body.id,key})
+   await db.query('COMMIT')
+   return post(result)
+  }
   if(op==='complete'){
    const {userId,sessionId}=await auth()
    if(!userId||!sessionId)throw {status:401}
    await completeWebsiteLink(db,{id:body.id,secret,user:userId},active)
+   await registerDesktop(db,{id:body.id,userId,sessionId,
+    agent:request.headers.get('user-agent')??'',age:websiteSessionAge})
    const proof=await issueWebsiteSession(process.env.CLERK_SECRET_KEY,userId,sessionId)
    await db.query('COMMIT')
    const response=post({linked:true})
@@ -83,4 +93,16 @@ export async function POST(request){
    console.error('Website QR request failed',stage,error?.code??'unknown')
   return post({},[401,404,409].includes(error.status)?error.status:503)
  }finally{db?.release()}
+}
+
+export async function GET(){
+ const {userId,sessionId}=await auth()
+ if(!userId||!sessionId)return post({},401)
+ try{
+  const clerk=await clerkClient()
+  const session=await clerk.sessions.getSession(sessionId)
+  return post({},session.userId===userId&&session.status==='active'?200:401)
+ }catch(error){
+  return post({},error.status===404?401:503)
+ }
 }
