@@ -48,6 +48,7 @@ Widget txt(String s, [double size = 14, Color? color, int weight = 5]) => Text(
   s,
   style: TextStyle(
     fontSize: size,
+    fontFamilyFallback: const ['Inter'],
     fontFamily:
         s.contains('₹') || RegExp(r'\d{2}[-/:]|\d%').hasMatch(s)
             ? 'JetBrains Mono'
@@ -1360,7 +1361,7 @@ class _Dashboard extends State<Dashboard> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: line(
-                        txt(categories[i], 13, tones[i % 4]),
+                        txt(categories[i], 13, pen),
                         txt(
                           '${(sum(rows.where((r) => r.cat == i)) * 100 / spent).round()}%',
                           12,
@@ -1419,7 +1420,7 @@ class _Dashboard extends State<Dashboard> {
         CircleAvatar(
           radius: 22,
           backgroundColor: tones[e.cat % 4].withAlpha(30),
-          child: Icon(icons[e.cat % 4], color: tones[e.cat % 4], size: 21),
+          child: Icon(icons[e.cat % 4], color: blue, size: 21),
         ),
         space,
         Expanded(
@@ -1506,11 +1507,11 @@ class _Dashboard extends State<Dashboard> {
                     IconButton(
                       tooltip: "Edit limit",
                       onPressed: () => create(budget: i),
-                      icon: Icon(icons[i % 4], color: tones[i % 4]),
+                      icon: Icon(icons[i % 4], color: blue),
                     ),
                     space,
                     Expanded(child: txt(categories[i], 17, pen, 7)),
-                    txt(cash(v), 17, tones[i % 4], 7),
+                    txt(cash(v), 17, rem < 0 ? orange : pen, 7),
                   ],
                 ),
                 gap,

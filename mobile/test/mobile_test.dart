@@ -63,6 +63,12 @@ void main() {
       );
       await loader.load();
     }
+    for (final f in ['DM Sans', 'Bricolage Grotesque', 'JetBrains Mono']) {
+      final loader = FontLoader(f)..addFont(
+        rootBundle.load('assets/fonts/' + f.replaceAll(' ', '') + '.ttf'),
+      );
+      await loader.load();
+    }
     final db = Ledger();
     db.wallets['Bank'] = 2500000;
     db.books.add({
@@ -86,6 +92,10 @@ void main() {
     }
     await t.pumpWidget(Expense(db));
     Future<void> snap(String name) async {
+      await t.pumpAndSettle();
+      // The host has no native session storage. Let its temporary
+      // notification clear before capturing or tapping the app bar.
+      await t.pump(const Duration(seconds: 5));
       await t.pumpAndSettle();
       if (const bool.fromEnvironment('PREVIEW'))
         await expectLater(

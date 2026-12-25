@@ -86,6 +86,7 @@ ThemeData fusionTheme() {
   return ThemeData(
     colorScheme: scheme,
     fontFamily: 'DM Sans',
+    fontFamilyFallback: const ['Inter'],
     scaffoldBackgroundColor: ink,
     dividerColor: rule,
     appBarTheme: AppBarTheme(
