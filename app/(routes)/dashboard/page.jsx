@@ -9,7 +9,7 @@ import {Plus,Trash2,ArrowUpRight,Users} from 'lucide-react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import {toast} from 'sonner'
-import {Chart,Calendar,Breakdown} from './_components/Analytics'
+import {Chart,Calendar,Breakdown} from './_components/LazyAnalytics'
 import GeminiChat from './_components/GeminiChat'
 import Assistant from './_components/Assistant'
 import {analyze,dateKey,indiaDate,format,money} from '@/lib/spending.mjs'
@@ -18,7 +18,10 @@ import BudgetItem from './budgets/_components/BudgetItem'
 import CreateBudget from './budgets/_components/CreateBudget'
 import * as api from '@/app/actions'
 
-const Comparison=dynamic(()=>import("./_components/BarChartDashboard"),{ssr:false})
+const Comparison = dynamic(() => import('./_components/BarChartDashboard'), {
+  ssr: false,
+  loading: () => <div style={{height: 400, background: 'var(--bg-inset)'}} />
+})
 
 export default function Dashboard(){
   const {user}=useUser()

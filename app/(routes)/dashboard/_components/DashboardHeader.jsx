@@ -4,7 +4,7 @@ import {useEffect,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {usePaisa} from './Paisa'
 import {useAppearance} from '@/components/ui/fusion'
-import {motion} from 'motion/react'
+import LayoutPill from '@/components/ui/LayoutPill'
 import {Search} from 'lucide-react'
 import Notifications from './Notifications'
 import { Navigation } from './SideNav'
@@ -58,7 +58,7 @@ export default function DashboardHeader() {
   <h1 className="headline">{path.match(/groups\/\d+/)?'Group':path==='/dashboard'?'Overview':/^\d+$/.test(title)?'Expenses':title}</h1></div>
   <div className="scopeSwitch" aria-label="Workspace">
     {['Personal','Group'].map((label,i)=><Link key={label} href={i?'/dashboard/groups':'/dashboard'} aria-current={Boolean(i)===grouped?'page':undefined}>
-      {Boolean(i)===grouped&&<motion.i layoutId="workspace-scope" className="activeScope"/>}
+      {Boolean(i)===grouped&&<LayoutPill layoutId="workspace-scope" className="activeScope"/>}
       {label}
     </Link>)}
   </div>

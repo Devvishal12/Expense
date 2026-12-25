@@ -2,9 +2,14 @@
 import {SignOutButton,useUser,UserButton} from '@clerk/nextjs'
 import Link from 'next/link'
 import {usePaisa} from '../dashboard/_components/Paisa'
-import Appearance from './Appearance'
+import dynamic from 'next/dynamic'
 import Automation from './Automation'
 import {LogOut} from 'lucide-react'
+const Appearance = dynamic(() => import('./Appearance'), {
+  ssr: false,
+  loading: () => <div style={{height: 460, background: 'var(--bg-inset)'}} />
+})
+
 export default function Settings(){
  const {user}=useUser()
  const {save,hi,data}=usePaisa()

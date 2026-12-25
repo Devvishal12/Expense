@@ -3,7 +3,7 @@
 import {useState} from 'react'
 import Link from 'next/link'
 import {ArrowUpRight} from 'lucide-react'
-import {Chart, Calendar, Breakdown} from '../_components/Analytics'
+import {Chart, Calendar, Breakdown} from '../_components/LazyAnalytics'
 import {analyze, dateKey, indiaDate, money, shift, total} from '@/lib/spending.mjs'
 
 export default function Report({rows}){

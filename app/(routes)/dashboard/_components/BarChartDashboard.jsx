@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Bar, BarChart, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 function BarChartDashboard({ budgetList }) {
   const [isLoading, setIsLoading] = useState(true);
@@ -47,7 +47,7 @@ function BarChartDashboard({ budgetList }) {
   })) || [];
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
@@ -74,7 +74,7 @@ function BarChartDashboard({ budgetList }) {
           </ResponsiveContainer>
         </>
       )}
-    </motion.div>
+    </m.div>
   );
 }
 
