@@ -1,3 +1,4 @@
+import PastelScene from '@/components/PastelScene'
 import {Receipts,Receipt,Progress} from '@/components/ui/fusion'
 import {Export,Board,Stats,AddAI} from './Board'
 import { auth } from '@clerk/nextjs/server'
@@ -111,6 +112,7 @@ export default async function Groups({searchParams}) {
   const totals=!g?await database().query(`SELECT e.circle_id,sum(e.amount) FILTER (WHERE e.review->>'splitType' IS DISTINCT FROM 'settlement') AS spent FROM shared_expenses e JOIN circle_members m ON m.circle_id=e.circle_id WHERE m.member_id=$1 GROUP BY e.circle_id`,[userId]):null
   return <main>
     <div className="max-w-6xl mx-auto space-y-5">
+      <PastelScene samples={false}/>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link className="press" href="/dashboard/recycle-bin">Recycle Bin</Link>
         {groups.length>0 && !active && <SetupDialog activeId={active?.id}><Setup/></SetupDialog>}

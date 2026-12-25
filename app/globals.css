@@ -296,16 +296,16 @@ html[data-palette="pastel"] body .paper:has(.authGrid) {
     radial-gradient(ellipse at 92% -15%, #FBCB9666, transparent 56%),
     var(--bg-canvas);
 }
-html[data-palette="pastel"] .authGrid h1 {
+html .authGrid h1 {
   font-family: Georgia, serif;
 }
 .pastelScene { display:none }
-html[data-palette="pastel"] .pastelScene {
+html[data-palette="pastel"] .pastelScene, .authGrid .pastelScene {
   display:block; position:relative; overflow:hidden; border-radius:18px;
   height:160px; margin-block:12px; background:linear-gradient(#98d7ff,#ffe5c8);
 }
 html[data-theme="dark"] .pastelScene { background:linear-gradient(#625491,#ffaabc) }
-.pastelScene svg { width:100%; height:100% }
+.pastelScene > svg { width:100%; height:160px; display:block }
 .expenseSamples {
   position:absolute; inset:auto 4px 14px; display:flex; justify-content:center;
   gap:5px; font:600 clamp(9px,2.5vw,12px) var(--mono); color:#171935;
@@ -314,15 +314,15 @@ html[data-theme="dark"] .pastelScene { background:linear-gradient(#625491,#ffaab
 .expenseSamples span:nth-child(2) { background:#bbf1e5; animation-delay:180ms }
 .expenseSamples span:nth-child(3) { background:#efd8ff; animation-delay:360ms }
 @media (prefers-reduced-motion:no-preference) {
-  .pastelScene .floatingBalloon { animation:balloonFloat 4s ease-in-out infinite alternate }
-  .pastelScene .driftingCloud { animation:cloudSlide 12s ease-in-out infinite alternate }
+  .pastelScene .floatingBalloon { animation:balloonFloat 2.8s ease-in-out infinite alternate }
+  .pastelScene .driftingCloud { animation:cloudSlide 6s ease-in-out infinite alternate }
   .expenseSamples span { animation:expenseArrival .6s ease-out backwards }
 }
-@keyframes balloonFloat { to { transform:translate(-24px,-13px) } }
-@keyframes cloudSlide { to { transform:translateX(38px) } }
+@keyframes balloonFloat { to { transform:translate(-56px,-19px) } }
+@keyframes cloudSlide { to { transform:translateX(52px) } }
 @keyframes expenseArrival { from { opacity:0; transform:translateY(-38px) } }
 @media(max-width:639px) {
-  html[data-palette="pastel"] .authGrid .expense-sign-in-intro { display:block; padding:0 }
-  html[data-palette="pastel"] .expense-sign-in-intro > :is(img,h1,p) { display:none }
-  html[data-palette="pastel"] .authGrid .pastelScene { margin:0; height:128px }
+  html .authGrid .expense-sign-in-intro { display:block; padding:0 }
+  html .expense-sign-in-intro > :is(img,h1,p) { display:none }
+  html .authGrid .pastelScene { margin:0; height:128px }
 }

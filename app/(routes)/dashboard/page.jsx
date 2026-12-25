@@ -1,4 +1,5 @@
 'use client'
+import PastelScene from '@/components/PastelScene'
 import {Receipt,Receipts,Badge} from '@/components/ui/fusion'
 import {useEffect,useState} from 'react'
 import {Skeleton} from '@/components/ui/skeleton'
@@ -59,6 +60,7 @@ function Overview({userId}){
   const shown=day?data.filter(e=>e.day===day):filter?data.filter(e=>e.day>=filter.day&&e.day<filter.end):data
   function choose(d,single=false){setAnchor(d);setDay(single?dateKey(d):null);setFilter(null);setAll(false)}
   return <main className="overview">
+      <PastelScene samples={false}/>
     <div className="feature" id="analytics">
       <Chart view={view} period={period} setPeriod={p=>{setPeriod(p);choose(anchor)}} focus={filter}
         select={b=>{setDay(null);setFilter(b);setAll(false)}}/>
