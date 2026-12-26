@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bar, BarChart, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { Cell, Bar, BarChart, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { m } from 'motion/react';
 
 function BarChartDashboard({ budgetList }) {
@@ -50,7 +50,7 @@ function BarChartDashboard({ budgetList }) {
     <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22 }}
+
       className="bento "
     >
       {isLoading ? (
@@ -66,10 +66,14 @@ function BarChartDashboard({ budgetList }) {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
               <XAxis dataKey="name" angle={-45} textAnchor="end" height={70} tick={{ fill: 'var(--dim)' }} />
               <YAxis tickFormatter={(value) => `₹${value.toLocaleString('en-IN')}`} tick={{ fill: 'var(--dim)' }} />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip cursor={false} isAnimationActive={false} content={<CustomTooltip />} />
               <Legend verticalAlign="top" height={36} />
-              <Bar isAnimationActive={false} dataKey="amount" fill="#52525B" radius={[4, 4, 0, 0]} name="Total Budget" />
-              <Bar isAnimationActive={false} dataKey="totalSpend" fill="var(--cta-bg)" radius={[4, 4, 0, 0]} name="Amount Spent" />
+              <Bar isAnimationActive={false} dataKey="amount" fill="#52525B" radius={[3, 3, 0, 0]} name="Total Budget">
+                {normalizedBudgetList.map((item,i)=><Cell key={item.id+':'+item.amount+':'+item.totalSpend} className="growUp" style={{'--i':i}}/>)}
+              </Bar>
+              <Bar isAnimationActive={false} dataKey="totalSpend" fill="var(--positive)" radius={[3, 3, 0, 0]} name="Amount Spent">
+                {normalizedBudgetList.map((item,i)=><Cell key={item.id+':'+item.amount+':'+item.totalSpend} className="growUp" style={{'--i':i}}/>)}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </>

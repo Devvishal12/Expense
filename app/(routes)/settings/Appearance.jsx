@@ -1,5 +1,4 @@
 'use client'
-import PastelScene from '@/components/PastelScene'
 import {useState} from 'react'
 import {Card,Tabs,useAppearance} from '@/components/ui/fusion'
 import {Skeleton} from '@/components/ui/skeleton'
@@ -39,11 +38,10 @@ export default function Appearance(){
         <i style={{background:id==='ink'&&!dark?'#09090B':color}}/>{name}
       </button>)}</div>
     <div className="colorFields">
-      <ColorField label="Button Color" value={fill} update={customButtonColor=>set({customButtonColor})}/>
-      <ColorField label="Shadow Color" value={shadow} update={customShadowColor=>set({customShadowColor})}/>
+      <ColorField label="Button color" value={fill} update={customButtonColor=>set({customButtonColor})}/>
+      <ColorField label="Button border" value={shadow} update={customShadowColor=>set({customShadowColor})}/>
     </div>
     <div className="sample stack" aria-label="Live appearance preview">
-          <PastelScene/>
       <div className="row justify-between"><small>Balance</small><strong className="mono text-2xl">₹4,740</strong></div>
       <div className="row justify-between"><span className="activeScope">Personal</span>
         <button type="button" aria-label="Preview Add Expense" className="fusionCTA"><Plus size={16}/> Add Expense</button>

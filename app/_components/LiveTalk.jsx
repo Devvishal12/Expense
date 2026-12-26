@@ -43,6 +43,7 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
  const router=useRouter()
  const [draft,display]=useState(null)
  const [uiAction,setUiAction]=useState(null)
+ const meter=useRef(null)
  const [phase,status]=useState(''),[heard,show]=useState(''),[reply,say]=useState(''),[error,warn]=useState('')
  function end(reason=''){
   const s=current.current
@@ -355,6 +356,7 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
   const listening=()=>status(hi?'सुन रही हूँ…':'Listening…')
   try{
    s.live=connectLive(hi,{
+    level:value=>meter.current?.style.setProperty('--level',value),
     ready:(resumed)=>{
      s.reconnecting=false
      routeTo('Gemini Live · Kore voice')
@@ -378,6 +380,9 @@ export default function LiveTalk({hi,stop,running,setRunning,animate}){
  {heard&&<p>{heard}</p>}{reply&&<p>{reply}</p>}
  {uiAction&&<PaisaBrowserAction key={uiAction.kind+String(uiAction.code||uiAction.format||uiAction.invoice?.token)} action={uiAction}/>}
  <ExpenseReview draft={draft} act={act} hi={hi}/>
+ {(phase==='Listening…'||phase==='सुन रही हूँ…')&&<div className="audioMeter" aria-hidden="true" ref={meter}>
+  {[.3,.6,.9,.5,1,.7,.45].map((height,i)=><i key={i} style={{height:height*100+'%'}}/>)}
+ </div>}
  {phase==='speaking'&&<button onClick={()=>{
   const s=current.current
   if(!s?.prompting)return

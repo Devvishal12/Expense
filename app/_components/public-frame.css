@@ -1,0 +1,156 @@
+/* Scoped to the QR sign-in route so appearance settings elsewhere still apply. */
+body:has(.expenseSignIn) > .landscape { display: none }
+
+.expenseSignIn {
+  --sign-canvas: #F5F6F8;
+  --sign-panel: #FFFFFF;
+  --sign-ink: #0D0F12;
+  --sign-border: #E4E7EC;
+  --sign-muted: #5B616E;
+  --sign-accent: #0EA57A; /* Existing light-theme positive ink. */
+  background: var(--sign-canvas);
+  color: var(--sign-ink);
+  font-family: var(--sans);
+  color-scheme: light;
+}
+
+.expenseSignIn :is(a,button):focus-visible {
+  outline: 2px solid var(--sign-accent) !important;
+  outline-offset: 4px;
+}
+
+.signInTopbar { border-bottom: 1px solid var(--sign-border) }
+.signInTopbarInner {
+  max-width: 1120px;
+  min-height: 66px;
+  margin: 0 auto;
+  padding: 8px clamp(16px, 4vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.signInBrand { display: flex; align-items: center; gap: 8px; font-size: .875rem }
+.signInBrand img { flex: none }
+.signInBrand strong { font-weight: 750 }
+.signInAbout { color: var(--sign-muted); font-size: .8125rem; text-align: right }
+.signInAbout:hover { text-decoration: underline; text-underline-offset: 4px }
+.signInGrid {
+  max-width: 1120px;
+  margin-inline: auto;
+  min-height: calc(100dvh - 67px);
+  padding: clamp(24px, 6vh, 72px) clamp(16px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 7vw, 100px);
+}
+.signInProof h1 {
+  max-width: 11ch;
+  font-family: var(--sans);
+  font-size: clamp(2.5rem, 5vw, 4.75rem);
+  font-weight: 750;
+  letter-spacing: -.03em;
+  line-height: 1.02;
+}
+.signInIntro { max-width: 36ch; margin-top: 16px; color: var(--sign-muted); font-size: 1rem; line-height: 1.55 }
+.signInReceipt {
+  max-width: 360px;
+  margin-top: 28px;
+  padding: 18px 20px 12px;
+  border: 1px solid var(--sign-border);
+  background: var(--sign-panel);
+}
+.signInReceipt header { border-bottom: 1px solid var(--sign-border); padding-bottom: 12px }
+.signInReceipt h2 { font-size: 1rem; font-weight: 750 }
+.signInReceipt header p { margin-top: 4px; color: var(--sign-muted); font-size: .8125rem }
+.signInReceiptRow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: .875rem }
+.signInReceiptRow:first-child { padding-top: 14px }
+.signInReceiptRow dd span { color: var(--sign-muted) }
+.signInReceiptRow dd strong { margin-inline-start: 5px }
+.signInReceiptRow:first-child dd strong { color: var(--sign-accent) }
+.signInPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--sign-border);
+  background: var(--sign-panel);
+}
+.signInPanel h2 { font-weight: 750; font-size: clamp(1.3rem, 2vw, 1.625rem); letter-spacing: -.035em; text-align: center }
+.signInQrFrame {
+  width: min(100%, 246px);
+  aspect-ratio: 1;
+  margin: 16px auto 12px;
+  padding: 10px;
+  border: 1px solid var(--sign-border);
+  background: radial-gradient(circle, var(--sign-border) .55px, transparent .65px) 0 0 / 4px 4px, var(--sign-canvas);
+}
+.signInQrFrame img { width: 100%; height: auto; image-rendering: pixelated }
+.signInQrPlaceholder {
+  width: 100%; height: 100%; position: relative; border-radius: 4px;
+  background: radial-gradient(circle, #E4E7EC 1px, transparent 1px) 0 0 / 8px 8px;
+}
+.signInQrPlaceholder span {
+  position: absolute; width: 34px; height: 34px;
+  border: 2px solid var(--sign-border); background: var(--sign-canvas);
+}
+.signInQrPlaceholder span:nth-child(1) { top: 10px; left: 10px }
+.signInQrPlaceholder span:nth-child(2) { top: 10px; right: 10px }
+.signInQrPlaceholder span:nth-child(3) { bottom: 10px; left: 10px }
+.signInMatch { text-align: center; font-size: .8125rem; color: var(--sign-muted) }
+.signInDigits { display: flex; justify-content: center; gap: clamp(4px, 1.3vw, 8px); margin-top: 6px }
+.signInDigits span {
+  display: grid; place-items: center;
+  width: clamp(29px, 8vw, 40px); height: 40px;
+  border: 1px solid var(--sign-border); background: var(--sign-canvas); color: var(--sign-ink);
+  font: 650 1.25rem var(--mono);
+}
+.signInStatus { margin: 10px 0 0; color: var(--sign-muted); font-size: .8125rem; text-align: center }
+.signInRefresh {
+  min-height: 36px; margin-top: 8px; padding: 0 12px;
+  border: 1px solid var(--sign-border); color: var(--sign-accent); font-size: .8125rem; font-weight: 700;
+}
+.signInRefresh:hover { background: var(--sign-canvas) }
+.signInSteps {
+  align-self: stretch; display: grid; gap: 8px;
+  border-top: 1px solid var(--sign-border); padding: 16px 0 0; margin: 16px 0 0;
+}
+.signInSteps li { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; font-size: .875rem; line-height: 1.45 }
+.signInSteps li > :first-child { color: var(--sign-accent); font-family: var(--mono); font-weight: 700 }
+.signInNote { margin-top: 14px; align-self: stretch; color: var(--sign-muted); font-size: .8125rem; line-height: 1.45 }
+
+@media (max-width: 767px) {
+  .signInGrid { grid-template-columns: minmax(0,1fr); gap: 32px; max-width: 510px }
+  .signInPanel { grid-row: 1 }
+  .signInProof h1 { max-width: 16ch; font-size: clamp(2.15rem, 8vw, 3.2rem) }
+  .signInReceipt { margin-top: 18px }
+}
+
+.signInReceipt,.signInPanel {border-radius:10px}
+.signInDigits span {border-radius:3px}
+.signInMatch {width:min(100%,246px)}
+.expiryTrack {height:3px;background:#ECEEF2;margin-bottom:10px}
+.expiryTrack i {display:block;height:100%;background:var(--sign-accent);transform-origin:left;animation:drain linear forwards}
+@keyframes drain {to{transform:scaleX(0)}}
+.publicAction {display:inline-flex;align-items:center;gap:18px;background:var(--sign-accent);color:#0D0F12;font-weight:700;border-radius:6px;padding:13px 18px;margin-top:26px}
+.publicAction:hover {background:#12b789}
+.frontPage .signInGrid {min-height:0;padding-block:clamp(48px,10vh,128px)}
+.frontPage .signInReceipt {margin:0;max-width:none;padding:clamp(22px,3vw,36px)}
+.frontPage .signInReceipt h2 {font-size:clamp(18px,2vw,25px)}
+.frontPage .signInReceiptRow {padding:16px 0;border-bottom:1px solid var(--sign-border);font-size:1rem}
+.frontPage .signInReceiptRow:last-child {border:none;padding-bottom:0}
+.signInReceiptRow dt {display:flex;align-items:center;gap:10px}
+.signInReceiptRow dt:before {content:"";width:9px;height:9px;border-radius:2px;background:var(--part)}
+.featureIndex {max-width:1120px;margin:auto;padding:0 clamp(16px,4vw,44px) 48px}
+.featureIndex a {display:grid;grid-template-columns:42px 1fr 2fr auto;align-items:center;gap:12px;padding:22px 0;border-top:1px solid var(--sign-border)}
+.featureIndex span,.signedOut time {color:var(--sign-muted);font-size:14px}
+.featureIndex a:hover strong {text-decoration:underline}
+.signedOut {margin:14vh auto;width:min(92%,420px);background:white;padding:32px;border:1px solid var(--sign-border);border-top:3px solid var(--sign-accent);border-radius:10px}
+.signedOut h1 {font-size:28px;font-weight:700}
+.signedOut time {display:block;margin-top:8px}
+@media(max-width:620px){
+ .featureIndex a {grid-template-columns:24px 1fr auto;gap:6px}
+ .featureIndex span:last-of-type {grid-column:2;grid-row:2}
+ .signInBrand,.signInAbout {font-size:12px}
+}

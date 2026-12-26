@@ -1,8 +1,9 @@
 'use client'
+import ConfirmExit from '@/components/ConfirmExit'
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { SignOutButton } from '@clerk/nextjs'
+import LayoutPill from '@/components/ui/LayoutPill'
 import Link from 'next/link'
 import {usePaisa} from "./Paisa"
 import {Dialog,Drawer,DialogTrigger,DialogTitle,DialogClose} from '@/components/ui/dialog'
@@ -11,13 +12,13 @@ import {Menu,Plus, Trash2, Settings,Notebook,Sparkles,ChartColumn,House, PanelLe
 const links = [
 
   ['Groups','/dashboard/groups',Users],
-  ['Personal','/dashboard',House],
+  ['Overview','/dashboard',House],
   ['Notes','/notes',Notebook],
   ['Analytics','/dashboard/analytics',ChartNoAxesCombined],
-  ['Ask Paisa','/ask',Sparkles],
+  ['Paisa AI','/ask',Sparkles],
   ['Insights','/insights',ChartColumn],
   ['Transactions','/dashboard/transactions',ReceiptText],
-  ['Recycle Bin','/dashboard/recycle-bin',Trash2],
+  ['Recycle bin','/dashboard/recycle-bin',Trash2],
   ['Budgets','/dashboard/budgets',Wallet],
   ['Settings','/settings',Settings],
 
@@ -32,7 +33,8 @@ export function Navigation({compact=false,mobile=false}) {
       const active=path===href || (label==='Groups'&&path.startsWith('/dashboard/groups/')) || (label==='Budgets' && path.startsWith('/dashboard/expenses/'))
       return <Link key={href} href={href} aria-current={active?'page':undefined} title={label}
         className={'navLink '+(compact?'justify-center':'px-4 text-sm')}>
-        {label==='Ask Paisa'?<img className="navCoin" width="24" src="/paisa.svg" alt=""/>:<Icon size={19} strokeWidth={1.8} aria-hidden/>}
+        {active&&<LayoutPill className="navMarker" layoutId="rail-marker"/>}
+        {label==='Paisa AI'?<img className="navCoin" width="24" src="/paisa.svg" alt=""/>:<Icon size={19} strokeWidth={1.8} aria-hidden/>}
         <span className={compact?'sr-only':''}>{hi?['समूह','निजी','नोट्स','विश्लेषण','पैसा से पूछें','इनसाइट्स','लेनदेन','रीसायकल बिन','बजट','सेटिंग्स'][index]:label}</span>
       </Link>
     })}
@@ -52,7 +54,7 @@ export default function SideNav(){
     <button className="navLink justify-center" title={compact?'Expand sidebar':'Collapse sidebar'} aria-expanded={!compact} onClick={()=>setCompact(!compact)}>
       <PanelLeft size={18}/>{!compact && 'Collapse'}
     </button>
-    <SignOutButton redirectUrl="/"><button className="navLink justify-center" title="Sign out"><LogOut size={18}/>{!compact && 'Sign out'}</button></SignOutButton>
+    <ConfirmExit><button className="navLink justify-center" title="Sign out"><LogOut size={18}/>{!compact && 'Sign out'}</button></ConfirmExit>
     </div>
   </aside>
 }
@@ -65,10 +67,12 @@ function MobileNav({path,hi}){
         <Drawer aria-describedby={undefined}><DialogTitle>Menu</DialogTitle>
           <div className="drawerLinks">{links.map(([name,url,Icon])=>
             <DialogClose key={url} asChild><Link href={url} aria-current={path===url?'page':undefined}><Icon size={18}/>{name}</Link></DialogClose>)}</div>
-          <SignOutButton redirectUrl="/"><button className="press">Sign out</button></SignOutButton>
+          <ConfirmExit><button className="press">Sign out</button></ConfirmExit>
         </Drawer></Dialog>
       const [name,url,Icon]=links[index]
-      return <Link key={url} href={url} aria-current={path===url||(index===0&&path.startsWith(url+'/'))?'page':undefined}><Icon/>{hi?['निजी','समूह','','लेनदेन'][i]:i===3?'History':name}</Link>
+      const active=path===url||(index===0&&path.startsWith(url+'/'))
+      return <Link key={url} href={url} aria-current={active?'page':undefined}>
+        {active&&<LayoutPill className="dockMarker" layoutId="dock-marker"/>}<Icon/>{hi?['निजी','समूह','','लेनदेन'][i]:i===3?'History':name}</Link>
     })}
   </nav>
 }

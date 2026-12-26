@@ -48,13 +48,13 @@ export default function DashboardHeader() {
 
   const path=usePathname()
   const {hi}=usePaisa()
-  const theme=useAppearance()?.mode??'dark'
+  const theme=useAppearance()?.mode??'light'
   const grouped=path.startsWith('/dashboard/groups')
- const titles={'/dashboard/recycle-bin':['Recycle Bin','रीसायकल बिन'],'/ask':['Ask Paisa','पैसा से पूछें'],'/notes':['Money notes','नोट्स'],'/settings':['Settings','सेटिंग्स'],'/insights':['Insights','इनसाइट्स'],'/dashboard/groups':['Your groups','आपके समूह']}
- const title=titles[path]?.[hi?1:0]||path.split('/').pop()
+ const titles={'/dashboard/recycle-bin':['Recycle bin','रीसायकल बिन'],'/ask':['Paisa AI','पैसा से पूछें'],'/notes':['Money notes','नोट्स'],'/settings':['Settings','सेटिंग्स'],'/insights':['Insights','इनसाइट्स'],'/dashboard/groups':['Your groups','आपके समूह']}
+ const title=titles[path]?.[hi?1:0]||path.split('/').pop().replace(/^./,letter=>letter.toUpperCase())
  return <header className="dashHeader">
   <div className="row py-6">
-  <div className="mr-auto"><small>{path==='/ask'?'Your AI money buddy':path==='/settings'?'Make it yours':path==='/insights'?new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}):new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',weekday:'long'})}</small>
+  <div className="mr-auto"><small>{path==='/ask'?'Expense assistant':path==='/settings'?'Account and preferences':path==='/insights'?new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}):new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',weekday:'long'})}</small>
   <h1 className="headline">{path.match(/groups\/\d+/)?'Group':path==='/dashboard'?'Overview':/^\d+$/.test(title)?'Expenses':title}</h1></div>
   <div className="scopeSwitch" aria-label="Workspace">
     {['Personal','Group'].map((label,i)=><Link key={label} href={i?'/dashboard/groups':'/dashboard'} aria-current={Boolean(i)===grouped?'page':undefined}>

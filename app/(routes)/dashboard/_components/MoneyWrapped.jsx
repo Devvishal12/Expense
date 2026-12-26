@@ -24,6 +24,11 @@ function Story({slides,period,close}){
   const last=index===slides.length-1
   const slide=slides[index]
 
+  useEffect(()=>{
+    if(paused||last)return
+    const timer=setTimeout(()=>setIndex(i=>i+1),7000)
+    return ()=>clearTimeout(timer)
+  },[paused,last,index])
   const next=()=>setIndex(last?0:index+1)
   const back=()=>setIndex(Math.max(0,index-1))
   useEffect(()=>{
@@ -42,7 +47,7 @@ function Story({slides,period,close}){
     }}>
     <div className={s.frame}>
       <div className={s.progress} key={'progress'+index}>
-        {slides.map((_,i)=><span key={i}><i className={i===index&&!last?s.fill:''} style={{width:i<index||last?'100%':'0%'}} onAnimationEnd={i===index?next:undefined}/></span>)}
+        {slides.map((_,i)=><span key={i}><i className={i===index&&!last?s.fill:''} style={{width:i<index||last?'100%':'0%'}}/></span>)}
       </div>
       <header><b>{label(period)} · {index+1}/{slides.length}</b>
         {!last&&<button aria-label={paused?'Resume':'Pause'} onClick={()=>pause(!paused)}>{paused?<Play/>:<Pause/>}</button>}
@@ -55,9 +60,9 @@ function Story({slides,period,close}){
           <b>{slide.title}</b>
           <strong style={{fontSize:slide.value.length>11?'clamp(26px,6vmin,56px)':undefined}}>{slide.value}</strong>
           <p>{slide.note}</p>
-          {slide.bars?.map(([name,value])=><div className={s.bar} key={name}>
+          {slide.bars?.map(([name,value],i)=><div className={s.bar} key={name}>
             <div><span>{name}</span>{money(value)}</div>
-            <i style={{width:100*value/(slide.bars[0][1]||1)+'%'}}/>
+            <i style={{animationDelay:i*35+'ms',width:100*value/(slide.bars[0][1]||1)+'%'}}/>
           </div>)}
           {slide.stats?.map(([name,value])=><div key={name} className={s.stat}><span>{name}</span><b>{value}</b></div>)}
         </div>

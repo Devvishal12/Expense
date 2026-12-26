@@ -1,11 +1,11 @@
 // Runs before paint in both Next and the static payment demo.
 (() => {
   const key = 'app_appearance_v1'
-  const defaults = { mode:'dark', presetId:'pastel', customButtonColor:null, customShadowColor:null }
+  const defaults = { mode:'light', presetId:'mint', customButtonColor:null, customShadowColor:null }
   const presets = {
     lime:['Acid Lime','#C6F432'], violet:['Electric Violet','#A78BFA'],
     coral:['Hyper Coral','#FB7185'], cyan:['Cyber Cyan','#22D3EE'], ink:['Mono Ink','#F4F4F5'],
-    pastel:['Pastel Landscape','#B7A5FA']
+    mint:['Emerald mint','#0EA57A']
   }
   const valid = v => typeof v==='string' && /^#[a-f0-9]{6}$/i.test(v)
   function read(){
@@ -25,7 +25,7 @@
   let current
   function apply(raw,persist=false){
     const mode=['dark','light','system'].includes(raw.mode)?raw.mode:'dark'
-    const presetId=Object.hasOwn(presets,raw.presetId)?raw.presetId:'lime'
+    const presetId=Object.hasOwn(presets,raw.presetId)?raw.presetId:'mint'
     const customButtonColor=valid(raw.customButtonColor)?raw.customButtonColor:null
     const customShadowColor=valid(raw.customShadowColor)?raw.customShadowColor:null
     const settings={mode,presetId,customButtonColor,customShadowColor}
@@ -35,6 +35,7 @@
     const shadow=customShadowColor || (ink?'#C6F432':dark?'#F4F4F5':'#09090B')
     root.dataset.theme=dark?'dark':'light'
     root.dataset.palette=presetId
+    root.style.setProperty('--button-edge',customShadowColor||'transparent')
     root.style.setProperty('--cta-bg',fill)
     root.style.setProperty('--cta-fg',foreground(fill))
     root.style.setProperty('--cta-shadow',customShadowColor||ink?shadow:'var(--cta-shadow-default)')

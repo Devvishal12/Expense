@@ -19,7 +19,7 @@ import * as api from '@/app/actions';
 import { toast } from 'sonner';
 import { Pencil, Trash2 } from 'lucide-react';
 
-function BudgetItem({ budget, isLoading = false, refreshData }) {
+function BudgetItem({ budget, index=0, isLoading = false, refreshData }) {
   const Skeleton = () => (
     <div className="budgetCard p-5 border border-gray-200 rounded-lg bg-white animate-pulse">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -99,7 +99,7 @@ function BudgetItem({ budget, isLoading = false, refreshData }) {
               <h2 className="mono text-xs text-gray-500">₹{budget.totalSpend || 0} Spent</h2>
               <h2 className="mono text-xs text-gray-500">₹{Number((Number(budget.amount) - Number(budget.totalSpend || 0)).toFixed(2))} Remaining</h2>
             </div>
-            <Progress value={Number(budget.totalSpend)>Number(budget.amount)?101:progressWidth} label={budget.name+' budget used'}/>
+            <Progress index={index} value={Number(budget.totalSpend)>Number(budget.amount)?101:progressWidth} label={budget.name+' budget used'}/>
 
           </div>
         </div>

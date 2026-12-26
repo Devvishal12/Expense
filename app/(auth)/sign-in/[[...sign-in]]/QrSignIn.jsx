@@ -12,7 +12,7 @@ async function linking(op,id,signal){
   const minutes=Math.max(1,Math.ceil(seconds/60)||1)
   throw Error(`Too many QR requests. Try again in about ${minutes} minute${minutes===1?'':'s'}.`)
  }
- if(!response.ok)throw Error('This QR expired or could not connect. Generate a new one.')
+ if(!response.ok)throw Error('This QR expired or could not connect. Select Refresh QR.')
  return response.json()
 }
 
@@ -37,7 +37,7 @@ export default function QrSignIn(){
    const [{id,match,payload,expiresIn},QRCode]=await Promise.all([linking('start',undefined,signal),import('qrcode')])
    const image=await QRCode.toDataURL(payload,{width:224,margin:3,errorCorrectionLevel:'M'})
    if(signal.aborted)return
-   show({match,image});report('Waiting for phone approval…')
+   show({match,image,expiresIn});report('Waiting for phone approval…')
    const deadline=Date.now()+expiresIn*1000
    while(!signal.aborted&&Date.now()<deadline){
     await new Promise(resolve=>setTimeout(resolve,2200))
@@ -47,7 +47,7 @@ export default function QrSignIn(){
     show(null);report('Signing in…')
     if(!isSignedIn){
      const result=await signIn.create({strategy:'ticket',ticket})
-     if(result.status!=='complete'||!result.createdSessionId)throw Error('Could not finish QR sign-in. Generate a new QR code.')
+     if(result.status!=='complete'||!result.createdSessionId)throw Error('Could not finish QR sign-in. Select Refresh QR.')
      await setActive({session:result.createdSessionId})
     }
     try{await linking('complete',id,signal)}
@@ -59,9 +59,9 @@ export default function QrSignIn(){
     window.location.replace('/dashboard/groups')
     return
    }
-   if(!signal.aborted){show(null);report('QR expired. Generate a new one.')}
+   if(!signal.aborted){show(null);report('QR expired. Select Refresh QR.')}
   }catch(error){
-   if(!signal.aborted){show(null);report(error instanceof Error?error.message:'Could not sign in with QR. Generate a new QR code.')}
+   if(!signal.aborted){show(null);report(error instanceof Error?error.message:'Could not sign in with QR. Select Refresh QR.')}
   }finally{working.current=false;if(!signal.aborted)setInProgress(false)}
  }
  useEffect(()=>{
@@ -72,17 +72,50 @@ export default function QrSignIn(){
   },0)
   return ()=>clearTimeout(timer)
  },[isLoaded])
- return <section className="tile qrCard flex w-full flex-col items-center gap-3 p-4 text-center lg:gap-2 lg:p-3.5">
-  <h2 className="text-lg font-semibold">Sign in with your phone</h2>
-  {qr&&<><img className="qrImage" width="224" height="224" alt="Expense sign-in QR code" src={qr.image}/>
-   <strong className="matchNumber tabular-nums">Matching number {qr.match}</strong></>}
-  <p aria-live="polite" className="text-sm">{status}</p>
-  {!inProgress&&<button className="press black min-h-11" disabled={!isLoaded} onClick={start}>Generate sign-in QR</button>}
-  {switchAccount&&<button className="min-h-11" onClick={()=>signOut({redirectUrl:'/sign-in'})}>Sign out of this browser</button>}
-  <ol className="qrSteps">
-   <li><b>1</b><span>Open the Expense Android app and sign in.</span></li>
-   <li><b>2</b><span>Go to Me → Linked devices → Scan QR.</span></li>
-   <li><b>3</b><span>Check that both screens show the same number, then approve.</span></li>
-  </ol>
- </section>
+ const steps = [
+  'Open Expense on Android and sign in.',
+  'Go to Me → Linked devices → Scan QR.',
+  'Match the code on both screens, then approve.',
+ ]
+
+ return (
+  <section className="signInPanel rounded-lg" aria-labelledby="qr-heading">
+   <h2 id="qr-heading">Sign in with your phone</h2>
+   <div className="signInQrFrame rounded-md" aria-busy={!qr && (!isLoaded || inProgress)}>
+    {qr ? (
+     <img width="224" height="224" alt="Expense sign-in QR code" src={qr.image} />
+    ) : (
+     <div className="signInQrPlaceholder" aria-hidden="true">
+      <span/><span/><span/>
+     </div>
+    )}
+   </div>
+   {qr && (
+    <div className="signInMatch">
+     <div className="expiryTrack" aria-hidden="true"><i style={{animationDuration:qr.expiresIn+"s"}}/></div>
+     <p>Matching code</p>
+     <div className="signInDigits tabular-nums" role="group" aria-label={`Matching code: ${qr.match.split('').join(' ')}`}>
+      {qr.match.split('').map((digit, index) => (
+       <span key={index} className="rounded-md" aria-hidden="true">{digit}</span>
+      ))}
+     </div>
+    </div>
+   )}
+   <p role="status" className="signInStatus tabular-nums">{status || 'Preparing QR…'}</p>
+   {isLoaded && !inProgress && !qr && status && !switchAccount && (
+    <button type="button" className="signInRefresh rounded-md" onClick={start}>Refresh QR</button>
+   )}
+   {switchAccount && (
+    <button type="button" className="signInRefresh rounded-md" onClick={()=>signOut({redirectUrl:'/sign-in'})}>
+     Sign out of this browser
+    </button>
+   )}
+   <ol className="signInSteps list-none" role="list">
+    {steps.map((step, index) => (
+     <li key={step}><span aria-hidden="true" className="tabular-nums">{index + 1}</span><span>{step}</span></li>
+    ))}
+   </ol>
+   <p className="signInNote">This browser stays signed out until you approve on your phone.</p>
+  </section>
+ )
 }

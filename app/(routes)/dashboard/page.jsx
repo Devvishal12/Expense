@@ -1,5 +1,4 @@
 'use client'
-import PastelScene from '@/components/PastelScene'
 import {Receipt,Receipts,Badge} from '@/components/ui/fusion'
 import {useEffect,useState} from 'react'
 import {Skeleton} from '@/components/ui/skeleton'
@@ -13,7 +12,7 @@ import {toast} from 'sonner'
 import {Chart,Calendar,Breakdown} from './_components/LazyAnalytics'
 import GeminiChat from './_components/GeminiChat'
 import Assistant from './_components/Assistant'
-import {analyze,dateKey,indiaDate,format,money} from '@/lib/spending.mjs'
+import {analyze,dateKey,indiaDate,format,money,total} from '@/lib/spending.mjs'
 import ShareExpense,{useGroups} from '@/components/ShareExpense'
 import BudgetItem from './budgets/_components/BudgetItem'
 import CreateBudget from './budgets/_components/CreateBudget'
@@ -59,8 +58,28 @@ function Overview({userId}){
   const view=analyze(data,anchor,period)
   const shown=day?data.filter(e=>e.day===day):filter?data.filter(e=>e.day>=filter.day&&e.day<filter.end):data
   function choose(d,single=false){setAnchor(d);setDay(single?dateKey(d):null);setFilter(null);setAll(false)}
+  const month=dateKey(indiaDate(Date.now())).slice(0,7)
+  const spent=total(data.filter(row=>row.day.startsWith(month)))
+  const limit=budgets.reduce((sum,b)=>sum+Math.round(Number(b.amount)*100),0)
+  const left=limit-budgets.reduce((sum,b)=>sum+Math.round(Number(b.totalSpend||0)*100),0)
+  const metrics=[
+    ['Spent this month',spent,'#transactions'],
+    ['You owe',totals.length?null:0,'/dashboard/groups','overText'],
+    ['Owed to you',totals.length?null:0,'/dashboard/groups','okText'],
+    ['Left in budget',limit?left:null,'#budgets',left<0?'overText':'']
+  ]
   return <main className="overview">
-      <PastelScene samples={false}/>
+    <section className="metricStrip" aria-label="Spending overview">
+      {metrics.map(([label,value,href,tone],i)=><Link key={label} href={href}>
+        <span>{label}</span>
+        <strong className={value?tone:''}>{value===null?(i===3?'Set a budget':'View groups →'):money(value)}</strong>
+        <div className="metricTrack"><i key={value} className="growAcross" style={{
+          '--i':i,width:Math.min(100,100*Math.abs(value)/(limit||spent||1))+'%',
+          background:tone==='overText'?'var(--overspent)':'var(--positive)'
+        }}/></div>
+      </Link>)}
+    </section>
+
     <div className="feature" id="analytics">
       <Chart view={view} period={period} setPeriod={p=>{setPeriod(p);choose(anchor)}} focus={filter}
         select={b=>{setDay(null);setFilter(b);setAll(false)}}/>
@@ -112,7 +131,7 @@ function Overview({userId}){
       <p className="muted my-2">Total spend · {money(budgets.reduce((n,b)=>n+Math.round(b.totalSpend*100),0))}</p>
       {budgets.length>0 && <details><summary className="cursor-pointer text-sm">Compare budgets and spending</summary><Comparison budgetList={budgets}/></details>}
       <div className="tiles mt-4">
-        {budgets.map(b=><BudgetItem key={b.id} budget={b} refreshData={refresh}/>)}
+        {budgets.map((b,index)=><BudgetItem index={index} key={b.id} budget={b} refreshData={refresh}/>)}
         <CreateBudget refreshData={refresh}/>
       </div>
     </section>

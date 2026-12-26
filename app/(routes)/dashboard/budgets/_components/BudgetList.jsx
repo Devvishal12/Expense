@@ -36,8 +36,8 @@ function BudgetList() {
             <BudgetItem key={index} isLoading={true} />
           ))
         ) : budgetList.length > 0 ? (
-          budgetList.map((budget) => (
-            <BudgetItem
+          budgetList.map((budget,index) => (
+            <BudgetItem index={index}
               budget={budget}
               key={budget.id}
               refreshData={getBudgetlist}

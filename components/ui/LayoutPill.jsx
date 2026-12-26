@@ -5,5 +5,5 @@ import dynamic from 'next/dynamic'
 const Pill = dynamic(() => import('motion/react').then(module => module.motion.i))
 
 export default function LayoutPill(props) {
-  return <Pill ignoreStrict {...props} />
+  return <Pill ignoreStrict transition={{type:"tween",duration:.24,ease:[.22,1,.36,1]}} {...props} />
 }

@@ -74,6 +74,7 @@ export function connectLive(hi,ui,liveTicket){
   ctx.createMediaStreamSource(stream).connect(mic)
   mic.connect(ctx.destination)
   connect().catch(()=>recover('connection unavailable'))
+  let lastMeter=0
   mic.port.onmessage=({data})=>{
    if(closed||paused||!ready||ws?.readyState!==1)return
    if(ws.bufferedAmount>128000)return recover('slow connection')
@@ -81,6 +82,13 @@ export function connectLive(hi,ui,liveTicket){
    try{
     ws.send(JSON.stringify({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:btoa(String.fromCharCode(...new Uint8Array(data)))}}}))
    }catch{recover('audio send failed')}
+   // Sample only a local scalar for the visible meter, after sending the original audio.
+   if(ui.level && performance.now()-lastMeter>100 && data.byteLength%2===0){
+    lastMeter=performance.now()
+    let peak=0
+    for(const sample of new Int16Array(data))peak=Math.max(peak,Math.abs(sample))
+    ui.level(Math.min(1,peak/9500))
+   }
   }
  }
  async function connect(){

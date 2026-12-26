@@ -1,4 +1,3 @@
-import Landscape from '@/components/Landscape'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/jetbrains-mono'
@@ -6,7 +5,7 @@ import {MotionRoot} from '@/components/ui/fusion'
 import './paisa.css'
 import { ClerkProvider } from '@clerk/nextjs'
 import './globals.css'
-import './landscape.css'
+import './fintech.css'
 import { Toaster } from '@/components/ui/sonner'
 
 export const metadata = { title: 'Expense | Family & friends', description: 'Share expenses in private groups.' }
@@ -21,7 +20,7 @@ const accountAppearance = {
     colorInputText: 'var(--pen)',
     colorPrimary: 'var(--cta-bg)',
     colorTextOnPrimaryBackground: 'var(--cta-fg)',
-    borderRadius: '0.85rem',
+    borderRadius: '10px',
   },
   elements: {
     cardBox: 'expense-clerk-surface',
@@ -36,11 +35,11 @@ const accountAppearance = {
 }
 
 export default function RootLayout({ children }) {
-  return <ClerkProvider appearance={accountAppearance} signInFallbackRedirectUrl="/dashboard/groups" signUpFallbackRedirectUrl="/dashboard/groups">
+  return <ClerkProvider afterSignOutUrl="/?signedOut=1" appearance={accountAppearance} signInFallbackRedirectUrl="/dashboard/groups" signUpFallbackRedirectUrl="/dashboard/groups">
     <html lang="en" suppressHydrationWarning><head>
       {/* Load saved appearance before rendering the page. */}
       {/* eslint-disable-next-line @next/next/no-sync-scripts */}
       <script src="/appearance.js"/>
-    </head><body className="antialiased"><Landscape/><MotionRoot><Toaster />{children}</MotionRoot></body></html>
+    </head><body className="antialiased"><MotionRoot><Toaster />{children}</MotionRoot></body></html>
   </ClerkProvider>
 }

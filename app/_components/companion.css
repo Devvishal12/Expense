@@ -4,8 +4,8 @@
 .floatCoin span{position:absolute;right:0;bottom:0;background:var(--sand);color:var(--pen);border:2px solid;border-radius:50%;width:21px;line-height:17px}
 .floatCoin:hover{transform:rotate(-9deg)}
 .floatCoin:active{cursor:grabbing;transform:rotate(8deg)}
-.floatCoin[data-speaking=true] i{position:absolute;left:42%;top:52%;width:15%;height:12%;border-radius:50%;background:#1b1b1f;animation:talking .23s infinite alternate}
-.floatCoin[data-speaking=true]{animation:cheer .55s infinite alternate}
+.floatCoin[data-speaking=true] i{position:absolute;left:42%;top:52%;width:15%;height:12%;border-radius:50%;background:#1b1b1f;animation:none}
+.floatCoin[data-speaking=true]{animation:none}
 @keyframes talking{to{transform:scaleY(.2)}}
 @keyframes cheer{to{transform:translateY(-4px) rotate(7deg)}}
 .talkPanel,.voiceError{position:fixed;width:min(296px,100vw - 16px);background:var(--card);border:var(--paisa-outline);border-radius:20px;padding:15px;overflow:auto}

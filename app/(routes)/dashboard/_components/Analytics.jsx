@@ -2,7 +2,7 @@ import {Tabs} from '@/components/ui/fusion'
 import {ChevronLeft,ChevronRight,ChartColumn} from 'lucide-react'
 import {dateKey,indiaDate,shift,monthStart,money,total,format} from '@/lib/spending.mjs'
 
-const shades=['var(--cta-bg)','#52525B','#FB7185','color-mix(in srgb,var(--cta-bg),#52525B)','var(--text-muted)','color-mix(in srgb,#FB7185,#52525B)']
+const shades=['var(--cta-bg)','#52525B','#95A0AF','color-mix(in srgb,var(--cta-bg),#52525B)','var(--text-muted)','color-mix(in srgb,#95A0AF,#52525B)']
 const short=n=>new Intl.NumberFormat('en-IN',{notation:'compact',maximumFractionDigits:1}).format(n/100)
 
 export function Chart({view,period,setPeriod,focus,select}){
@@ -10,7 +10,6 @@ export function Chart({view,period,setPeriod,focus,select}){
   const max=Math.max(...bars.map(x=>x.amount))
   const step=Math.max(1,Math.ceil(max/400))*100
   const change=previous?Math.round(100*(spent-previous)/previous):null
-  const highlight=focus?.day??bars.find(x=>x.amount===max)?.day
   return <section className="graph">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2>Expenses</h2>
@@ -23,13 +22,11 @@ export function Chart({view,period,setPeriod,focus,select}){
     </div>
     <div className="bars">
       <div className="axis">{[4,3,2,1,0].map(n=><span key={n}>{short(n*step)}</span>)}</div>
-      {bars.map(b=><button key={b.day} title={b.label+' · '+money(b.amount)}
-        aria-label={b.label+' '+money(b.amount)} aria-pressed={focus?.day===b.day}
-        className={highlight===b.day && b.amount?'highlight':''} onClick={()=>select(focus?.day===b.day?null:b)}>
-        <span className="column" style={{height:Math.max(1,100*b.amount/(step*4))+'%'}}>
-          {b.amount>0 && <i/>}
-          {b.amount>0 && <b>{money(b.amount)}</b>}
-        </span>
+      {bars.map((b,i)=><button key={period+b.day}
+        aria-label={b.day+' '+money(b.amount)} aria-pressed={focus?.day===b.day}
+        onClick={()=>select(focus?.day===b.day?null:b)}>
+        <span key={b.amount} className="column growUp" style={{'--i':i,height:100*b.amount/(step*4)+'%'}}/>
+        <span className="barReadout">{b.day} · {money(b.amount)}</span>
         <span className="tick">{b.label}</span>
       </button>)}
       {!max && <p className="absolute inset-x-0 top-1/2 text-center text-sm pointer-events-none">No expenses in this period</p>}

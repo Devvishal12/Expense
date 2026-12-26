@@ -51,7 +51,7 @@ function Chat({initialDraft}){
   }catch{setError('Could not reach Paisa. Try again.')}
   finally{active.current=false;setBusy(false)}
  }
- return <DialogContent className="max-h-[90dvh] overflow-y-auto">
+ return <DialogContent className="chatSheet max-h-[90dvh] overflow-y-auto">
   <DialogTitle>Chat with Gemini</DialogTitle>
   <DialogDescription>Personal and groups · Recent expenses and member names are sent to Gemini for AI replies.</DialogDescription>
   <div role="log" className="max-h-[36dvh] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed">

@@ -1,4 +1,4 @@
-import PastelScene from '@/components/PastelScene'
+import SplitBar from '@/components/SplitBar'
 import {Receipts,Receipt,Progress} from '@/components/ui/fusion'
 import {Export,Board,Stats,AddAI} from './Board'
 import { auth } from '@clerk/nextjs/server'
@@ -47,13 +47,14 @@ async function Diary({group,account}) {
     }
     for(const x of row.review?.splits||[])person(x.memberId,x.member).net-=Math.round(x.owes*100)
   }
+  const net=Array.from(totals.values()).find(person=>person.me)?.net
   return <>
     <div data-group={id} data-count={rows.length} data-latest={rows.reduce((max,r)=>Math.max(max,r.id),0)} className="row groupTitle">
       <Link href="/dashboard/groups">← All groups</Link><h2 className="headline mr-auto">{title}</h2>
       {creator&&<a className="press" href="#invite">Invite</a>}
       <Export id={id}/>{creator&&<DeleteGroup group={id} title={title}/>}
     </div>
-    <div className="duo detail"><div className="stack"><Stats id={id} spent={total} admin={creator}/>
+    <div className="duo detail"><div className="stack"><Stats id={id} spent={total} admin={creator} net={net}/>
         <section id="expenses" className={panel}>
           <div className="flex flex-wrap gap-2 justify-between"><h2 className="font-semibold">Recent expenses</h2>
             <span className="inline-flex items-center gap-2 text-xs text-zinc-600 before:size-1.5 before:rounded-full before:bg-emerald-600">Auto-updating</span></div>
@@ -71,6 +72,7 @@ async function Diary({group,account}) {
                 <input type="hidden" name="expense" value={row.id}/>
               </Form>}
             </div>
+          {row.review?.splits?.length>0&&<SplitBar shares={row.review.splits}/>}
           </article></Receipt>})}</Receipts>
         </section>
 
@@ -112,7 +114,7 @@ export default async function Groups({searchParams}) {
   const totals=!g?await database().query(`SELECT e.circle_id,sum(e.amount) FILTER (WHERE e.review->>'splitType' IS DISTINCT FROM 'settlement') AS spent FROM shared_expenses e JOIN circle_members m ON m.circle_id=e.circle_id WHERE m.member_id=$1 GROUP BY e.circle_id`,[userId]):null
   return <main>
     <div className="max-w-6xl mx-auto space-y-5">
-      <PastelScene samples={false}/>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link className="press" href="/dashboard/recycle-bin">Recycle Bin</Link>
         {groups.length>0 && !active && <SetupDialog activeId={active?.id}><Setup/></SetupDialog>}

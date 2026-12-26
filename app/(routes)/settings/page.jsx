@@ -1,5 +1,6 @@
 'use client'
-import {SignOutButton,useUser,UserButton} from '@clerk/nextjs'
+import ConfirmExit from '@/components/ConfirmExit'
+import {useUser,UserButton} from '@clerk/nextjs'
 import Link from 'next/link'
 import {usePaisa} from '../dashboard/_components/Paisa'
 import dynamic from 'next/dynamic'
@@ -23,7 +24,7 @@ export default function Settings(){
  return <main className="duo"><section className="stack">
  <Appearance/>
  <section className="tile stack"><h2>{t('Language','भाषा')}</h2><div className="row">{['English','हिन्दी'].map((v,i)=><button key={v} className="tag" aria-pressed={i===Number(hi)} onClick={()=>save({lang:i?'hi':'en'})}>{v}</button>)}</div></section>
- <section className="tile stack"><h2>{t('Account','खाता')}</h2><div className="row"><UserButton/><div className="min-w-0 flex-1 break-words"><strong className="expense-account-name">{user.fullName||user.username}</strong>{user.username&&<small className="expense-account-username">@{user.username}</small>}<small>{user.primaryEmailAddress?.emailAddress}</small></div><SignOutButton redirectUrl="/"><button className="press"><LogOut size={17}/>{t('Log out','लॉग आउट')}</button></SignOutButton></div></section></section>
+ <section className="tile stack"><h2>{t('Account','खाता')}</h2><div className="row"><UserButton/><div className="min-w-0 flex-1 break-words"><strong className="expense-account-name">{user.fullName||user.username}</strong>{user.username&&<small className="expense-account-username">@{user.username}</small>}<small>{user.primaryEmailAddress?.emailAddress}</small></div><ConfirmExit><button className="press"><LogOut size={17}/>{t('Log out','लॉग आउट')}</button></ConfirmExit></div></section></section>
   <section className="stack">
  <section className="tile stack"><div className="row"><h2>{t('Linked devices','जुड़े डिवाइस')}</h2><Link className="press ml-auto" href="/dashboard/connect">{t('Manage','प्रबंधित करें')}</Link></div><p>{t('Connect the Expense Android app to scan the sign-in QR and sync your expenses.','साइन-इन QR स्कैन करने और खर्च सिंक करने के लिए Expense Android ऐप जोड़ें।')}</p></section>
  <Automation/>

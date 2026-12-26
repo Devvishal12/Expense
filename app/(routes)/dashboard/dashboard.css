@@ -159,7 +159,7 @@ body .workspace.workspace{padding:0;gap:0;align-items:flex-start}
 .workspace.workspace .navLink[aria-current]{background:var(--raised);color:var(--ink);border:var(--paisa-outline);}
 .workspace.workspace :is(.tool,.pill,.box,.calendar,.feature,.rounded-2xl.border),body:has(.workspace) [data-slot=dialog-content] .pill{border:var(--paisa-outline);background:var(--card);color:var(--pen);border-radius:18px}
 .workspace.workspace .pill.primaryPill{background:var(--raised);color:var(--ink)}
-.workspace .dashHeader{padding:0}.workspace .headline{font-size:clamp(25px,3vw,38px);text-transform:capitalize}
+.workspace .dashHeader{padding:0}.workspace .headline{font-size:clamp(25px,3vw,38px);text-transform:none}
 .workspace .dashHeader .tool{width:44px;padding:0!important;justify-content:center}
 .dashHeader button.tool span{display:none}
 .workspace .tile h2{font-size:21px}
@@ -192,7 +192,7 @@ body .workspace.workspace{padding:0;gap:0;align-items:flex-start}
 .workspace .groupTitle[data-group] button{color:var(--ink)}
 .workspace .detail .trio{margin-top:0}.workspace .detail .trio h2{font-size:clamp(16px,2vw,27px)}
 .workspace .detail section.border{background:var(--card);border:var(--paisa-outline);}
-.workspace .detail article{animation:rise .2s}
+.workspace .detail article{animation:none}
 .workspace .detail .bg-emerald-600{background:var(--lav)}
 .conversation{display:flex;flex-direction:column;gap:14px;height:clamp(570px,78dvh,850px)}
 .messages{flex:1;min-height:0;overflow:auto;padding:3px 6px;align-content:end}
@@ -206,7 +206,7 @@ body .workspace.workspace{padding:0;gap:0;align-items:flex-start}
 .week{height:145px;align-items:end;margin-bottom:22px}
 .week div{border:var(--paisa-outline);border-radius:9px;flex:1;position:relative}
 .week small{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:7px}
-.arc{animation:draw .2s ease-out}
+.arc{animation:none}
 @keyframes draw{from{opacity:0}}
 .workspace .tile button:disabled{opacity:.6;cursor:default}
 .workspace .avatar{border:var(--paisa-outline);border-radius:14px;background:var(--peach);width:43px;height:43px;display:grid;place-items:center;color:var(--pen);margin-right:8px;}
@@ -259,7 +259,7 @@ body .workspace.workspace{padding:0;gap:0;align-items:flex-start}
 .workspace .manualEntry summary::-webkit-details-marker{display:none}
 .workspace .manualEntry summary::after{content:'+';font-size:20px;line-height:1;}
 .workspace .manualEntry[open] summary::after{transform:rotate(45deg)}
-.expenseDay{margin:16px 0 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.expenseDay{margin:16px 0 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:none;color:var(--faint)}
 .workspace .detail article{padding-top:8px}
 .askChips{gap:8px;flex-wrap:wrap}
 .askChips .tag{white-space:normal;text-align:left;min-height:40px;line-height:1.3}
@@ -271,7 +271,7 @@ body .workspace.workspace{padding:0;gap:0;align-items:flex-start}
 .insightChart{gap:18px;align-items:center}
 .insightChart svg{flex:none;max-width:200px}
 .legendRow{padding:5px 0}
-.settingsLabel{margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.settingsLabel{margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:none;color:var(--faint)}
 
 /* Keep the complete menu within laptop height, with scrolling on short windows. */
 .workspace.workspace .rail {
@@ -307,9 +307,9 @@ body .workspace.workspace{padding:0;gap:0;align-items:flex-start}
 .playfield{position:relative;display:grid;place-items:center;height:clamp(112px,20dvh,185px);border-radius:18px;margin-bottom:6px;overflow:hidden;background:radial-gradient(circle,color-mix(in srgb,var(--pen) 17%,transparent) 1px,transparent 1.4px) center/15px 15px,radial-gradient(ellipse,var(--sand),transparent 73%)}
 .playfield button{width:clamp(92px,16dvh,147px);transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--lean,0deg));border-radius:50%}
 .playfield svg{width:100%;overflow:visible}
-.coinBody{animation:bob 3s ease-in-out infinite}
+.coinBody{animation:none}
 .coinHand{transform-origin:85px 54px}
-.playfield:hover .coinHand,.playfield button:focus-visible .coinHand{animation:hello .48s alternate infinite}
+.playfield:hover .coinHand,.playfield button:focus-visible .coinHand{animation:none}
 .coinFace{transform:translateX(var(--look,0));}
 .playfield button:active svg{transform:scale(.91)}
 .compactBuddy{display:flex;align-items:center;gap:10px;margin:0}
