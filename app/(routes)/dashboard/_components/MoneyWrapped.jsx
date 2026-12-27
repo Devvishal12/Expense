@@ -58,7 +58,7 @@ function Story({slides,period,close}){
         <Bloom index={index}/>
         <div className={s.copy}>
           <b>{slide.title}</b>
-          <strong style={{fontSize:slide.value.length>11?'clamp(26px,6vmin,56px)':undefined}}>{slide.value}</strong>
+          <strong style={{fontSize:slide.value.length>11?'var(--type-title)':undefined}}>{slide.value}</strong>
           <p>{slide.note}</p>
           {slide.bars?.map(([name,value],i)=><div className={s.bar} key={name}>
             <div><span>{name}</span>{money(value)}</div>

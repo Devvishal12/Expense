@@ -21,8 +21,8 @@ html body .fusionTabs i,html body .scopeSwitch i.activeScope {
 .metricStrip a {display:grid;gap:9px;padding:clamp(14px,2vw,24px);align-content:space-between}
 .metricStrip a+a {border-left:var(--paisa-outline)}
 .metricStrip a:hover {background:var(--hover)}
-.metricStrip span {color:var(--faint);font-size:13px}
-.metricStrip strong {font-size:clamp(16px,2vw,26px);letter-spacing:-.03em;overflow-wrap:anywhere}
+.metricStrip span {color:var(--faint);font-size:var(--type-caption)}
+.metricStrip strong {font-size:var(--type-label);letter-spacing:-.03em;overflow-wrap:anywhere}
 .metricTrack {height:3px;background:var(--bg-inset)}
 .metricTrack i {display:block;height:100%}
 .workspace .trio.groupMetrics {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -43,7 +43,7 @@ html body .fusionTabs i,html body .scopeSwitch i.activeScope {
 .week button {height:100%;display:flex;flex:1;align-items:end;position:relative;min-width:0}
 html .workspace .bars button .column.growUp,.week button i {display:block;width:100%;border-radius:3px;background:var(--positive);min-height:0}
 html .workspace .bars button:is(:hover,:focus-visible) .column.growUp,.week button:is(:hover,:focus-visible) i,.recharts-bar-rectangle:hover path {background:var(--pen);fill:var(--pen)}
-.barReadout {display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:5px 8px;border:var(--paisa-outline);background:var(--card);color:var(--pen);font:12px var(--mono);white-space:nowrap;z-index:3;pointer-events:none;border-radius:3px}
+.barReadout {display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:5px 8px;border:var(--paisa-outline);background:var(--card);color:var(--pen);font:var(--type-caption) var(--mono);white-space:nowrap;z-index:3;pointer-events:none;border-radius:3px}
 button:is(:hover,:focus-visible)>.barReadout {display:block}
 button:nth-of-type(-n+4)>.barReadout {left:0;transform:none}
 button:nth-last-of-type(-n+4)>.barReadout {right:0;left:auto;transform:none}

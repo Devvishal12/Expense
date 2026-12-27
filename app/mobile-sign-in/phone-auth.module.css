@@ -7,7 +7,7 @@
   background: var(--paper);
   color: var(--pen);
 
-  font-family: "DM Sans Variable", sans-serif;
+  font-family: var(--sans);
 }
 .card {
   display: grid;
@@ -21,7 +21,7 @@
   overflow-wrap: anywhere;
 }
 .header { display: flex; align-items: center; gap: 12px; font-weight: 800; }
-.card h1 { font-size: clamp(1.6rem, 6vw, 2rem); font-weight: 800; line-height: 1.1; }
+.card h1 { font-size:var(--type-title); font-weight: 800; line-height: 1.1; }
 .card :global(.press), .card :global(.pill), .card :global(.field) {
   min-height: 44px;
   padding: 10px 16px;

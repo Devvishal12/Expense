@@ -52,9 +52,9 @@ export default function SideNav(){
     {!compact&&<Link href="/ask" className="coinTip"><img width="45" src="/paisa.svg" alt=""/><span><strong>Paisa tip</strong><br/>Set a Friday to Sunday limit to save more.</span></Link>}
     <div className="railActions">
     <button className="navLink justify-center" title={compact?'Expand sidebar':'Collapse sidebar'} aria-expanded={!compact} onClick={()=>setCompact(!compact)}>
-      <PanelLeft size={18}/>{!compact && 'Collapse'}
+      <PanelLeft size={18}/><span className={compact?"sr-only":""}>{compact?"Expand sidebar":"Collapse"}</span>
     </button>
-    <ConfirmExit><button className="navLink justify-center" title="Sign out"><LogOut size={18}/>{!compact && 'Sign out'}</button></ConfirmExit>
+    <ConfirmExit><button className="navLink justify-center" title="Sign out"><LogOut size={18}/><span className={compact?"sr-only":""}>Sign out</span></button></ConfirmExit>
     </div>
   </aside>
 }

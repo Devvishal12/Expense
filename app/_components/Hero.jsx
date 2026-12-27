@@ -4,10 +4,10 @@ import { ArrowRight, LockKeyhole } from 'lucide-react'
 export default function Hero() {
   return (
     <section className="mx-auto flex flex-col items-center px-4 pb-10 pt-14 text-center sm:pb-12 sm:pt-20">
-      <p className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-600 sm:text-xs">
+      <p className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 sm:text-xs">
         <LockKeyhole size={13} aria-hidden/> Private • Real-time • Zero spreadsheets
       </p>
-      <h1 className="mt-6 text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.08] tracking-[-0.055em]">
+      <h1 className="mt-6 text-4xl md:text-6xl">
         <span className="block font-medium text-zinc-500">Family &amp; friends.</span>
         <span className="block text-balance font-semibold text-zinc-900">One shared expense diary.</span>
       </h1>

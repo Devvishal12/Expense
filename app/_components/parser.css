@@ -1,4 +1,4 @@
-.paisaParser{font-size:14px;display:grid;gap:10px;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.paisaParser{font-size:var(--type-body);display:grid;gap:10px;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .paisaParser :is(form,fieldset,label,.review){min-width:0;display:grid;gap:8px}
 .paisaParser :is(button,a,input,select){min-height:44px;min-width:0;font:inherit}
 .paisaParser :is(button,a){cursor:pointer;font-weight:700}
@@ -7,10 +7,10 @@
 .paisaParser .prompt input{flex:1;background:transparent;border:none;padding:0 8px;width:0}
 .paisaParser .prompt button{display:grid;place-items:center;width:44px;border-radius:12px;background:var(--butter);color:var(--pen)}
 .paisaParser .examples{display:flex;flex-wrap:wrap;gap:7px}
-.paisaParser .examples button{border-radius:20px;background:var(--paper);border:1px solid var(--sand);font-size:12px;flex:1;padding:5px 9px}
+.paisaParser .examples button{border-radius:20px;background:var(--paper);border:1px solid var(--sand);font-size:var(--type-caption);flex:1;padding:5px 9px}
 .paisaParser .examples button:hover{border-color:var(--faint)}
 .paisaParser .clarify{padding:14px;background:var(--bg-inset);border-left:3px solid var(--warning);color:var(--pen);border-radius:14px}
-.paisaParser .clarify p{color:inherit;font-size:14px;margin:6px 0}
+.paisaParser .clarify p{color:inherit;font-size:var(--type-body);margin:6px 0}
 .paisaParser :is(.clarify,.review) button:not(.press),.paisaParser .clarify a{text-decoration:underline;display:inline-flex;align-items:center;margin-right:10px}
 .paisaParser .review{padding-top:8px;border-top:1px solid var(--sand)}
 .paisaParser .review :is(input,select){border:1px solid var(--faint);border-radius:12px;padding:6px 9px;width:100%;background:var(--card);color:var(--pen)}
@@ -21,5 +21,5 @@
 .paisaParser .payer{padding:7px 12px;background:var(--mint)}
 .paisaParser .share{border-bottom:1px solid var(--sand);padding:7px 0}
 .paisaParser fieldset input{max-width:108px}
-.paisaParser small{font-size:12px;color:var(--faint)}
-@media(max-width:600px){.paisaParser input{font-size:16px}.paisaParser .prompt input::placeholder{font-size:clamp(10px,3vw,14px)}}
+.paisaParser small{font-size:var(--type-caption);color:var(--faint)}
+@media(max-width:600px){.paisaParser input{font-size:var(--type-body)}.paisaParser .prompt input::placeholder{font-size:var(--type-caption)}}

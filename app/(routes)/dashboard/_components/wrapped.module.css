@@ -1,8 +1,8 @@
 .banner{--ink2:var(--pen);--accent:var(--cta-bg);display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:18px;border-radius:10px;background:var(--card);border:var(--paisa-outline);color:var(--pen)}
 .banner>div{margin-right:auto}
-.banner>div b{font-size:20px;letter-spacing:-.05em}
-.banner>div p{font-size:13px;color:var(--faint)}
-.banner>button,.banner>select{border-radius:6px;padding:0 16px;min-height:44px;font-size:14px}
+.banner>div b{font-size:var(--type-label);letter-spacing:-.05em}
+.banner>div p{font-size:var(--type-caption);color:var(--faint)}
+.banner>button,.banner>select{border-radius:6px;padding:0 16px;min-height:44px;font-size:var(--type-body)}
 .banner>select{background:var(--sand);color:var(--pen);border:1px solid var(--border);max-width:100%;min-width:0}
 .banner>button{display:flex;align-items:center;gap:6px;background:var(--sand);border:var(--paisa-outline)}
 .banner>.art{width:64px;animation:none}
@@ -24,20 +24,20 @@
 .frame article{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3dvh;padding:16px 0;touch-action:pan-y;animation:enter .46s var(--curve) backwards}
 .frame .art{width:min(34dvh,65vw,340px);animation:none;animation-play-state:var(--motion)}
 .copy{width:100%;text-align:center;overflow-wrap:anywhere}
-.copy>strong{display:block;font-size:clamp(36px,12vmin,92px);line-height:1;letter-spacing:-.065em;font-weight:900;margin:12px 0;animation:enter .46s var(--curve) backwards}
-.copy>b{text-transform:uppercase;letter-spacing:.1em;font-size:14px}
-.copy>p{font-size:clamp(16px,3vmin,22px);font-weight:500;margin-bottom:15px}
+.copy>strong{display:block;font-size:var(--type-large);line-height:1;letter-spacing:-.065em;font-weight:900;margin:12px 0;animation:enter .46s var(--curve) backwards}
+.copy>b{text-transform:uppercase;letter-spacing:.1em;font-size:var(--type-body)}
+.copy>p{font-size:var(--type-body);font-weight:500;margin-bottom:15px}
 .bar,.stat{margin:8px auto;max-width:440px}
 .stat{border-top:1px solid #0003;padding-top:6px;text-align:right}
 .stat span{flex-shrink:0}
-.bar div{font-weight:650;font-size:14px}
+.bar div{font-weight:650;font-size:var(--type-body)}
 .bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar i{height:8px;border-radius:3px;transform-origin:left;animation:grow .46s var(--curve) backwards}
 @keyframes enter{from{opacity:0;transform:translateY(28px) scale(.85) rotate(-4deg)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes advance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:560px){.banner{padding:12px;gap:8px}.banner>.art{width:42px}.banner>select,.banner>button{padding:0 8px;flex:1 1 42%;font-size:13px}.banner>div p{font-size:11px}}
+@media(max-width:560px){.banner{padding:12px;gap:8px}.banner>.art{width:42px}.banner>select,.banner>button{padding:0 8px;flex:1 1 42%;font-size:var(--type-caption)}.banner>div p{font-size:var(--type-caption)}}
 @media(prefers-reduced-motion:reduce){.banner .art,.frame article,.copy>strong,.bar i{animation:none}.story[open]{transition:none}}
 
 .copy>strong,.stat b,.bar div{font-family:var(--mono)}

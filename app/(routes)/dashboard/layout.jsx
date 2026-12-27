@@ -1,7 +1,6 @@
 import DesktopSessionMonitor from './DesktopSessionMonitor'
 import Paisa from './_components/Paisa'
 import CloudLive from './CloudLive'
-import '@fontsource-variable/inter'
 import './dashboard.css'
 import SideNav from './_components/SideNav'
 import DashboardHeader from './_components/DashboardHeader'

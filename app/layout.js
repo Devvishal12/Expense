@@ -1,6 +1,6 @@
-import '@fontsource-variable/dm-sans'
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/jetbrains-mono'
+import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/space-grotesk'
+import '@fontsource-variable/noto-sans-devanagari'
 import {MotionRoot} from '@/components/ui/fusion'
 import './paisa.css'
 import { ClerkProvider } from '@clerk/nextjs'
@@ -12,7 +12,8 @@ export const metadata = { title: 'Expense | Family & friends', description: 'Sha
 
 const accountAppearance = {
   variables: {
-    fontFamily: '"DM Sans Variable", sans-serif',
+    fontFamily: 'var(--sans)',
+    fontSize: 'var(--type-body)',
     colorBackground: 'var(--card)',
     colorText: 'var(--pen)',
     colorTextSecondary: 'var(--faint)',

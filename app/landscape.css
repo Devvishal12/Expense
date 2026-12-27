@@ -49,9 +49,9 @@ html[data-palette=pastel] body :is(.tile,.box,.bento,.feature,.budgetCard,.calen
   border-radius:21px!important; box-shadow:0 5px 20px #25194d12!important;
 }
 html[data-palette=pastel] body :is(.headline,.paper h1,.qrCard h2,.workspace h1,.workspace .dashHeader .headline) {
-  font-family:Georgia,serif; font-weight:500; letter-spacing:-.035em; line-height:1.12;
+  font-family:var(--display); font-weight:500; letter-spacing:-.035em; line-height:1.1;
 }
-html[data-palette=pastel] .qrCard h2 { font-size:1.8rem }
+html[data-palette=pastel] .qrCard h2 { font-size:var(--type-title)}
 html[data-palette=pastel] body :is(.fusionCTA,.press.black,.activeScope,.expense-auth-primary,.primaryPill,.raisedAction,.paisaParser .prompt button) {
   border-radius:999px!important; border:1px solid var(--cta-shadow)!important; box-shadow:0 3px 0 var(--cta-shadow)!important;
 }
@@ -99,7 +99,7 @@ html[data-palette=pastel] .workspace .appearance .pastelScene {display:block}
   html[data-palette=pastel] .authGrid .pastelScene {height:auto;background:transparent;margin:24px 0 0}
   html[data-palette=pastel] .authGrid .pastelScene svg {display:none}
   html[data-palette=pastel] .authGrid .expenseSamples {position:static;display:grid;gap:8px;grid-template-columns:1fr 1fr}
-  html[data-palette=pastel] .authGrid .expenseSamples span {padding:14px;font-size:14px}
+  html[data-palette=pastel] .authGrid .expenseSamples span {padding:14px;font-size:var(--type-body)}
   html[data-palette=pastel] .authGrid .expenseSamples span:first-child {grid-column:span 2}
 }
 @media(min-width:1024px) {
