@@ -2,7 +2,7 @@
 
 import GeminiChat from './GeminiChat'
 import {useState} from 'react'
-import {ArrowUpRight,Maximize2,Send, Sparkles} from 'lucide-react'
+import {ArrowUpRight,Maximize2,Send} from 'lucide-react'
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
 import {ask} from '@/app/assistant'
 import {dateKey,money,shift} from '@/lib/spending.mjs'
@@ -30,7 +30,7 @@ export default function Assistant({view,budgets,anchor,period}){
     }catch{setReply({error:'Could not connect. Try again.',question})}
     finally{setBusy(false)}
   }
-  const title=<span className="flex items-center gap-2"><Sparkles size={19} color="currentColor"/> How can I help you?</span>
+  const title=<span className="flex items-center gap-2">Ask Paisa about your spending</span>
   function composer(){
     return <form className="askBox" onSubmit={e=>{e.preventDefault();send(draft)}}>
       <input value={draft} onChange={e=>setDraft(e.target.value)} disabled={busy} required maxLength={350}
@@ -43,7 +43,7 @@ export default function Assistant({view,budgets,anchor,period}){
     {reply?.tip && <p className="mt-2"><strong>Gemini tip · </strong>{reply.tip}</p>}
   </div>
   const notice=<small>Questions and expenses stay on our server. 20 requests/day.</small>
-  const summary=<button onClick={()=>send('Summarize my spending and suggest one practical step.')} disabled={busy} className="text-xs font-medium text-blue-400 hover:underline">Generate AI summary</button>
+  const summary=<button onClick={()=>send('Summarize my spending and suggest one practical step.')} disabled={busy} className="text-xs font-medium text-[var(--link)] underline underline-offset-4">Generate AI summary</button>
   return <section className="box flex flex-col gap-3">
     <div className="flex items-center justify-between gap-1">
       <h2>{title}</h2>
@@ -59,7 +59,7 @@ export default function Assistant({view,budgets,anchor,period}){
     </div>
     {composer()}
     {notice}
-    <a href="/ask" className="press lav">Ask Paisa →</a>
+    <a href="/ask" className="press lav">Ask Paisa</a>
     <GeminiChat view={view} budgets={budgets} range={range}/>
     <a className="flex items-center gap-1 text-sm" href="#budgets">Manage budgets <ArrowUpRight size={15}/></a>
     <Dialog open={open} onOpenChange={toggle}>

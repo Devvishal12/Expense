@@ -35,7 +35,7 @@ export default function QrSignIn(){
   show(null);showSwitch(false);report('Generating QR…')
   try{
    const [{id,match,payload,expiresIn},QRCode]=await Promise.all([linking('start',undefined,signal),import('qrcode')])
-   const image=await QRCode.toDataURL(payload,{width:224,margin:3,errorCorrectionLevel:'M'})
+   const image=await QRCode.toDataURL(payload,{width:224,margin:3,errorCorrectionLevel:'M',color:{dark:'#17232E',light:'#FAFBFD'}})
    if(signal.aborted)return
    show({match,image,expiresIn});report('Waiting for phone approval…')
    const deadline=Date.now()+expiresIn*1000
@@ -82,13 +82,7 @@ export default function QrSignIn(){
   <section className="signInPanel rounded-lg" aria-labelledby="qr-heading">
    <h2 id="qr-heading">Sign in with your phone</h2>
    <div className="signInQrFrame rounded-md" aria-busy={!qr && (!isLoaded || inProgress)}>
-    {qr ? (
-     <img width="224" height="224" alt="Expense sign-in QR code" src={qr.image} />
-    ) : (
-     <div className="signInQrPlaceholder" aria-hidden="true">
-      <span/><span/><span/>
-     </div>
-    )}
+    {qr && <img width="224" height="224" alt="Expense sign-in QR code" src={qr.image} />}
    </div>
    {qr && (
     <div className="signInMatch">

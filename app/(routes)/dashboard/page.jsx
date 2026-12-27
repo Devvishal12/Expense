@@ -1,7 +1,6 @@
 'use client'
 import {Receipt,Receipts,Badge} from '@/components/ui/fusion'
 import {useEffect,useState} from 'react'
-import {Skeleton} from '@/components/ui/skeleton'
 import MoneyWrapped from './_components/MoneyWrapped'
 import GroupGlobe from './_components/GroupGlobe'
 import {useUser} from '@clerk/nextjs'
@@ -20,7 +19,7 @@ import * as api from '@/app/actions'
 
 const Comparison = dynamic(() => import('./_components/BarChartDashboard'), {
   ssr: false,
-  loading: () => <div style={{height: 400, background: 'var(--bg-inset)'}} />
+  loading: () => <p role="status" className="p-4" style={{minHeight: 400}}>Loading budget comparison…</p>
 })
 
 export default function Dashboard(){
@@ -53,7 +52,7 @@ function Overview({userId}){
     catch{toast.error('Could not delete expense')}
   }
   if(error)return <button className="tool px-4" onClick={refresh}>Unable to load · Retry</button>
-  if(!info)return <div role="status" aria-label="Loading your overview" className="stack"><Skeleton className="h-80"/><Skeleton className="h-44"/></div>
+  if(!info)return <p role="status" className="p-6">Loading your overview</p>
   const {budgets,data,totals}=info
   const view=analyze(data,anchor,period)
   const shown=day?data.filter(e=>e.day===day):filter?data.filter(e=>e.day>=filter.day&&e.day<filter.end):data
@@ -72,7 +71,7 @@ function Overview({userId}){
     <section className="metricStrip" aria-label="Spending overview">
       {metrics.map(([label,value,href,tone],i)=><Link key={label} href={href}>
         <span>{label}</span>
-        <strong className={value?tone:''}>{value===null?(i===3?'Set a budget':'View groups →'):money(value)}</strong>
+        <strong className={value?tone:''}>{value===null?(i===3?'Set a budget':'View groups'):money(value)}</strong>
         <div className="metricTrack"><i key={value} className="growAcross" style={{
           '--i':i,width:Math.min(100,100*Math.abs(value)/(limit||spent||1))+'%',
           background:tone==='overText'?'var(--overspent)':'var(--positive)'
@@ -122,7 +121,7 @@ function Overview({userId}){
           <p className="flex items-center gap-2"><Users size={16}/>{g.title}</p>
           <strong>{money(Math.round(g.total*100))}</strong><small>Your contribution · {money(Math.round(g.mine*100))}</small>
         </Link>)}
-        {!totals.length && <Link href="/dashboard/groups" className="muted text-sm">Create or join a group →</Link>}
+        {!totals.length && <Link href="/dashboard/groups" className="muted text-sm">Create or join a group</Link>}
       </div>
     </section>
     <GroupGlobe groups={totals}/>

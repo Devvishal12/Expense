@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 
 const DialogPanel = dynamic(() => import("./DialogPanel"), {
   ssr: false,
-  loading: () => <div className="fixed inset-0 z-50 m-auto w-full max-w-lg" style={{height: 280, background: "var(--bg-inset)"}} />
+  loading: () => <p role="status" className="fixed inset-x-0 top-1/2 z-50 mx-auto w-fit bg-card p-4">Opening dialog…</p>
 })
 
 function Dialog({
@@ -43,7 +43,7 @@ function DialogOverlay({
     (<DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-scrim/50",
         className
       )}
       {...props} />)

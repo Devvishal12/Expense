@@ -5,8 +5,8 @@ export default function Page() {
   return <PublicFrame>
     <main className="signInGrid">
       <section className="signInProof">
-        <h1>Shared bills that split themselves.</h1>
-        <p className="signInIntro">Scan once with Expense on your phone to open your personal and group ledgers here.</p>
+        <h1>Open your ledgers on this browser.</h1>
+        <p className="signInIntro">Approve the QR code in the Android app to see your budgets, group bills and balances.</p>
         <Example/>
       </section>
       <QrSignIn />

@@ -1,0 +1,70 @@
+/* One sequence per route. No persistent transforms on finished sections. */
+@keyframes page-reveal {
+  from { opacity:0; transform:translateY(12px) }
+  to { opacity:1; transform:none }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root {
+    --reveal-step:70ms;
+    --lift-ease:cubic-bezier(.16,1,.3,1);
+    --lift-duration:180ms;
+    --press-duration:90ms;
+  }
+
+  :is(.signInTopbar,.signInProof > *, .signInPanel,.productShot,.featureIndex > a,.signedOut,
+      .paper .sheet > :nth-child(-n+3),.workspace :is(main:not(:has(> .groupPage)),.groupPage,.overview) > :nth-child(-n+4)) {
+    animation:page-reveal 440ms var(--lift-ease) calc(var(--stage,0) * var(--reveal-step)) backwards;
+  }
+  .signInProof > h1,.signedOut { --stage:1 }
+  .signInProof > .signInIntro { --stage:2 }
+  .signInProof > :is(.heroAction,.signInReceipt) { --stage:3 }
+  .productShot,.signInPanel { --stage:4 }
+  .featureIndex > a:nth-child(1) { --stage:5 }
+  .featureIndex > a:nth-child(2) { --stage:6 }
+  .featureIndex > a:nth-child(3) { --stage:7 }
+  :is(.paper .sheet,.workspace main,.workspace .groupPage,.workspace .overview) {
+    & > :nth-child(2) { --stage:1 }
+    & > :nth-child(3) { --stage:2 }
+    & > :nth-child(4) { --stage:3 }
+  }
+  /* The QR panel comes first on small screens. */
+  @media (max-width:767px) {
+    main.signInGrid .signInPanel { --stage:1 }
+    main.signInGrid h1 { --stage:2 }
+    main.signInGrid .signInIntro { --stage:3 }
+    main.signInGrid .signInReceipt { --stage:4 }
+  }
+
+  /* Only actionable surfaces lift. Exclude chart targets and draggable controls. */
+  :is(a.tile,a.bento,a > .budgetCard,button.tile,button.bento,
+      .publicAction,.signInRefresh,.press,.fusionCTA,.primaryPill,.raisedAction,
+      .expense-auth-primary,.tool,button.tag,button.pill,[data-slot=button],
+      button[type=submit],.talkPanel button,.voicePicker button,
+      .paisaParser .prompt button):not(:disabled,[aria-disabled=true]) {
+    transition:transform var(--lift-duration) var(--lift-ease);
+    @media (hover:hover) and (pointer:fine) {
+      &:hover:not(:active) { transform:translateY(-2px) }
+      /* Fade a second, wider shadow in without animating box-shadow. */
+      &:not(.absolute,.fixed,.sticky) {
+        position:relative;
+        &::after {
+          content:"";
+          position:absolute;
+          inset:0;
+          border-radius:inherit;
+          pointer-events:none;
+          box-shadow:var(--overlay-shadow);
+          opacity:0;
+          transition:opacity var(--lift-duration) var(--lift-ease);
+        }
+        &:hover:not(:active)::after { opacity:1 }
+        &:active::after { transition-duration:var(--press-duration) }
+      }
+    }
+  }
+  html body :is(button,.publicAction,.press,.fusionCTA,.primaryPill,.raisedAction,[data-slot=button]):not(:disabled,[aria-disabled=true],.floatCoin,.bars button,.week button):active {
+    transform:scale(.98);
+    transition:transform var(--press-duration) var(--lift-ease);
+  }
+}

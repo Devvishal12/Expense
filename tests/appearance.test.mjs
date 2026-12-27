@@ -16,39 +16,51 @@ function browser(saved,blocked=false){
   return {vars,root,media,store:window.expenseAppearance,saved:()=>saved}
 }
 
-test('first paint defaults to light mint with missing, invalid or blocked storage',()=>{
+test('light boot, system tracking and reset work even with blocked storage',()=>{
   for(const b of [browser(),browser('{'),browser(null,true)]){
     assert.equal(b.root.dataset.theme,'light')
-    assert.equal(b.vars['--cta-bg'],'#0EA57A')
-    b.store.set({mode:'dark'})
+    b.store.set({mode:'system'})
+    b.media.matches=true
+    b.media.change()
     assert.equal(b.root.dataset.theme,'dark')
+    b.store.reset()
+    assert.equal(b.root.dataset.theme,'light')
   }
 })
 
-test('system follows OS changes, including the paired Mono Ink fill and shadow',()=>{
-  const b=browser()
-  b.store.set({presetId:'ink',mode:'system'})
-  assert.equal(b.vars['--cta-bg'],'#09090B')
-  assert.equal(b.vars['--cta-fg'],'#FAFAFA')
-  assert.equal(b.vars['--cta-shadow'],'#C6F432')
-  b.media.matches=true
-  b.media.change()
-  assert.equal(b.vars['--cta-bg'],'#F4F4F5')
-  assert.equal(b.vars['--cta-fg'],'#09090B')
-  assert.equal(b.vars['--cta-shadow'],'#C6F432')
+test('previous color preferences are retained but cannot override the accessible palette',()=>{
+  const old={mode:'dark',presetId:'violet',customButtonColor:'#FFFF00',customShadowColor:'#FF0000'}
+  const b=browser(JSON.stringify(old))
+  assert.equal(b.store.get().dark,true)
+  b.store.set({mode:'light'})
+  assert.deepEqual(b.vars,{})
+  assert.deepEqual(JSON.parse(b.saved()),{...old,mode:'light'})
 })
 
-test('only validated overrides survive reload and reset restores paired defaults',()=>{
-  const b=browser()
-  b.store.set({mode:'light',presetId:'violet',customShadowColor:'#123456',customButtonColor:'#000000'})
-  assert.deepEqual(JSON.parse(b.saved()),{mode:'light',presetId:'violet',customShadowColor:'#123456',customButtonColor:'#000000'})
-  const copy=browser(b.saved())
-  assert.equal(copy.vars['--cta-shadow'],'#123456')
-  assert.equal(copy.vars['--cta-fg'],'#FAFAFA')
-  copy.store.set({customButtonColor:'url(x)',customShadowColor:'#12'})
-  assert.equal(copy.vars['--cta-bg'],'#A78BFA')
-  assert.equal(copy.vars['--cta-shadow'],'var(--cta-shadow-default)')
-  copy.store.reset()
-  assert.equal(copy.root.dataset.theme,'light')
-  assert.equal(copy.vars['--cta-bg'],'#0EA57A')
-})
+function luminance(hex){
+  const channels=hex.slice(1).match(/../g).map(part=>{
+    const s=parseInt(part,16)/255
+    return s<=0.04045?s/12.92:((s+0.055)/1.055)**2.4
+  })
+  return channels.reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0)
+}
+function contrast(a,b){
+  const [low,high]=[a,b].map(luminance).sort((x,y)=>x-y)
+  assert.ok((high+.05)/(low+.05)>=4.5,a+' on '+b)
+}
+const css=readFileSync(new URL('../app/globals.css',import.meta.url),'utf8')
+function color(block,name){
+  return block.match(new RegExp('--'+name+':(#[a-f0-9]{6});','i'))[1]
+}
+for(const mode of ['light','dark']){
+  test(mode+' palette passes WCAG AA for text, links and actions',()=>{
+    const block=css.split('[data-theme="'+mode+'"] {')[1].split('}')[0]
+    for(const surface of ['bg-canvas','bg-bento','bg-inset']){
+      const bg=color(block,surface)
+      contrast(color(block,'text-primary'),bg)
+      contrast(color(block,'text-muted'),bg)
+      if(mode==='light')contrast(color(css,'cta-bg'),bg)
+    }
+    contrast(color(css,'cta-fg'),color(css,'cta-bg'))
+  })
+}

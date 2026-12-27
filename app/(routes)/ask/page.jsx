@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import Buddy from './Buddy'
-import {ArrowRight,Sparkles} from 'lucide-react'
+import {ArrowRight} from 'lucide-react'
 import {usePaisa} from '../dashboard/_components/Paisa'
 import Link from 'next/link'
 import {usePathname,useRouter} from 'next/navigation'
@@ -49,16 +49,16 @@ export default function Ask(){
  }
  return <main className="duo">
  <section className="tile conversation">
- <div className="row"><strong className="mr-auto">✦ Ask Paisa</strong><select disabled={busy} aria-label="Spending scope" className="tag" value={scope} onChange={e=>{lastLedger.current='';choose(+e.target.value)}}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
+ <div className="row"><strong className="mr-auto">Ask Paisa</strong><select disabled={busy} aria-label="Spending scope" className="tag" value={scope} onChange={e=>{lastLedger.current='';choose(+e.target.value)}}><option value="0">Personal</option>{data?.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
  <Buddy compact={history.length>0} busy={busy} suggest={q=>{type(q);ref.current.closest('section').querySelector('form input').focus()}}/>
  <div className="messages" role="log" ref={ref}>
  {history.map(([q,a,action],i)=><div key={i}><p className="bubble mine">{q}</p><div className="bubble">{a}{action&&<PaisaBrowserAction action={action}/>}</div></div>)}{busy&&'Thinking…'}</div>
  {review&&<PaisaWorkspaceReview draft={review} onDone={answer=>{setReview(null);log(h=>[...h,['Expense review',answer]])}}/>}
  <div className="row askChips">{['How much did I spend this month?','Can I afford a ₹3,000 dinner?','Cut my food bill','Weekly report'].map(q=><button className="tag" key={q} disabled={busy||!!review} onClick={()=>send(q)}>{q}</button>)}</div>
- <form className="row field" onSubmit={e=>{e.preventDefault();send(question)}}><input className="flex-1" aria-label="Ask Paisa" maxLength={450} placeholder="Ask anything…" value={question} onChange={e=>type(e.target.value)}/><button className="press lav" aria-label="Send" disabled={busy||!!review}><ArrowRight size={18}/></button></form>
+ <form className="row field" onSubmit={e=>{e.preventDefault();send(question)}}><input className="flex-1" aria-label="Ask Paisa" maxLength={450} placeholder="How much did I spend this week?" value={question} onChange={e=>type(e.target.value)}/><button className="press lav" aria-label="Send" disabled={busy||!!review}><ArrowRight size={18}/></button></form>
  <small>For Gemini replies, recent expenses and workspace names and members are sent to Google.</small><Link href="/dashboard/transactions" className="tag w-fit">Open personal transactions</Link></section>
  <section className="stack" style={{order:notesFirst?-1:0}}><div className="row"><h2 className="headline mr-auto">Money notes</h2>
- <button className="tag" disabled={!notes.length||busy||!data} onClick={()=>send('Summarise my notes',true)}><Sparkles size={15}/>Summarise</button>
+ <button className="tag" disabled={!notes.length||busy||!data} onClick={()=>send('Summarise my notes',true)}>Summarise</button>
  <button className="press black" onClick={()=>set({title:'',body:'',tag:'Goal'})}>New note</button></div>
  {edit&&<form className="tile stack" onSubmit={async e=>{e.preventDefault();const {original,...draft}=edit;if(await save({kind:'note',previous:original??null,value:{...draft,id:draft.id||Date.now()}}))set(null)}}>
  <input className="field" required placeholder="Note title" maxLength={70} value={edit.title} onChange={e=>set({...edit,title:e.target.value})}/>

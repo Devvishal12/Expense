@@ -2,7 +2,7 @@
 
 import {Receipts,Receipt} from '@/components/ui/fusion'
 import {useState,useRef} from 'react'
-import {ArrowUp,LoaderCircle,Sparkles} from 'lucide-react'
+import {ArrowUp} from 'lucide-react'
 import {categories,todayIST,validExpense,resize} from '@/lib/expense-review.mjs'
 import './parser.css'
 
@@ -58,7 +58,7 @@ export default function Parser({names,me,onSave,admin=false,demo=false}){
   </fieldset>
  }
  return <div className="paisaParser">
-  <div className="flex items-center gap-2 font-bold"><Sparkles size={17}/>Paisa AI
+  <div className="flex items-center gap-2 font-bold">Paisa AI
    {demo&&<small className="ml-auto">Demo • You’re {me}</small>}</div>
   <Receipts>{!entry?<form key="prompt" onSubmit={e=>{e.preventDefault();parse(text)}}>
    <div className="prompt"><input ref={input} aria-label="Describe an expense" maxLength={800} disabled={!!busy}
@@ -88,7 +88,7 @@ export default function Parser({names,me,onSave,admin=false,demo=false}){
    <div className="flex gap-2 flex-wrap"><button className="press" disabled={!!busy} onClick={()=>{edit();type('')}}>Cancel</button>
     <button className="press black flex-1" onClick={save} disabled={!!busy||!valid}>Confirm &amp; Save Expense</button></div>
   </Receipt>}</Receipts>
-  {busy&&<div role="status" className="flex items-center gap-2"><LoaderCircle size={17} className="animate-spin"/>{busy}</div>}
+  {busy&&<div role="status" className="flex items-center gap-2">{busy}</div>}
   {error&&<small role="alert">{error}</small>}
   {notice&&<small role="status">{notice}</small>}
  </div>

@@ -1,4 +1,3 @@
-import { PiggyBank, ReceiptText, Wallet } from 'lucide-react';
 import React, { useEffect } from 'react';
 
 function Cardinfo({ budgetList }) {
@@ -27,25 +26,10 @@ function Cardinfo({ budgetList }) {
     setIsLoading(false);
   };
 
-  // Skeleton Card Component
-  const SkeletonCard = () => (
-    <div className='p-7 border rounded-lg flex items-center justify-between animate-pulse'>
-      <div>
-        <div className='h-4 w-20 bg-gray-200 rounded mb-2'></div>
-        <div className='h-8 w-32 bg-gray-200 rounded'></div>
-      </div>
-      <div className='bg-gray-200 p-3 h-12 w-12 rounded-full'></div>
-    </div>
-  );
-
   return (
     <div className='mt-7 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'>
       {isLoading ? (
-        <>
-          <SkeletonCard />
-          <SkeletonCard />
-          <SkeletonCard />
-        </>
+        <p role="status">Loading budget totals…</p>
       ) : (
         <>
           <div className='p-7 border rounded-lg flex items-center justify-between'>
@@ -53,7 +37,6 @@ function Cardinfo({ budgetList }) {
               <h2 className='text-sm'>Total Budget</h2>
               <h2 className='font-bold text-2xl'>₹{totalBudget.toLocaleString('en-IN')}</h2>
             </div>
-            <PiggyBank className='bg-primary p-3 h-12 w-12 rounded-full text-white' />
           </div>
 
           <div className='p-7 border rounded-lg flex items-center justify-between'>
@@ -61,7 +44,6 @@ function Cardinfo({ budgetList }) {
               <h2 className='text-sm'>Total Spend</h2>
               <h2 className='font-bold text-2xl'>₹{totalSpend.toLocaleString('en-IN')}</h2>
             </div>
-            <ReceiptText className='bg-primary p-3 h-12 w-12 rounded-full text-white' />
           </div>
 
           <div className='p-7 border rounded-lg flex items-center justify-between'>
@@ -69,7 +51,6 @@ function Cardinfo({ budgetList }) {
               <h2 className='text-sm'>No. of Budgets</h2>
               <h2 className='font-bold text-2xl'>{budgetList?.length || 0}</h2>
             </div>
-            <Wallet className='bg-primary p-3 h-12 w-12 rounded-full text-white' />
           </div>
         </>
       )}

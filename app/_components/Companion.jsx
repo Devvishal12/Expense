@@ -14,7 +14,7 @@ import {voicesFor,selectVoice} from '@/lib/voices.mjs'
 const Voice=createContext(null)
 export function VoiceLauncher(){
  const {launch,running}=useContext(Voice)
- return <button className="tag" disabled={running} onClick={launch}>🎙 Talk to Paisa</button>
+ return <button className="tag" disabled={running} onClick={launch}>Talk to Paisa</button>
 }
 export function Listen({answer}){
  const {active,talk,stop,running}=useContext(Voice)
@@ -130,10 +130,10 @@ function Host({children,path,signed}){
  if(e.key.startsWith('Arrow')){e.preventDefault();place(pos.left+({ArrowLeft:-25,ArrowRight:25}[e.key]||0),pos.top+({ArrowUp:-25,ArrowDown:25}[e.key]||0))}
  }}
  onClick={e=>{if(!e.detail||!drag.current?.moved){if(open)close();else show(true)}drag.current=null}}>
- <img draggable="false" src="/paisa.svg" alt=""/><i/><span>✦</span>
+ <img draggable="false" src="/paisa.svg" alt=""/><i/>
  </button>
  {open&&<section className="talkPanel" aria-label="Talk with Paisa" style={{left:Math.max(8,Math.min(pos.left-110,innerWidth-304)),top:pos.top>innerHeight/2?'auto':pos.top+68,bottom:pos.top>innerHeight/2?innerHeight-pos.top+4:'auto',maxHeight:Math.max(pos.top,innerHeight-pos.top-64)-16}}>
- <header><strong>Paisa ✦</strong><button onClick={()=>{stop();say('');warn('');language(!hi)}} disabled={busy||running}>{hi?'English':'हिन्दी'}</button><button aria-label="Close companion" onClick={close}><X size={17}/></button></header>
+ <header><strong>Paisa</strong><button onClick={()=>{stop();say('');warn('');language(!hi)}} disabled={busy||running}>{hi?'English':'हिन्दी'}</button><button aria-label="Close companion" onClick={close}><X size={17}/></button></header>
  {!running&&<div className="voicePicker">
  <select aria-label="Browser read-aloud voice" title="Browser read-aloud voice" value={list.some(v=>v.voiceURI===choices[locale])?choices[locale]:''} onChange={e=>pick(e.target.value)}>
  <option value="">{hi?'स्वचालित':'Auto'} · {list[0]?.name||'Device voice'}</option>

@@ -1,8 +1,8 @@
-.banner{--ink2:var(--pen);--accent:var(--cta-bg);display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:18px;border-radius:10px;background:var(--card);border:var(--paisa-outline);color:var(--pen)}
+.banner{--ink2:var(--pen);--accent:var(--plot-alt);display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:18px;border-radius:var(--corner-panel);background:var(--card);border:var(--surface-border);box-shadow:var(--surface-shadow);color:var(--pen)}
 .banner>div{margin-right:auto}
 .banner>div b{font-size:var(--type-label);letter-spacing:-.05em}
 .banner>div p{font-size:var(--type-caption);color:var(--faint)}
-.banner>button,.banner>select{border-radius:6px;padding:0 16px;min-height:44px;font-size:var(--type-body)}
+.banner>button,.banner>select{border-radius:var(--corner-control);padding:0 16px;min-height:44px;font-size:var(--type-body)}
 .banner>select{background:var(--sand);color:var(--pen);border:1px solid var(--border);max-width:100%;min-width:0}
 .banner>button{display:flex;align-items:center;gap:6px;background:var(--sand);border:var(--paisa-outline)}
 .banner>.art{width:64px;animation:none}
@@ -11,7 +11,7 @@
 :global(body):has(.story[open]){overflow:hidden}
 .frame{margin:auto;width:min(100%,660px);min-height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 20px max(14px,env(safe-area-inset-bottom))}
 .progress,.frame header,.frame footer,.stat,.bar div{display:flex;align-items:center;gap:6px}
-.progress span{flex:1;background:#0002;border-radius:5px;overflow:hidden}
+.progress span{flex:1;background:var(--sand);border-radius:var(--corner-control);overflow:hidden}
 .progress i,.bar i{display:block;background:var(--ink2);height:4px}
 .fill{width:100%!important;transform-origin:left;animation:advance .48s var(--curve) backwards;animation-play-state:var(--motion)}
 .frame header{margin-top:8px}

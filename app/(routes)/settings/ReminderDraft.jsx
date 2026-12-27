@@ -2,7 +2,6 @@
 
 import {useEffect,useState} from 'react'
 import Link from 'next/link'
-import {Sparkles} from 'lucide-react'
 import {budgets as loadBudgets} from '@/app/actions'
 import {today} from '@/lib/paisa.mjs'
 import {usePaisa} from '../dashboard/_components/Paisa'
@@ -28,7 +27,7 @@ export default function ReminderDraft({item,due,onClose}){
     }
   }
   return <form className="tile stack mt-3" onSubmit={confirm} aria-label={t('Review expense draft','खर्च का ड्राफ्ट देखें')}>
-    <h4 className="flex items-center gap-2 font-bold"><Sparkles size={17}/>{t('Paisa expense draft','Paisa का खर्च ड्राफ्ट')}</h4>
+    <h4 className="flex items-center gap-2 font-bold">{t('Paisa expense draft','Paisa का खर्च ड्राफ्ट')}</h4>
     <p className="text-sm text-[var(--faint)]">{t('Confirm to save this as a personal expense and complete this month’s reminder.','निजी खर्च सेव करने और इस महीने का रिमाइंडर पूरा करने के लिए पुष्टि करें।')}</p>
     <label className="grid gap-1 text-sm">{t('Expense name','खर्च का नाम')}
       <input name="name" className="field" defaultValue={item.label} maxLength={100} required disabled={busy}/>

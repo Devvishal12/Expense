@@ -6,6 +6,7 @@ import './paisa.css'
 import { ClerkProvider } from '@clerk/nextjs'
 import './globals.css'
 import './fintech.css'
+import './motion.css'
 import { Toaster } from '@/components/ui/sonner'
 
 export const metadata = { title: 'Expense | Family & friends', description: 'Share expenses in private groups.' }

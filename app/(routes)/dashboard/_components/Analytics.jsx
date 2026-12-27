@@ -2,7 +2,7 @@ import {Tabs} from '@/components/ui/fusion'
 import {ChevronLeft,ChevronRight,ChartColumn} from 'lucide-react'
 import {dateKey,indiaDate,shift,monthStart,money,total,format} from '@/lib/spending.mjs'
 
-const shades=['var(--cta-bg)','#52525B','#95A0AF','color-mix(in srgb,var(--cta-bg),#52525B)','var(--text-muted)','color-mix(in srgb,#95A0AF,#52525B)']
+const shades=['var(--plot-alt)','#52525B','#95A0AF','color-mix(in srgb,var(--plot-alt),#52525B)','var(--text-muted)','color-mix(in srgb,#95A0AF,#52525B)']
 const short=n=>new Intl.NumberFormat('en-IN',{notation:'compact',maximumFractionDigits:1}).format(n/100)
 
 export function Chart({view,period,setPeriod,focus,select}){
@@ -68,15 +68,21 @@ export function Breakdown({view}){
   const {parts,spent}=view
   const slices=parts.length>6?[...parts.slice(0,5),['Other',parts.slice(5).reduce((sum,p)=>sum+p[1],0)]]:parts
   let pos=0
-  const gradient=slices.map(([,amount],i)=>{
+  const arcs=spent?slices.map(([,amount],i)=>{
+    const share=amount*100/spent
     const start=pos
-    pos+=amount*100/spent
-    return shades[i]+' '+start+'% '+(pos-Math.min(.5,(pos-start)/4))+'%, var(--panel) '+pos+'%'
-  })
+    pos+=share
+    return <circle key={i} cx="50" cy="50" r="43.5" pathLength="100" stroke={shades[i]}
+      strokeDasharray={Math.max(0,share-Math.min(.5,share/4))+' 100'} strokeDashoffset={-start}/>
+  }):null
   return <section className="box">
     <h2>Spending by budget</h2>
     <div className="split">
-      <div className="wheel" style={{background:spent?'conic-gradient(from 120deg,'+gradient.join(',')+')':'var(--line)'}}>
+      <div className="wheel">
+        <svg viewBox="0 0 100 100" fill="none" strokeWidth="13" aria-hidden="true">
+          <circle cx="50" cy="50" r="43.5" stroke={spent?'var(--panel)':'var(--line)'}/>
+          <g transform="rotate(30 50 50)">{arcs}</g>
+        </svg>
         <div><strong title={money(spent)}>{spent>9999999?'₹'+short(spent):money(spent)}</strong><small>Total</small></div>
       </div>
       <ul className="min-w-0 flex-1 space-y-2">{slices.map(([name,value],i)=>

@@ -29,15 +29,6 @@ function BarChartDashboard({ budgetList }) {
     return null;
   };
 
-  const SkeletonChart = () => (
-    <div className="bento ">
-      <div className="animate-pulse space-y-4">
-        <div className="h-6 w-48 bg-gray-200 rounded"></div>
-        <div className="h-96 w-full bg-gray-100 rounded-lg"></div>
-      </div>
-    </div>
-  );
-
   // Normalize budgetList data to ensure amount and totalSpend are numbers
   const normalizedBudgetList = budgetList?.map(item => ({
     ...item,
@@ -54,7 +45,7 @@ function BarChartDashboard({ budgetList }) {
       className="bento "
     >
       {isLoading ? (
-        <SkeletonChart />
+        <p role="status">Loading budget comparison…</p>
       ) : (
         <>
           <div className="flex justify-between items-center mb-6">
@@ -67,8 +58,8 @@ function BarChartDashboard({ budgetList }) {
               <XAxis dataKey="name" angle={-45} textAnchor="end" height={70} tick={{ fill: 'var(--dim)' }} />
               <YAxis tickFormatter={(value) => `₹${value.toLocaleString('en-IN')}`} tick={{ fill: 'var(--dim)' }} />
               <Tooltip cursor={false} isAnimationActive={false} content={<CustomTooltip />} />
-              <Legend verticalAlign="top" height={36} />
-              <Bar isAnimationActive={false} dataKey="amount" fill="#52525B" radius={[3, 3, 0, 0]} name="Total Budget">
+              <Legend verticalAlign="top" height={36} formatter={label=><span className="text-foreground">{label}</span>} />
+              <Bar isAnimationActive={false} dataKey="amount" fill="var(--plot-alt)" radius={[3, 3, 0, 0]} name="Total Budget">
                 {normalizedBudgetList.map((item,i)=><Cell key={item.id+':'+item.amount+':'+item.totalSpend} className="growUp" style={{'--i':i}}/>)}
               </Bar>
               <Bar isAnimationActive={false} dataKey="totalSpend" fill="var(--positive)" radius={[3, 3, 0, 0]} name="Amount Spent">

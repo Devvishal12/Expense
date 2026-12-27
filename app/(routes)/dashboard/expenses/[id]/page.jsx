@@ -113,7 +113,7 @@ function ExpensesScreen({ params: route }) {
             value={newExpense.name}
             onChange={handleInputChange}
             placeholder="Expense Name"
-            className="border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+            className="border-gray-300 rounded-md focus:ring-ring focus:border-ring"
           />
           <Input
             type="number"
@@ -121,13 +121,13 @@ function ExpensesScreen({ params: route }) {
             value={newExpense.amount}
             onChange={handleInputChange}
             placeholder="Amount"
-            className="border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+            className="border-gray-300 rounded-md focus:ring-ring focus:border-ring"
             step="0.01" min="0.01"
           />
           <GroupPicker groups={groups} value={group} onChange={setGroup} privateOption/>
           <Button disabled={saving}
             type="submit"
-            className="pill primaryPill raisedAction bg-indigo-600 text-white hover:bg-indigo-700"
+            className="pill primaryPill raisedAction"
           >
             {saving ? 'Saving…' : group ? 'Add & share' : 'Add Expense'}
           </Button>

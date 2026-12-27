@@ -39,7 +39,7 @@ function Story({slides,period,close}){
     return ()=>{el.close();document.removeEventListener('visibilitychange',hide)}
   },[])
   return <dialog ref={dialog} aria-label="Money Wrapped" onCancel={close} className={s.story}
-    style={{'--paper':'var(--bg-bento)','--ink2':'var(--text-primary)','--accent':'var(--cta-bg)','--motion':paused?'paused':'running'}}
+    style={{'--paper':'var(--bg-bento)','--ink2':'var(--text-primary)','--accent':'var(--plot-alt)','--motion':paused?'paused':'running'}}
     onKeyDown={e=>{
       if(e.key==='ArrowRight')next()
       if(e.key==='ArrowLeft')back()

@@ -30,6 +30,6 @@ export default function Invoice(){
       <div className="min-w-0 break-words"><strong>{e.name}</strong><p className="mono text-sm text-zinc-600">{e.category} · {format(indiaDate(e.createdAt),{dateStyle:'medium'})}</p></div>
       <span className="mono">{money(Math.round(Number(e.amount)*100))}</span>
     </article>)}
-    <div className="flex flex-wrap justify-between rounded-lg bg-zinc-900 p-4 text-lg text-white">Total <strong className="mono">{money(total)}</strong></div>
+    <div className="flex flex-wrap justify-between rounded-lg bg-muted p-4 text-lg text-foreground">Total <strong className="mono">{money(total)}</strong></div>
   </main>
 }

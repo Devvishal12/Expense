@@ -1,5 +1,4 @@
 'use client'
-import {Skeleton} from '@/components/ui/skeleton'
 import {createContext,useRef,useState,useEffect,useContext} from 'react'
 import {websitePaisa} from "@/app/websitePaisa"
 import {toast} from "sonner"
@@ -8,7 +7,7 @@ const Context=createContext(null)
 export const usePaisa=()=>useContext(Context)
 export default function Paisa({children}){
  const {user}=useUser()
- return user?<Session key={user.id} id={user.id}>{children}</Session>:<div className="stack p-6" role="status" aria-label="Opening Expense…"><Skeleton className="h-12 w-48"/><Skeleton className="h-64"/></div>
+ return user?<Session key={user.id} id={user.id}>{children}</Session>:<p role="status" className="p-6">Opening Expense…</p>
 }
 function Session({id,children}){
  const key='paisa:'+id
@@ -71,7 +70,7 @@ function Session({id,children}){
    return false
   }finally{pending.current=false;saving(false)}
  }
- if(!state&&!offline)return <div className="stack p-6" role="status" aria-label="Loading your account…"><Skeleton className="h-12 w-48"/><Skeleton className="h-64"/></div>
+ if(!state&&!offline)return <p role="status" className="p-6">Loading your account…</p>
  return <Context.Provider value={{state,save,data,update,hi:state?.lang==='hi',busy}}>
  {offline&&<p role="alert" className="p-3 text-center">Paisa sync unavailable. Retrying automatically…</p>}
  {state&&children}</Context.Provider>

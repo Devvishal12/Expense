@@ -11,7 +11,7 @@ export default function LinkDevice(){
  <button className="pill primaryPill" onClick={async()=>{try{set(await connect());msg('Paste this once in Expense within 3 minutes. Access lasts up to 7 days while this sign-in remains active.')}catch{msg('Sign in and try again.')}}}>Generate one-time code</button>
  {code&&<div><code className="select-all break-all">{code}</code> <button className="pill" onClick={async()=>{try{await navigator.clipboard.writeText(code);msg('Copied. Switch back to Expense and paste.')}catch{msg('Select the code and copy manually.')}}}>Copy code</button></div>}
  <p role="status">{status}</p>
- <a className="block text-blue-400" href="https://expense-mobile-vishal12.vercel.app/">Open Flutter Web ↗</a>
+ <a className="block actionLink" href="https://expense-mobile-vishal12.vercel.app/">Open Flutter Web</a>
  <button className="pill" onClick={async()=>{await disconnect();set('');msg('All mobile sessions disconnected.')}}>Disconnect all devices</button>
  </section>
 }

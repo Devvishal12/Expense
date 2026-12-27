@@ -8,7 +8,7 @@ import Automation from './Automation'
 import {LogOut} from 'lucide-react'
 const Appearance = dynamic(() => import('./Appearance'), {
   ssr: false,
-  loading: () => <div style={{height: 460, background: 'var(--bg-inset)'}} />
+  loading: () => <p role="status" className="p-4" style={{minHeight: 460}}>Loading appearance settings…</p>
 })
 
 export default function Settings(){

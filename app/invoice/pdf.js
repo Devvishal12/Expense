@@ -6,7 +6,7 @@ const currency=n=>(n/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximu
 export function saveInvoice({entries,issued,token}){
   const doc=new jsPDF({unit:'pt',format:'a4',compress:true})
   const ref=token.slice(0,8).toUpperCase()
-  const ink='#18181b', grey='#575764', blue='#3254b4'
+  const ink='#18181b', grey='#575764', blue='#374955'
   function text(value,x,y,size=11,color=ink,bold=false,align='left'){
     doc.setFont('helvetica',bold?'bold':'normal').setFontSize(size).setTextColor(color)
     doc.text(value,x,y,{align})
@@ -61,8 +61,8 @@ export function saveInvoice({entries,issued,token}){
   }
   if(y>708)next()
   doc.setFillColor(24,24,27).roundedRect(40,y,515,52,8,8,'F')
-  text('TOTAL   /   '+entries.length+' ITEMS',55,y+31,10,'#ffffff',true)
-  text('INR '+currency(total),540,y+32,17,'#ffffff',true,'right')
+  text('TOTAL   /   '+entries.length+' ITEMS',55,y+31,10,'#F6FAFC',true)
+  text('INR '+currency(total),540,y+32,17,'#F6FAFC',true,'right')
   const pages=doc.getNumberOfPages()
   for(let i=1;i<=pages;i++){
     doc.setPage(i)

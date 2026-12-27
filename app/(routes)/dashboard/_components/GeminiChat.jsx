@@ -2,7 +2,7 @@
 import {Receipts,Receipt} from '@/components/ui/fusion'
 import {useRouter} from 'next/navigation'
 import {useEffect,useRef,useState} from 'react'
-import {Sparkles,Send} from 'lucide-react'
+import {Send} from 'lucide-react'
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
 import {workspaceReply} from '@/app/assistant'
 import PaisaBrowserAction from '@/app/_components/PaisaBrowserAction'
@@ -13,13 +13,13 @@ export default function GeminiChat({quick=false}){
   const [open,setOpen]=useState(false)
   return <>
     {quick?<form className="bento quickComposer" onSubmit={e=>{e.preventDefault();setOpen(true)}}>
-      <label htmlFor="quick-expense"><Sparkles size={17}/> Quick add with Paisa</label>
+      <label htmlFor="quick-expense">Quick add with Paisa</label>
       <div className="askBox">
         <input id="quick-expense" placeholder="Dinner ₹450 with friends" maxLength={500} value={prompt} onChange={e=>setPrompt(e.target.value)}/>
         <button aria-label="Continue to Gemini chat"><Send size={17}/></button>
       </div>
     </form>:<button className="pill min-h-11 w-full justify-center gap-2" onClick={()=>setOpen(true)}>
-      <Sparkles size={16} color="currentColor"/> Chat with Gemini
+      Ask about your expenses
     </button>}
     <Dialog open={open} onOpenChange={setOpen}>
       {open && <Chat initialDraft={prompt}/>}
@@ -52,7 +52,7 @@ function Chat({initialDraft}){
   finally{active.current=false;setBusy(false)}
  }
  return <DialogContent className="chatSheet max-h-[90dvh] overflow-y-auto">
-  <DialogTitle>Chat with Gemini</DialogTitle>
+  <DialogTitle>Ask about your expenses</DialogTitle>
   <DialogDescription>Personal and groups · Recent expenses and member names are sent to Gemini for AI replies.</DialogDescription>
   <div role="log" className="max-h-[36dvh] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed">
    {history.map(({question,answer,action},i)=><div key={i}>

@@ -10,25 +10,22 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import EmojiPicker from 'emoji-picker-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import * as api from '@/app/actions';
 import { toast } from 'sonner';
 
 function CreateBudget({ refreshData }) {
-  const [emojiIcon, setEmojiIcon] = useState('😊');
-  const [openEmojiPicker, setOpenEmojiPicker] = useState(false);
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
 
   const onCreateBudget = async () => {
     try {
-      const result = await api.saveBudget({name, amount, icon:emojiIcon});
+      const result = await api.saveBudget({name, amount, icon:''});
 
       if (result) {
         refreshData();
-        toast.success('New Budget Created!');
+        toast.success('Budget created');
       }
     } catch (error) {
       toast.error('Failed to create budget');
@@ -38,51 +35,30 @@ function CreateBudget({ refreshData }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="bento min-h-48 flex flex-col items-center justify-center cursor-pointer ">
-          <h2 className="fusionCTA rounded-xl flex items-center justify-center size-11 mb-3 text-2xl">+</h2>
-          <h2 className="text-lg font-semibold text-gray-900">Create New Budget</h2>
-        </div>
+        <button type="button" className="fusionCTA self-start justify-self-start px-5 py-3">Create budget</button>
       </DialogTrigger>
-      <DialogContent className="bg-white rounded-lg ">
+      <DialogContent className="bg-card rounded-lg ">
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold text-gray-900">Create New Budget</DialogTitle>
+          <DialogTitle className="text-xl font-semibold text-gray-900">Create budget</DialogTitle>
           <DialogDescription asChild className="text-gray-600">
             <div className="mt-5 space-y-4">
-              <Button
-                size="lg"
-                variant="outline"
-                className="pill border-gray-300 text-gray-700 hover:bg-gray-100"
-                onClick={() => setOpenEmojiPicker(!openEmojiPicker)}
-              >
-                {emojiIcon}
-              </Button>
-              {openEmojiPicker && (
-                <div className="absolute z-20">
-                  <EmojiPicker
-                    onEmojiClick={(emojiObject) => {
-                      setEmojiIcon(emojiObject.emoji);
-                      setOpenEmojiPicker(false);
-                    }}
-                  />
-                </div>
-              )}
               <div>
-                <h2 className="text-sm font-medium text-gray-700 mb-1">Budget Name</h2>
+                <h2 className="text-sm font-medium text-gray-700 mb-1">Budget name</h2>
                 <Input
-                  placeholder="e.g. Home Decoration"
+                  placeholder="e.g. Groceries"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full border-gray-300 rounded-md focus:ring-ring focus:border-ring"
                 />
               </div>
               <div>
-                <h2 className="text-sm font-medium text-gray-700 mb-1">Budget Amount</h2>
+                <h2 className="text-sm font-medium text-gray-700 mb-1">Spending limit (₹)</h2>
                 <Input
                   type="number"
                   placeholder="e.g. ₹5000"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full border-gray-300 rounded-md focus:ring-ring focus:border-ring"
                 />
               </div>
             </div>
@@ -91,7 +67,7 @@ function CreateBudget({ refreshData }) {
         <DialogFooter className="mt-6">
           <DialogClose asChild>
             <Button
-              className="pill primaryPill raisedAction w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400"
+              className="pill primaryPill raisedAction w-full"
               disabled={!name || !amount}
               onClick={onCreateBudget}
             >

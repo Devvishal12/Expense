@@ -34,7 +34,7 @@ function Earth({names,focus,select}){
       return [75*Math.cos(u)*Math.sin(v),75*(z*Math.sin(tilt)-Math.sin(u)*Math.cos(tilt)),z*Math.cos(tilt)+Math.sin(u)*Math.sin(tilt)]
     }
     const style=getComputedStyle(canvas.current)
-    const accent=style.getPropertyValue('--cta-bg').trim()
+    const accent=style.getPropertyValue('--plot-alt').trim()
     fill(0,0,76,style.getPropertyValue('--bg-inset').trim())
     for(const point of points){
       const [x,y,z]=project(point)
@@ -45,9 +45,8 @@ function Earth({names,focus,select}){
       const [x,y,z]=project(cities[name])
       if(z<=0)continue
       markers.current.push({name,x,y})
-      fill(x,y,9,accent+'35')
       fill(x,y,4,accent)
-      fill(x,y,2,style.getPropertyValue('--cta-fg').trim())
+      fill(x,y,2,style.getPropertyValue('--bg-bento').trim())
     }
   },[names,focus,turn,theme])
   return <canvas className="shrink-0 cursor-grab touch-pan-y active:cursor-grabbing" aria-label="Dotted globe. Drag to rotate." ref={canvas} width="328" height="328" style={{width:'48%',maxWidth:164,height:'auto'}}
@@ -136,6 +135,6 @@ export default function GroupGlobe({groups}){
         {groups.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}
       </select>}
     </div>
-    {group?<Places key={group.id} group={group}/>:<div className="flex items-center gap-3"><Earth names={[]}/><Link className="text-sm" href="/dashboard/groups">Join a group to add city pins →</Link></div>}
+    {group?<Places key={group.id} group={group}/>:<div className="flex items-center gap-3"><Earth names={[]}/><Link className="text-sm" href="/dashboard/groups">Join a group to add city pins</Link></div>}
   </section>
 }

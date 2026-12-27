@@ -8,12 +8,12 @@
 .floatCoin[data-speaking=true]{animation:none}
 @keyframes talking{to{transform:scaleY(.2)}}
 @keyframes cheer{to{transform:translateY(-4px) rotate(7deg)}}
-.talkPanel,.voiceError{position:fixed;width:min(296px,100vw - 16px);background:var(--card);border:var(--paisa-outline);border-radius:20px;padding:15px;overflow:auto}
+.talkPanel,.voiceError{position:fixed;width:min(296px,100vw - 16px);background:var(--card);border:var(--paisa-outline);border-radius:var(--corner-panel);padding:15px;overflow:auto}
 .talkPanel :is(header,footer,.quick),.talkPanel :is(button,a),.listenPaisa{display:flex;align-items:center;gap:7px}
 .talkPanel strong{font-size:var(--type-body);margin-right:auto}
-.talkPanel p{margin:12px 0;padding:12px;border-radius:14px;background:var(--sand)}
+.talkPanel p{margin:12px 0;padding:12px;border-radius:var(--corner-inset);background:var(--sand)}
 .talkPanel :is(button,a){justify-content:center;cursor:pointer;min-height:36px;padding:5px 9px}
-.talkPanel :is(footer,.quick)>*{flex:1;border:var(--paisa-outline);border-radius:13px;font-size:var(--type-caption)}
+.talkPanel :is(footer,.quick)>*{flex:1;border:var(--paisa-outline);border-radius:var(--corner-control);font-size:var(--type-caption)}
 .talkPanel footer{margin:10px 0}
 .talkPanel footer button{background:var(--butter);color:var(--pen)}
 .talkPanel footer a{background:var(--lav);color:var(--pen)}
@@ -23,14 +23,14 @@
 @media print{.paisaFloat,.listenPaisa{display:none}}
 @media(prefers-reduced-motion:reduce){.paisaFloat *{animation:none!important;transform:none!important}}
 .liveTalk{display:grid;gap:9px;margin-block:10px}
-.liveTalk button{background:var(--lav);color:var(--pen);border:var(--paisa-outline);border-radius:14px;font-weight:750;min-height:44px}
+.liveTalk button{background:var(--lav);color:var(--pen);border:var(--paisa-outline);border-radius:var(--corner-control);font-weight:750;min-height:44px}
 .liveTalk p{margin:0;overflow-wrap:anywhere;max-height:110px;overflow:auto}
 .liveTalk p+p{background:var(--mint);color:var(--pen)}
 .liveTalk [role=status]{text-align:center}
 .voicePicker{display:flex;gap:6px;margin-block:10px}
-.voicePicker select{flex:1;min-width:0;background:var(--sand);color:var(--pen);padding:8px;border-radius:12px;font-size:var(--type-caption);text-overflow:ellipsis}
-.voicePicker button{background:var(--mint);border:var(--paisa-outline);color:var(--pen);border-radius:12px}
-.expenseReview{display:grid;gap:6px;min-width:0;background:var(--sand);border-radius:14px;padding:9px;overflow-wrap:anywhere}
-.expenseReview select{min-width:0;width:100%;color:var(--pen);background:var(--card);padding:7px;border-radius:8px}
+.voicePicker select{flex:1;min-width:0;background:var(--sand);color:var(--pen);padding:8px;border-radius:var(--corner-control);font-size:var(--type-caption);text-overflow:ellipsis}
+.voicePicker button{background:var(--mint);border:var(--paisa-outline);color:var(--pen);border-radius:var(--corner-control)}
+.expenseReview{display:grid;gap:6px;min-width:0;background:var(--sand);border-radius:var(--corner-inset);padding:9px;overflow-wrap:anywhere}
+.expenseReview select{min-width:0;width:100%;color:var(--pen);background:var(--card);padding:7px;border-radius:var(--corner-control)}
 .expenseReview button:last-child{background:var(--card);color:var(--pen)}
 .liveTalk:has(.expenseReview) p{max-height:65px;font-size:var(--type-caption);padding:6px}

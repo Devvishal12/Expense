@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import {auth} from '@clerk/nextjs/server'
 import {ArrowUpRight} from 'lucide-react'
-import PublicFrame, {Example} from './_components/PublicFrame'
+import Hero from './_components/Hero'
+import PublicFrame from './_components/PublicFrame'
 
 const features = [
-  ['Shared groups', 'See who paid and what each person owes.', '/dashboard/groups'],
-  ['Budgets', 'Track spending against your limits.', '/dashboard/budgets'],
-  ['Paisa AI', 'Review expenses by text or voice.', '/ask'],
+  ['Shared groups', 'Record who paid, split the bill and track repayments.', '/dashboard/groups'],
+  ['Budgets', 'Set a grocery limit and see how much you have left.', '/dashboard/budgets'],
+  ['Paisa AI', 'Say “Lunch ₹180” and review the entry before saving.', '/ask'],
 ]
 
 export default async function Home({searchParams}) {
@@ -21,19 +22,10 @@ export default async function Home({searchParams}) {
       })} IST</time>
       <Link className="publicAction" href="/sign-in">Link this browser again</Link>
     </main> : <main className="frontPage">
-      <div className="signInGrid">
-        <section className="signInProof">
-          <h1>Shared bills that split themselves.</h1>
-          <p className="signInIntro">Keep personal spending and shared bills in one place. Link your phone to get started.</p>
-          <Link className="publicAction" href={userId?'/dashboard/groups':'/sign-in'}>
-            {userId?'Open groups':'Sign in with your phone'} <ArrowUpRight size={18}/>
-          </Link>
-        </section>
-        <Example/>
-      </div>
+      <Hero signedIn={Boolean(userId)}/>
       <nav className="featureIndex" aria-label="Explore Expense">
         {features.map(([title, text, url], i) => <Link key={url} href={url}>
-          <span>0{i+1}</span><strong>{title}</strong><span>{text}</span><ArrowUpRight size={18}/>
+          <span>0{i+1}</span><strong>{title}</strong><span>{text}</span><ArrowUpRight size={18} aria-hidden/>
         </Link>)}
       </nav>
     </main>}

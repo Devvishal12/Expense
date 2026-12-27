@@ -11,7 +11,7 @@ const rupees = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'})
 const date = new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})
 import { Users, ReceiptText, UserPlus, Wallet } from 'lucide-react'
 
-const panel = 'border border-stone-200 rounded-2xl p-4 sm:p-6 bg-white space-y-4'
+const panel = 'border border-stone-200 rounded-2xl p-4 sm:p-6 bg-card space-y-4'
 
 function Setup({initial=false}) {
   return <div className={initial?'grid gap-5 sm:grid-cols-2':'grid gap-6'}>
@@ -57,7 +57,7 @@ async function Diary({group,account}) {
     <div className="duo detail"><div className="stack"><Stats id={id} spent={total} admin={creator} net={net}/>
         <section id="expenses" className={panel}>
           <div className="flex flex-wrap gap-2 justify-between"><h2 className="font-semibold">Recent expenses</h2>
-            <span className="inline-flex items-center gap-2 text-xs text-zinc-600 before:size-1.5 before:rounded-full before:bg-emerald-600">Auto-updating</span></div>
+            <span className="inline-flex items-center gap-2 text-xs text-zinc-600 before:size-1.5 before:rounded-full before:bg-muted-foreground">Auto-updating</span></div>
           {!rows.length && <div className="border-t border-stone-200 py-8 text-center">
             <ReceiptText className="mx-auto mb-3 text-zinc-400" size={28}/>
             <p className="text-sm font-medium">No expenses yet</p>
@@ -113,7 +113,7 @@ export default async function Groups({searchParams}) {
   const stats=!g?await account.activity():[]
   const totals=!g?await database().query(`SELECT e.circle_id,sum(e.amount) FILTER (WHERE e.review->>'splitType' IS DISTINCT FROM 'settlement') AS spent FROM shared_expenses e JOIN circle_members m ON m.circle_id=e.circle_id WHERE m.member_id=$1 GROUP BY e.circle_id`,[userId]):null
   return <main>
-    <div className="max-w-6xl mx-auto space-y-5">
+    <div className="groupPage max-w-6xl mx-auto space-y-5">
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link className="press" href="/dashboard/recycle-bin">Recycle Bin</Link>

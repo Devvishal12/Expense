@@ -14,11 +14,11 @@ export function Form({action,group,children,label,confirmText}) {
   }}>
     <input type="hidden" name="action" value={action}/>
     <input type="hidden" name="group" value={group ?? ''}/>
-    <fieldset disabled={pending} className={(action==="share"?"grid gap-3 @lg:grid-cols-[minmax(0,1fr)_8rem_auto] ":action==="create"||action==="join"?"grid gap-2 ":"flex flex-wrap gap-2 ")+"items-center text-sm disabled:opacity-60 [&_input]:p-3 [&_input]:border [&_input]:rounded-lg [&_input]:min-w-0 [&_input]:w-full [&_input]:border-stone-300 [&_input]:bg-white"}>
+    <fieldset disabled={pending} className={(action==="share"?"grid gap-3 @lg:grid-cols-[minmax(0,1fr)_8rem_auto] ":action==="create"||action==="join"?"grid gap-2 ":"flex flex-wrap gap-2 ")+"items-center text-sm disabled:opacity-60 [&_input]:p-3 [&_input]:border [&_input]:rounded-lg [&_input]:min-w-0 [&_input]:w-full [&_input]:border-stone-300 [&_input]:bg-card"}>
       {children}
       <button className={confirmText ? 'pill mini danger' : action==='invite' ? 'pill primaryPill' : 'pill primaryPill raisedAction'}>{pending?'Saving…':label}</button>
     </fieldset>
-    {error && <p role="alert" className="text-rose-700 text-sm">{error}</p>}
+    {error && <p role="alert" className="font-semibold text-foreground text-sm">{error}</p>}
   </form>
 }
 
@@ -51,7 +51,7 @@ export function SetupDialog({children,activeId}) {
   const path=useSearchParams().toString()
   useEffect(()=>setOpen(location.hash.startsWith('#join=')),[path,activeId])
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger className="pill raisedAction flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium hover:bg-stone-100">
+    <DialogTrigger className="pill raisedAction flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-4 text-sm font-medium hover:underline">
       <Plus size={16}/> New group
     </DialogTrigger>
     <DialogContent className="max-h-[90dvh] overflow-y-auto">
@@ -73,7 +73,7 @@ export function DeleteGroup({group,title}) {
   }
 
   return <Dialog open={open} onOpenChange={toggle}>
-    <DialogTrigger className="pill inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-zinc-200 hover:bg-white/10 hover:text-rose-200">
+    <DialogTrigger className="pill inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-foreground hover:bg-muted">
       <Trash2 size={16}/> Delete group
     </DialogTrigger>
     <DialogContent>
@@ -91,12 +91,12 @@ export function DeleteGroup({group,title}) {
             className="mt-2 w-full rounded-lg border border-stone-300 p-3"
             value={confirmation} onChange={e=>setConfirmation(e.target.value)}/>
         </label>
-        {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+        {error && <p role="alert" className="text-sm font-semibold text-foreground">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2 text-sm font-medium">
           <button type="button" disabled={pending} onClick={()=>toggle(false)}
             className="pill">Cancel</button>
           <button disabled={pending || confirmation.trim()!==title}
-            className="pill destructive min-h-11 cursor-pointer rounded-lg bg-rose-700 px-4 text-white disabled:cursor-not-allowed disabled:opacity-40">
+            className="pill destructive min-h-11 cursor-pointer rounded-lg px-4 disabled:cursor-not-allowed disabled:opacity-40">
             {pending?'Deleting…':'Delete permanently'}
           </button>
         </div>

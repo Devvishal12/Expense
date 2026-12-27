@@ -32,9 +32,7 @@ function BudgetList() {
       <div className="tiles">
         <CreateBudget refreshData={getBudgetlist} />
         {isLoading ? (
-          Array(3).fill(0).map((_, index) => (
-            <BudgetItem key={index} isLoading={true} />
-          ))
+          <p role="status">Loading your budgets…</p>
         ) : budgetList.length > 0 ? (
           budgetList.map((budget,index) => (
             <BudgetItem index={index}
@@ -45,7 +43,7 @@ function BudgetList() {
           ))
         ) : (
           <div className="col-span-full text-center py-10 bento ">
-            <p className="text-gray-500">No budgets found. Create one to get started!</p>
+            <p className="text-gray-500">Set a spending limit for a category such as groceries or travel.</p>
           </div>
         )}
       </div>

@@ -17,7 +17,7 @@ export default function Header() {
         <div className="flex items-center gap-3 text-xs font-medium sm:gap-7 sm:text-sm">
           <Link href="/dashboard/groups" className="inline-flex min-h-11 items-center text-zinc-600 transition-transform hover:text-zinc-900">Open groups</Link>
           {isSignedIn ? <UserButton appearance={{elements:{avatarBox:'size-11'}}}/> :
-            <Link href="/dashboard/groups" className="inline-flex min-h-11 items-center rounded-lg fusionCTA px-3 text-white transition-transform hover:bg-zinc-800 sm:px-5">Get Started</Link>}
+            <Link href="/sign-in" className="inline-flex min-h-11 items-center rounded-lg fusionCTA px-3 text-primary-foreground transition-transform hover:underline sm:px-5">Sign in with your phone</Link>}
         </div>
       </nav>
     </header>

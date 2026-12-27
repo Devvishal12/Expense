@@ -15,8 +15,9 @@
   width: min(100%, 420px);
   padding: clamp(18px, 5vw, 30px);
   background: var(--card);
-  border: var(--paisa-outline);
-  border-radius: 16px;
+  border: var(--surface-border);
+  box-shadow:var(--surface-shadow);
+  border-radius:var(--corner-panel);
 
   overflow-wrap: anywhere;
 }
@@ -26,7 +27,7 @@
   min-height: 44px;
   padding: 10px 16px;
   border: var(--paisa-outline);
-  border-radius: 16px;
+  border-radius:var(--corner-control);
   background: var(--card);
   color: var(--pen);
 }

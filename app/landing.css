@@ -10,33 +10,33 @@
 .demo button:hover{}
 .demo .tag{gap:6px;padding:7px 12px}
 .demo .trio{margin:15px 0 12px}
-.demo .trio .tile{padding:13px 11px;border-radius:16px}
+.demo .trio .tile{padding:13px 11px;border-radius:var(--corner-inset)}
 .demo .trio h2{font-size:var(--type-label);animation:none}
-.demo .views button{padding:0 16px;border-radius:999px;font-weight:700;font-size:var(--type-body);}
+.demo .views button{padding:0 16px;border-radius:var(--corner-control);font-weight:700;font-size:var(--type-body);}
 .demo .views [aria-pressed=true]{background:var(--card);}
 .demo .ledger{height:234px;scrollbar-width:thin}
 .demo .entry{min-height:57px;padding:7px 2px;gap:12px}
-.demo .entry>b{width:38px;height:38px;border-radius:13px}
+.demo .entry>b{width:38px;height:38px;border-radius:var(--corner-control)}
 .demo .entry strong:last-child{margin-left:auto;text-align:right;max-width:43%}
 .demo .entry small{margin-top:2px;line-height:1.35}
-.demoInput{border:var(--paisa-outline);border-radius:17px;font-size:var(--type-body)}
+.demoInput{border:var(--paisa-outline);border-radius:var(--corner-inset);font-size:var(--type-body)}
 .demoInput:focus-within{}
 .demoInput input{outline:none;min-height:44px}
 .demoInput input::placeholder{color:var(--faint)}
-.demo .chips button{border-radius:999px;background:var(--paper);border:1px solid var(--sand);font-size:var(--type-caption);padding:4px 12px;font-weight:650}
-.paper #features .tile>small{display:inline-grid;place-items:center;width:36px;height:36px;border:var(--paisa-outline);border-radius:12px;background:var(--lav);color:var(--pen);font-weight:800;font-size:var(--type-caption);letter-spacing:0;margin-bottom:4px}
+.demo .chips button{border-radius:var(--corner-control);background:var(--paper);border:1px solid var(--sand);font-size:var(--type-caption);padding:4px 12px;font-weight:650}
+.paper #features .tile>small{display:inline-grid;place-items:center;width:36px;height:36px;border:var(--paisa-outline);border-radius:var(--corner-control);background:var(--lav);color:var(--pen);font-weight:800;font-size:var(--type-caption);letter-spacing:0;margin-bottom:4px}
 .paper #features .tile:nth-child(2)>small{background:var(--mint)}
 .paper #features .tile:nth-child(3)>small{background:var(--butter)}
 .paper #features .tile:nth-child(4)>small{background:var(--peach)}
 .paper #features .tile:hover{border-color:var(--faint);}
 .previewMeta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .liveTag{display:inline-flex;align-items:center;gap:6px;color:var(--pen);font-weight:700}
-.liveTag i{width:8px;height:8px;border-radius:50%;background:#2fa96b;}
-.paper .press:focus-visible,.demo button:focus-visible{outline:3px solid #8262df;outline-offset:3px}
+.liveTag i{width:8px;height:8px;border-radius:50%;background:var(--plot);}
+.paper .press:focus-visible,.demo button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .paper .guide{margin-top:72px;padding-top:45px;border-top:var(--paisa-outline)}
 .paper .guide h2{font-size:var(--type-heading);margin-bottom:32px}
 .paper .guide h3{font-size:var(--type-label);margin-bottom:9px}
-.paper .step{display:grid;place-items:center;width:48px;height:48px;border:var(--paisa-outline);border-radius:16px;background:var(--lav);color:var(--pen);}
+.paper .step{display:grid;place-items:center;width:48px;height:48px;border:var(--paisa-outline);border-radius:var(--corner-control);background:var(--lav);color:var(--pen);}
 .paper li:nth-child(2) .step{background:var(--mint)}
 .paper li:nth-child(3) .step{background:var(--butter)}
 .paper li small{font-weight:750;letter-spacing:.08em;text-transform:uppercase}
@@ -58,7 +58,7 @@
  .demoGroups{gap:5px}
  .demoGroups .tag{font-size:var(--type-caption);padding:5px 3px;flex:auto}
  .demoGroups svg{display:none}
- .demo .trio .tile{padding:11px 5px;font-size:var(--type-caption);border-radius:12px}
+ .demo .trio .tile{padding:11px 5px;font-size:var(--type-caption);border-radius:var(--corner-inset)}
  .demo .trio h2{font-size:var(--type-body)}
  .demo .entry{gap:8px}
  .demo .entry>b{width:32px;height:32px}
@@ -77,5 +77,5 @@
  .demo .trio h2{font-size:var(--type-caption)}
  .paper header nav{gap:20px}
 }
-.demo .upiBadge{background:var(--mint);color:var(--pen);border-radius:99px;padding:5px 9px;font-weight:700}
+.demo .upiBadge{background:var(--mint);color:var(--pen);border-radius:var(--corner-control);padding:5px 9px;font-weight:700}
 @media(min-width:961px) and (max-width:1050px){.demoGroups .tag{padding-inline:8px}}

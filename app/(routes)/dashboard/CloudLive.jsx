@@ -31,6 +31,6 @@ export default function CloudLive(){
  {data.books.map(b=><p key={b.name}>{b.name} · {b.members.join(', ')}</p>)}
  {Object.entries(data.wallets).map(([name,v])=><p className="mono" key={name}>{name} · Opening ₹{(v/100).toFixed(2)}</p>)}
  {data.records.map((r,i)=><p className="mono border-b border-dotted py-2" key={i}>{r.date} · {data.books[r.book].name} · {['Income','Expense','Transfer','Settlement'][r.mode]} · {r.name} · {r.wallet} · ₹{(r.cost/100).toFixed(2)}</p>)}
- <a href="https://expense-mobile-vishal12.vercel.app/" className="text-blue-400">Manage in Flutter Web ↗</a></div></details>}
- <Link className="text-blue-400" href="/dashboard/connect">Connect mobile</Link></div>
+ <a href="https://expense-mobile-vishal12.vercel.app/" className="actionLink">Manage in Flutter Web</a></div></details>}
+ <Link className="actionLink" href="/dashboard/connect">Connect mobile</Link></div>
 }

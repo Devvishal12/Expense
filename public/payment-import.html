@@ -5,33 +5,53 @@
 <style>
 :root,[data-theme="light"] {
   color-scheme:light;
-  --bg-canvas:#FFFDF7; --bg-bento:#FFFFFF; --bg-inset:#F4F4F5;
-  --border-subtle:#E4E4E7; --border-dotted:#D4D4D8;
-  --text-primary:#09090B; --text-muted:#52525B;
-  --cta-border:#09090B; --cta-shadow-default:#09090B;
-  --positive:#10B981; --good-ink:#047857; --bad-ink:#be123c;
+  --surface-edge:#DDE4EA;
+  --shade:23 35 46;
+  --bg-canvas:#EDF1F4; --bg-bento:#FAFBFD; --bg-inset:#E3E9EE;
+  --border-subtle:#CCD5DE; --border-dotted:#BECAD5;
+  --text-primary:#17232E; --text-muted:#455666;
+  --plot:#586B7C; --plot-alt:#344858; --focus:#344858;
+  --link:var(--cta-bg);
 }
 [data-theme="dark"] {
   color-scheme:dark;
-  --bg-canvas:#0B0B0D; --bg-bento:#141417; --bg-inset:#1B1B20;
-  --border-subtle:#27272A; --border-dotted:#27272A;
-  --text-primary:#FAFAFA; --text-muted:#A1A1AA;
-  --cta-border:#09090B; --cta-shadow-default:#F4F4F5;
-  --positive:#C6F432; --good-ink:var(--positive); --bad-ink:var(--overspent);
+  --surface-edge:#121C25;
+  --shade:3 9 15;
+  --bg-canvas:#10171E; --bg-bento:#19232D; --bg-inset:#263440;
+  --border-subtle:#425363; --border-dotted:#536576;
+  --text-primary:#F2F6FA; --text-muted:#C0CEDA;
+  --plot:#A6B7C6; --plot-alt:#D5DFE7; --focus:#D5DFE7;
+  --link:var(--text-primary);
 }
 :root {
-  --cta-bg:#C6F432; --cta-fg:#09090B; --cta-shadow:var(--cta-shadow-default);
-  --warning:#F59E0B; --overspent:#FB7185;
-  --sans:'DM Sans Variable',sans-serif; --mono:'JetBrains Mono Variable',monospace;
-  --radius:1rem;
+  --surface-border:1px solid var(--surface-edge);
+  --surface-shadow:0 1px 3px rgb(var(--shade) / .07), 0 8px 22px -6px rgb(var(--shade) / .09);
+  --cta-bg:#00665D; --cta-fg:#F6FAFC;
+  --cta-border:var(--border-subtle);
+  --positive:var(--plot); --overspent:var(--plot-alt);
+  --good-ink:var(--text-primary); --bad-ink:var(--text-primary);
+  --warning:var(--plot-alt);
 }
+*{box-sizing:border-box}body{background:var(--bg-canvas);color:var(--text-primary);font:16px/1.5 system-ui;margin:0}main{max-width:580px;margin:5vh auto;padding:20px}header,footer{display:flex;justify-content:space-between;align-items:center}header{font-weight:750}small{letter-spacing:.12em;font-size:11px}h1{letter-spacing:-1.5px;margin-bottom:0}p{margin:6px 0 20px;color:var(--text-muted)}section{background:var(--bg-bento);border:var(--surface-border);box-shadow:var(--surface-shadow);border-radius:16px;padding:24px;margin:22px 0}strong{font-size:38px;display:block}#banner{padding:12px;border-radius:12px;background:var(--bg-inset);color:var(--text-primary);font-weight:700;margin-top:14px}#banner:empty{display:none}button,textarea{font:inherit;border-radius:8px;padding:12px;border:1px solid var(--border-subtle);background:var(--bg-inset);color:inherit}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--text-muted)}textarea{display:block;width:100%;margin:12px 0}#review,#confirm{background:var(--cta-bg);color:var(--cta-fg);border:1px solid var(--cta-border);width:100%}#samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#samples button{font-size:14px;padding:8px 12px}output{display:block;margin:14px 0}footer{font-size:13px;color:var(--text-muted)}
 
-*{box-sizing:border-box}body{background:var(--bg-canvas);color:var(--text-primary);font:16px/1.5 system-ui;margin:0}main{max-width:580px;margin:5vh auto;padding:20px}header,footer{display:flex;justify-content:space-between;align-items:center}header{font-weight:750}small{letter-spacing:.12em;font-size:11px}h1{letter-spacing:-1.5px;margin-bottom:0}p{margin:6px 0 20px;color:var(--text-muted)}section{background:var(--bg-bento);border:1px solid var(--border-subtle);border-radius:16px;padding:24px;margin:22px 0}strong{font-size:38px;display:block}#banner{padding:12px;border-radius:12px;background:#fee4e1;color:#99162a;font-weight:700;margin-top:14px}#banner:empty{display:none}button,textarea{font:inherit;border-radius:12px;padding:12px;border:1px solid var(--border-subtle);background:var(--bg-inset);color:inherit}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--text-muted)}textarea{display:block;width:100%;margin:12px 0}#review,#confirm{background:var(--cta-bg);color:var(--cta-fg);border:2px solid var(--cta-border);box-shadow:3px 3px 0 var(--cta-shadow);width:100%}#samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#samples button{font-size:14px;padding:8px 12px}output{display:block;margin:14px 0}footer{font-size:13px;color:var(--text-muted)}
-
-#confirm:active,#review:active{transform:translate(2px,2px);box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+  :root{--ease:cubic-bezier(.16,1,.3,1)}
+  @keyframes reveal{from{opacity:0;transform:translateY(12px)}}
+  main>:nth-child(-n+4){animation:reveal 440ms var(--ease) backwards}
+  main>h1{animation-delay:70ms}
+  main>p{animation-delay:140ms}
+  main>section{animation-delay:210ms}
+  button{position:relative;transition:transform 180ms var(--ease)}
+  @media(hover:hover) and (pointer:fine){
+    button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--surface-shadow);opacity:0;transition:opacity 180ms var(--ease)}
+    button:enabled:hover{transform:translateY(-2px)}
+    button:enabled:hover:not(:active)::after{opacity:1}
+  }
+  button:enabled:active{transform:scale(.98);transition-duration:90ms}
+}
 :is(strong,#banner,#samples,small,output){font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
-:focus-visible{outline:3px solid var(--cta-bg);outline-offset:3px}
-#banner{background:var(--bg-inset);color:var(--bad-ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+textarea::placeholder{color:var(--text-muted);opacity:1}
 </style>
 <main><header>Expense <small>INTERACTIVE DEMO</small></header>
 <h1>Payment import</h1><p>Try a sample SMS. This demo runs in your browser and resets on reload. Use fictional details only.</p>

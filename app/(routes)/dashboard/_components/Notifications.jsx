@@ -123,7 +123,7 @@ function Inbox({user}) {
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger aria-label="Notifications" className="relative tool">
       <Bell size={20}/>
-      {count>0 && <span className="absolute -right-1 -top-1 mono text-xs rounded-full px-1.5 bg-[var(--overspent)] text-[#09090b]">{count}</span>}
+      {count>0 && <span className="absolute -right-1 -top-1 mono text-xs rounded-full px-1.5 bg-[var(--pen)] text-[var(--card)]">{count}</span>}
       {offline && <span className="sr-only">Reconnecting…</span>}
     </DialogTrigger>
     <DialogContent className="max-h-[85vh] overflow-y-auto">

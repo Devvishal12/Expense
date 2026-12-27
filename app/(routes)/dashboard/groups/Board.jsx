@@ -14,7 +14,7 @@ export function Board({groups}){
  return <><div className="groupGrid">{groups.map(({title,id,members,spent,admin},i)=>{
  const limit=state.limits?.[id],over=limit&&spent>limit
  return <Link className={'tile groupCard'+(over?' overBudget':'')} href={'/dashboard/groups/'+id} key={id}><div style={{background:['var(--sky)','var(--butter)','var(--peach)'][i%3]}}><h2>{title}</h2><span className="memberCount">{members} {members===1?'member':'members'}</span></div>
- <section>Spent <b>{cash(spent)}</b> <span className="float-right">{limit?'of '+cash(limit):admin?'Set budget →':'No limit set'}</span><Progress index={i} value={limit?100*spent/limit:0}/>
+ <section>Spent <b>{cash(spent)}</b> <span className="float-right">{limit?'of '+cash(limit):admin?'Set budget':'No limit set'}</span><Progress index={i} value={limit?100*spent/limit:0}/>
  {limit&&<p className={'mt-2 '+(over?'overText':'okText')}>{over?'Over budget':'Remaining'} · <b>{cash(Math.abs(limit-spent))}</b></p>}</section></Link>
  })}</div>
  <div className="duo board"><section className="tile"><h2>Recent expenses</h2>{!rows.length&&<p className="py-6">Open a group to share your first expense.</p>}
@@ -40,7 +40,7 @@ export function Stats({id,spent,admin,net}){
  return <div className="trio groupMetrics">
   {net!=null&&<div className="tile">{net<0?'You owe':net>0?'Owed to you':'Settled'}<h2 className={net<0?'overText':'okText'}>{cash(Math.abs(net))}</h2><small>Reviewed splits only</small></div>}
   <div className="tile">Total Group Budget<h2>{admin?
-   <button disabled={busy} title="Edit group budget" onClick={edit}>{label} ✎</button>:label}</h2></div>
+   <button disabled={busy} title="Edit group budget" onClick={edit}>{label} · Edit</button>:label}</h2></div>
   <div className="tile">Total spent<h2>{cash(spent)}</h2><Progress value={limit?100*spent/limit:0}/></div>
   <div className="tile" style={over?{background:'var(--peach)'}:undefined}>
    {over?'Over budget':'Remaining Balance'}<h2>{limit?cash(Math.abs(limit-spent)):'—'}</h2>

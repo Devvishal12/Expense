@@ -91,7 +91,7 @@ export default function ExpenseReview({draft:d,act,hi}){
  </section>
  return <section className="expenseReview">
  <strong>{d.name} · ₹{Number(d.amount)} · Today (IST)</strong>
- {!d.budgets.length?<Link href="/dashboard/budgets">Create a budget first →</Link>:<>
+ {!d.budgets.length?<Link href="/dashboard/budgets">Create a budget first</Link>:<>
  <select aria-label="Expense budget" value={d.budget||''} onChange={e=>act({budget:+e.target.value})}>
  <option value="" disabled>Choose budget</option>
  {d.budgets.map(b=><option key={b.id} value={b.id}>{b.name} · #{b.id}</option>)}</select>

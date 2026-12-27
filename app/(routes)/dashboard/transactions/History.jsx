@@ -51,7 +51,7 @@ export default function History({rows,groups,from,to}){
         <label>To<input type="date" {...field('to')}/></label>
         <label>Sort by<select {...field('sort')}>{['Newest first','Oldest first','Highest amount','Lowest amount'].map(s=><option key={s}>{s}</option>)}</select></label>
       </div>
-      {invalid && <p role="alert" className="mt-3 text-rose-400">Choose an end date on or after the start date.</p>}
+      {invalid && <p role="alert" className="mt-3 font-semibold text-foreground">Choose an end date on or after the start date.</p>}
     </section>
     <section className="box">
       <div className="flex flex-wrap justify-between items-center gap-3 mb-3">
