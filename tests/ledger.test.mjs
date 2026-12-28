@@ -766,3 +766,15 @@ test('Paisa gaps: budget periods, templates, cross-ledger moves, split edits, an
   assert.ok(forbidden.error)
  }finally{await db.exec('ROLLBACK')}
 })
+
+test('dashboard income reads only the signed-in account’s personal income', async () => {
+  const records = [
+    {mode:0,book:0,payer:'You',cost:125250,date:'2026-12-01',name:'Private salary'},
+    {mode:0,book:1,payer:'You',cost:500,date:'2026-12-01'},
+    {mode:1,book:0,payer:'You',cost:500,date:'2026-12-01'},
+    {mode:0,book:0,payer:'Someone else',cost:500,date:'2026-12-01'},
+  ]
+  await db.query('INSERT INTO mobile_ledgers (owner_id,data) VALUES ($1,$2)', ['income-owner',JSON.stringify({records})])
+  assert.deepEqual(await ledger(db,'income-owner').incomeEntries(),[{day:'2026-12-01',paise:125250,category:'Income'}])
+  assert.deepEqual(await ledger(db,'income-other').incomeEntries(),[])
+})

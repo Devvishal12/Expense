@@ -1,3 +1,4 @@
+import {Badge} from '@astryxdesign/core/Badge'
 import {Tabs} from '@/components/ui/fusion'
 import {ChevronLeft,ChevronRight,ChartColumn} from 'lucide-react'
 import {dateKey,indiaDate,shift,monthStart,money,total,format} from '@/lib/spending.mjs'
@@ -5,31 +6,42 @@ import {dateKey,indiaDate,shift,monthStart,money,total,format} from '@/lib/spend
 const shades=['var(--plot-alt)','#52525B','#95A0AF','color-mix(in srgb,var(--plot-alt),#52525B)','var(--text-muted)','color-mix(in srgb,#95A0AF,#52525B)']
 const short=n=>new Intl.NumberFormat('en-IN',{notation:'compact',maximumFractionDigits:1}).format(n/100)
 
-export function Chart({view,period,setPeriod,focus,select}){
+export function Chart({view,incomeView,period,setPeriod,focus,select}){
   const {bars,spent,previous}=view
-  const max=Math.max(...bars.map(x=>x.amount))
+  const showIncome=incomeView!=null
+  const max=Math.max(0,...bars.map(x=>x.amount),...(incomeView?.bars.map(x=>x.amount)??[]))
   const step=Math.max(1,Math.ceil(max/400))*100
   const change=previous?Math.round(100*(spent-previous)/previous):null
-  return <section className="graph">
+  return <section className="graph financeChart" aria-label={showIncome?"Income and expenses":"Expenses"}>
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2>Expenses</h2>
+      <h2>{showIncome?"Income and expenses":"Expenses"}</h2>
       <Tabs label="Spending period" items={['Weekly','Monthly','Yearly']} value={period} onChange={setPeriod}/>
     </div>
-    <div className="mt-3 flex flex-wrap items-center gap-3">
-      <strong className="figure">{money(spent)}</strong>
-      {change!==null && <span className={change>0?'delta up':'delta'}>{change>0?'+':''}{change}%</span>}
-      <small>vs {money(previous)} previous period</small>
+    <div className="chartSummary">
+      <div><span className="chartSeries"><i/> Expenses</span><strong className="figure">{money(spent)}</strong>
+        <small>{change!==null && <>{change>0?'+':''}{change}% · </>}vs {money(previous)} previous period</small>
+      </div>
+      {showIncome&&<div><span className="chartSeries incomeSeries"><i/> Income</span><strong className="figure">{money(incomeView.spent)}</strong>
+        <small>From synced personal records</small>
+      </div>}
+      <Badge className="chartPeriod" label={period}/>
     </div>
-    <div className="bars">
-      <div className="axis">{[4,3,2,1,0].map(n=><span key={n}>{short(n*step)}</span>)}</div>
-      {bars.map((b,i)=><button key={period+b.day}
-        aria-label={b.day+' '+money(b.amount)} aria-pressed={focus?.day===b.day}
-        onClick={()=>select(focus?.day===b.day?null:b)}>
-        <span key={b.amount} className="column growUp" style={{'--i':i,height:100*b.amount/(step*4)+'%'}}/>
-        <span className="barReadout">{b.day} · {money(b.amount)}</span>
-        <span className="tick">{b.label}</span>
-      </button>)}
-      {!max && <p className="absolute inset-x-0 top-1/2 text-center text-sm pointer-events-none">No expenses in this period</p>}
+    <div className="bars financeBars">
+      <div className="axis" aria-hidden="true">{[4,3,2,1,0].map(n=><span key={n}>{short(n*step)}</span>)}</div>
+      {bars.map((b,i)=>{
+        const income=incomeView?.bars[i]?.amount
+        const label=b.label+', '+b.day+', expenses '+money(b.amount)+(income!=null?', income '+money(income):'')
+        return <button type="button" key={period+b.day} aria-label={label} aria-pressed={focus?.day===b.day}
+          onClick={()=>select(focus?.day===b.day?null:b)}>
+          <span className="financeColumns" aria-hidden="true">
+            <span className="column expenseColumn" style={{height:100*b.amount/(step*4)+'%'}}/>
+            {income!=null&&<span className="column incomeColumn" style={{height:100*income/(step*4)+'%'}}/>}
+          </span>
+          <span className="barReadout" aria-hidden="true">{label}</span>
+          <span className="tick" aria-hidden="true">{b.label}</span>
+        </button>
+      })}
+      {!max && <p className="absolute inset-x-0 top-1/2 text-center text-sm pointer-events-none">No {showIncome?'activity':'expenses'} in this period</p>}
     </div>
   </section>
 }

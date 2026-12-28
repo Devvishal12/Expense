@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import {
   Dialog,
   DialogClose,
@@ -16,6 +16,8 @@ import * as api from '@/app/actions';
 import { toast } from 'sonner';
 
 function CreateBudget({ refreshData }) {
+  const nameId = useId();
+  const amountId = useId();
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
 
@@ -40,11 +42,12 @@ function CreateBudget({ refreshData }) {
       <DialogContent className="bg-card rounded-lg ">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold text-gray-900">Create budget</DialogTitle>
-          <DialogDescription asChild className="text-gray-600">
-            <div className="mt-5 space-y-4">
+          <DialogDescription>Set the amount you plan to spend in this budget.</DialogDescription>
+            <div className="financeForm">
               <div>
-                <h2 className="text-sm font-medium text-gray-700 mb-1">Budget name</h2>
+                <label htmlFor={nameId}>Budget name</label>
                 <Input
+                  id={nameId}
                   placeholder="e.g. Groceries"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -52,8 +55,9 @@ function CreateBudget({ refreshData }) {
                 />
               </div>
               <div>
-                <h2 className="text-sm font-medium text-gray-700 mb-1">Spending limit (₹)</h2>
+                <label htmlFor={amountId}>Spending limit (₹)</label>
                 <Input
+                  id={amountId}
                   type="number"
                   placeholder="e.g. ₹5000"
                   value={amount}
@@ -62,7 +66,6 @@ function CreateBudget({ refreshData }) {
                 />
               </div>
             </div>
-          </DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-6">
           <DialogClose asChild>

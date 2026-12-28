@@ -1,0 +1,123 @@
+/* Hallmark · built: Expense · redesign: full · scope: app · theme: brand */
+/* Critique: separate the chart and calendar, keep the totals quiet, and align amounts for comparison. */
+.financeWorkspace {
+  --finance-outcome: var(--plot-alt);
+  --finance-income: var(--positive);
+  --finance-rule: var(--border);
+  --finance-hover: var(--hover);
+  --color-text-primary: var(--pen);
+  --color-background-surface: var(--card);
+}
+html, body { overflow-x: clip }
+.financeWorkspace .overview { gap: 24px }
+.financeWorkspace .financeOverview .feature {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+@container (min-width: 920px) {
+  .financeWorkspace .financeOverview .feature {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+    align-items: start;
+  }
+}
+.financeWorkspace .financeChart {
+  border: var(--paisa-outline);
+  border-radius: var(--corner-panel);
+  background: var(--card);
+  padding: clamp(16px, 2vw, 24px);
+}
+.financeWorkspace .calendar { align-self: stretch; background: var(--card) }
+.financeChart h2 { min-width: 0; overflow-wrap: break-word }
+.chartSummary {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-block: 24px 4px;
+}
+.chartSummary > div { display: grid; gap: 4px }
+.chartSummary .figure { line-height: 1.1 }
+.chartSeries { display: flex; gap: 8px; align-items: center; font-size: var(--type-caption) }
+.chartSeries i { inline-size: 12px; block-size: 4px; background: var(--finance-outcome) }
+.incomeSeries i { background: var(--finance-income) }
+.chartPeriod { margin-inline-start: auto }
+.financeChart .financeBars {
+  min-block-size: clamp(176px, 26vw, 272px);
+  gap: clamp(2px, 1vw, 12px);
+  margin-block: 24px 28px;
+  background-image: repeating-linear-gradient(
+    to top, var(--finance-rule) 0 1px, transparent 1px 25%
+  );
+}
+.financeBars .axis { min-inline-size: 28px; margin-inline-end: 4px }
+.financeBars .axis span { background: var(--card) }
+.financeBars .financeColumns {
+  inline-size: 100%;
+  block-size: 100%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 2px;
+  max-inline-size: 64px;
+  margin-inline: auto;
+}
+.financeWorkspace .financeBars button .column {
+  min-block-size: 0;
+  flex: 1;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  transform-origin: bottom;
+  animation: finance-enter 320ms ease-out;
+}
+.financeWorkspace .financeBars button .expenseColumn { background: var(--finance-outcome) }
+.financeWorkspace .financeBars button .incomeColumn { background: var(--finance-income) }
+.financeBars button[aria-pressed="true"] { background: var(--finance-hover) }
+.financeBars .tick { bottom: -24px; white-space: nowrap; font-size: max(11px, var(--type-caption)) }
+.financeBars .barReadout { max-inline-size: min(224px, 75vw); white-space: normal; inline-size: max-content }
+@keyframes finance-enter { from { transform: scaleY(.96); opacity: .65 } }
+
+.transactionFilters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  gap: 16px;
+  margin-block-start: 20px;
+}
+.transactionFilters label, .financeForm > div { display: grid; gap: 8px; min-width: 0 }
+.transactionFilters :is(input,select), .financeForm input {
+  color: var(--pen);
+  background: var(--card);
+  border: var(--paisa-outline);
+  border-radius: var(--corner-control);
+  padding: 8px 12px;
+  min-height: 44px;
+  min-width: 0;
+  inline-size: 100%;
+}
+.financeForm { display: grid; gap: 16px; margin-block-start: 16px; color: var(--pen) }
+.transactionTableScroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain }
+.transactionTable { width: 100%; min-width: 620px; text-align: start; border-collapse: collapse }
+.transactionTable th, .transactionTable td { padding: 12px 8px; border-bottom: 1px solid var(--finance-rule) }
+.transactionTable thead { color: var(--dim); font-size: var(--type-caption); text-align: start }
+.transactionTable tbody th { font-weight: 600; text-align: start; overflow-wrap: anywhere }
+.transactionTable :is(th,td):nth-child(5) { text-align: end; white-space: nowrap }
+.transactionTable time { white-space: nowrap }
+.transactionTable tbody tr:focus-within { background: var(--finance-hover) }
+.transactionTable tbody th a:hover { text-decoration: underline; text-underline-offset: 3px }
+.transactionActions { display: flex; align-items: center; justify-content: flex-end; gap: 8px }
+.transactionTable th:last-child { text-align: end }
+.financeWorkspace .financeControl { min-height: 44px }
+.financeWorkspace :is(a,button,input,select,summary,[tabindex]):focus-visible, .financeForm input:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 3px;
+}
+@media (max-width: 540px) {
+  .financeWorkspace .overview { gap: 16px }
+  .chartPeriod { display: none }
+  .financeBars:has(button:nth-of-type(12)) button:nth-of-type(even) .tick { visibility: hidden }
+}
+@media (prefers-reduced-motion: reduce) {
+  .financeWorkspace .financeBars .column { animation: none }
+}

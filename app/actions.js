@@ -18,6 +18,10 @@ export async function expenses(...args) {
   return (await account()).expenses(...args)
 }
 
+export async function incomeEntries() {
+  return (await account()).incomeEntries()
+}
+
 export async function saveBudget(...args) {
   return (await account()).saveBudget(...args)
 }

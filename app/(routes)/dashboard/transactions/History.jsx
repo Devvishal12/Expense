@@ -1,6 +1,6 @@
 'use client'
 
-import {Receipts,Receipt} from '@/components/ui/fusion'
+import {Button} from '@astryxdesign/core/Button'
 import {useState,useTransition} from 'react'
 import {useRouter} from 'next/navigation'
 import InvoiceDialog from './InvoiceDialog'
@@ -37,13 +37,13 @@ export default function History({rows,groups,from,to}){
     })
   }
   const selected=shown.filter(row=>checked.includes(row.id))
-  return <main className="overview">
+  return <main className="overview transactionHistory">
     <section className="box">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2>Transaction history</h2>
         <Link className="pill primaryPill" href="/dashboard/budgets"><Plus size={16}/> Add expense</Link>
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5 text-sm [&_label]:grid [&_label]:min-w-0 [&_label]:gap-2 [&_input]:w-full [&_select]:w-full [&_input]:rounded-xl [&_select]:rounded-xl [&_input]:p-3 [&_select]:p-3">
+      <div className="transactionFilters">
         <label>Search expenses<input type="search" placeholder="Name or budget" {...field('search')}/></label>
         <label>Budget<select {...field('budget')}><option value="">All budgets</option>
           {[...budgets].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
@@ -56,7 +56,7 @@ export default function History({rows,groups,from,to}){
     <section className="box">
       <div className="flex flex-wrap justify-between items-center gap-3 mb-3">
         <div><small>{shown.length} of {rows.length} personal expenses · IST</small><h2>{money(total(shown))}</h2></div>
-        <button className="pill" onClick={()=>{check([]);set(defaults);router.replace('/dashboard/transactions')}}>Reset filters</button>
+        <Button className="financeControl" type="button" label="Reset filters" clickAction={()=>{check([]);set(defaults);router.replace('/dashboard/transactions')}}/>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
         <label className="inline-flex min-h-11 items-center gap-2 text-sm">
@@ -67,18 +67,28 @@ export default function History({rows,groups,from,to}){
         <InvoiceDialog rows={selected}/>
       </div>
       {!invalid && !shown.length && <p className="muted py-6">{rows.length?'No matching expenses.':'Your personal expenses will appear here.'}</p>}
-      <Receipts>{shown.map(e=><Receipt key={e.id} className="transaction flex-wrap">
-        <input type="checkbox" className="size-4 shrink-0" aria-label={'Select '+e.name} checked={checked.includes(e.id)}
-          onChange={ev=>check(ev.target.checked?[...checked,e.id]:checked.filter(id=>id!==e.id))}/>
-        <Link className="min-w-0 flex-1 basis-36" href={'/dashboard/expenses/'+e.budgetId}>
-          <p className="font-medium">{e.name}</p><small>{e.category} · {format(indiaDate(e.createdAt),{dateStyle:'medium'})}</small>
-        </Link>
-        <strong>{money(e.paise)}</strong>
-        <div className="flex items-center gap-3 ml-auto sm:ml-4">
-          <ShareExpense expense={e} groups={groups} refresh={()=>router.refresh()}/>
-          <button disabled={pending} aria-label={'Delete '+e.name} className="pill iconOnly danger" onClick={()=>remove(e)}><Trash2 size={15}/></button>
-        </div>
-      </Receipt>)}</Receipts>
+      {shown.length>0&&<div className="transactionTableScroll" role="region" aria-label="Personal expenses" tabIndex={0}>
+        <table className="transactionTable">
+          <caption className="sr-only">Filtered personal expenses</caption>
+          <thead><tr>
+            <th scope="col"><span className="sr-only">Select</span></th>
+            <th scope="col">Expense</th><th scope="col">Budget</th><th scope="col">Date (IST)</th>
+            <th scope="col">Amount</th><th scope="col">Actions</th>
+          </tr></thead>
+          <tbody>{shown.map(e=><tr key={e.id}>
+            <td><input type="checkbox" className="size-4" aria-label={'Select '+e.name} checked={checked.includes(e.id)}
+              onChange={ev=>check(ev.target.checked?[...checked,e.id]:checked.filter(id=>id!==e.id))}/></td>
+            <th scope="row"><Link href={'/dashboard/expenses/'+e.budgetId}>{e.name}</Link></th>
+            <td>{e.category}</td>
+            <td><time dateTime={e.day}>{format(indiaDate(e.createdAt),{dateStyle:'medium'})}</time></td>
+            <td><strong>{money(e.paise)}</strong></td>
+            <td><div className="transactionActions">
+              <ShareExpense expense={e} groups={groups} refresh={()=>router.refresh()}/>
+              <button type="button" disabled={pending} aria-label={'Delete '+e.name} className="pill iconOnly danger" onClick={()=>remove(e)}><Trash2 size={15}/></button>
+            </div></td>
+          </tr>)}</tbody>
+        </table>
+      </div>}
     </section>
   </main>
 }

@@ -38,10 +38,10 @@ function Overview({userId}){
   const [all,setAll]=useState(false)
   async function refresh(){
     try {
-      const [budgets,expenses,totals]=await Promise.all([api.budgets(),api.expenses(),api.groupTotals()])
+      const [budgets,expenses,totals,income]=await Promise.all([api.budgets(),api.expenses(),api.groupTotals(),api.incomeEntries().catch(()=>null)])
       const data=expenses.map(e=>({...e,paise:Math.round(Number(e.amount)*100),day:dateKey(indiaDate(e.createdAt))}))
       setAnchor(old=>old??indiaDate(data[0]?.createdAt??Date.now()))
-      setInfo({budgets,data,totals})
+      setInfo({budgets,data,totals,income})
       setError(false)
     } catch { setError(true) }
   }
@@ -53,8 +53,9 @@ function Overview({userId}){
   }
   if(error)return <button className="tool px-4" onClick={refresh}>Unable to load · Retry</button>
   if(!info)return <p role="status" className="p-6">Loading your overview</p>
-  const {budgets,data,totals}=info
+  const {budgets,data,totals,income}=info
   const view=analyze(data,anchor,period)
+  const incomeView=income===null?null:analyze(income,anchor,period)
   const shown=day?data.filter(e=>e.day===day):filter?data.filter(e=>e.day>=filter.day&&e.day<filter.end):data
   function choose(d,single=false){setAnchor(d);setDay(single?dateKey(d):null);setFilter(null);setAll(false)}
   const month=dateKey(indiaDate(Date.now())).slice(0,7)
@@ -67,7 +68,7 @@ function Overview({userId}){
     ['Owed to you',totals.length?null:0,'/dashboard/groups','okText'],
     ['Left in budget',limit?left:null,'#budgets',left<0?'overText':'']
   ]
-  return <main className="overview">
+  return <main className="overview financeOverview">
     <section className="metricStrip" aria-label="Spending overview">
       {metrics.map(([label,value,href,tone],i)=><Link key={label} href={href}>
         <span>{label}</span>
@@ -80,7 +81,7 @@ function Overview({userId}){
     </section>
 
     <div className="feature" id="analytics">
-      <Chart view={view} period={period} setPeriod={p=>{setPeriod(p);choose(anchor)}} focus={filter}
+      <Chart view={view} incomeView={incomeView} period={period} setPeriod={p=>{setPeriod(p);choose(anchor)}} focus={filter}
         select={b=>{setDay(null);setFilter(b);setAll(false)}}/>
       <Calendar data={data} anchor={anchor} day={day} choose={choose}/>
     </div>
