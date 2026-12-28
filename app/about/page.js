@@ -18,7 +18,7 @@ function Info({name,children}){
  </dialog></>
 }
 export default function Landing(){
- return <main className="paper"><div className="sheet">
+ return <main className="paper expenseAbout"><div className="sheet">
  <header className="row"><Link className="brand" href="/about"><img src="/paisa.svg" alt=""/>Expense</Link>
  <nav className="row" aria-label="Main"><a href="#features">Features</a><Link href="/dashboard/groups">Groups</Link><Link href="/ask">Paisa AI</Link></nav>
  <Link className="press black" href="/dashboard/groups">Open groups</Link></header>

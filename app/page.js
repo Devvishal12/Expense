@@ -7,7 +7,7 @@ import PublicFrame from './_components/PublicFrame'
 const features = [
   ['Shared groups', 'Record who paid, split the bill and track repayments.', '/dashboard/groups'],
   ['Budgets', 'Set a grocery limit and see how much you have left.', '/dashboard/budgets'],
-  ['Paisa AI', 'Say “Lunch ₹180” and review the entry before saving.', '/ask'],
+  ['Paisa AI', 'Type “Lunch ₹180” and review the entry before saving.', '/ask'],
 ]
 
 export default async function Home({searchParams}) {
@@ -24,8 +24,8 @@ export default async function Home({searchParams}) {
     </main> : <main className="frontPage">
       <Hero signedIn={Boolean(userId)}/>
       <nav className="featureIndex" aria-label="Explore Expense">
-        {features.map(([title, text, url], i) => <Link key={url} href={url}>
-          <span>0{i+1}</span><strong>{title}</strong><span>{text}</span><ArrowUpRight size={18} aria-hidden/>
+        {features.map(([title, text, url]) => <Link key={url} href={url}>
+          <strong>{title}</strong><span>{text}</span><ArrowUpRight size={18} aria-hidden/>
         </Link>)}
       </nav>
     </main>}

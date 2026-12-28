@@ -21,7 +21,7 @@ body:has(.expenseSignIn) > .landscape { display: none }
 .signInTopbar { border-bottom: 1px solid var(--sign-border) }
 .signInTopbarInner {
   max-width: 1120px;
-  min-height: 66px;
+  min-height: 64px;
   margin: 0 auto;
   padding: 8px clamp(16px, 4vw, 44px);
   display: flex;
@@ -37,7 +37,7 @@ body:has(.expenseSignIn) > .landscape { display: none }
 .signInGrid {
   max-width: 1120px;
   margin-inline: auto;
-  min-height: calc(100dvh - 67px);
+  min-height: calc(100dvh - 65px);
   padding: clamp(24px, 6vh, 72px) clamp(16px, 4vw, 44px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -48,7 +48,7 @@ body:has(.expenseSignIn) > .landscape { display: none }
   max-width: 13ch;
   font-family: var(--display);
   font-size:var(--hero-size);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -.03em;
   line-height:1.1;
 }
@@ -56,7 +56,7 @@ body:has(.expenseSignIn) > .landscape { display: none }
 .signInReceipt {
   max-width: 360px;
   margin-top: 28px;
-  padding: 18px 20px 12px;
+  padding: 20px 20px 12px;
   border: 1px solid var(--sign-border);
   background: var(--sign-panel);
 }
@@ -65,8 +65,9 @@ body:has(.expenseSignIn) > .landscape { display: none }
 .signInReceipt header p { margin-top: 4px; color: var(--sign-muted); font-size:var(--type-body)}
 .signInReceiptRow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size:var(--type-body)}
 .signInReceiptRow:first-child { padding-top: 14px }
+.signInReceiptRow dd { display:flex; align-items:baseline; gap:8px; margin:0; font-variant-numeric:tabular-nums }
 .signInReceiptRow dd span { color: var(--sign-muted) }
-.signInReceiptRow dd strong { margin-inline-start: 5px }
+.signInReceiptRow dd strong { min-width:5ch; text-align:end }
 .signInReceiptRow:first-child dd strong { color: var(--sign-ink) }
 .signInPanel {
   display: flex;
@@ -78,12 +79,12 @@ body:has(.expenseSignIn) > .landscape { display: none }
 }
 .signInPanel h2 { font-weight: 700; font-size:var(--type-label); letter-spacing: -.035em; text-align: center }
 .signInQrFrame {
-  width: min(100%, 246px);
+  width: min(100%, 248px);
   aspect-ratio: 1;
   margin: 16px auto 12px;
-  padding: 10px;
+  padding: 12px;
   border-radius:var(--corner-inset);
-  background: var(--bg-inset);
+  background: #FAFBFD;
 }
 .signInQrFrame img { width: 100%; height: auto; image-rendering: pixelated }
 .signInQrFrame:empty {display:none}
@@ -97,7 +98,7 @@ body:has(.expenseSignIn) > .landscape { display: none }
 }
 .signInStatus { margin: 10px 0 0; color: var(--sign-muted); font-size:var(--type-body); text-align: center }
 .signInRefresh {
-  min-height: 36px; margin-top: 8px; padding: 0 12px;
+  min-height: 44px; margin-top: 8px; padding: 0 16px;
   border: 1px solid var(--sign-border); color: var(--sign-ink); font-size:var(--type-body); font-weight: 700;
 }
 .signInRefresh {background:var(--cta-bg);color:var(--cta-fg)}
@@ -140,14 +141,19 @@ body:has(.expenseSignIn) > .landscape { display: none }
   box-shadow:var(--surface-shadow)
 }
 .featureIndex {max-width:1120px;margin:auto;padding:0 clamp(16px,4vw,44px) 48px}
-.featureIndex a {display:grid;grid-template-columns:42px 1fr 2fr auto;align-items:center;gap:12px;padding:22px 0;border-top:1px solid var(--sign-border)}
+.featureIndex a {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:center;gap:16px;padding:20px 0;border-top:1px solid var(--sign-border)}
 .featureIndex span,.signedOut time {color:var(--sign-muted);font-size:var(--type-body)}
 .featureIndex a:hover strong {text-decoration:underline}
 .signedOut {margin:14vh auto;width:min(92%,420px);background:var(--sign-panel);padding:32px;border-top:3px solid var(--sign-ink)}
 .signedOut h1 {font-size:var(--type-title);font-weight:700}
 .signedOut time {display:block;margin-top:8px}
 @media(max-width:620px){
- .featureIndex a {grid-template-columns:24px 1fr auto;gap:6px}
- .featureIndex span:last-of-type {grid-column:2;grid-row:2}
+ .featureIndex a {grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+ .featureIndex a > span {grid-column:1;grid-row:2}
+ .featureIndex a > svg {grid-column:2;grid-row:1 / span 2}
  .signInBrand,.signInAbout {font-size:var(--type-caption)}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expiryTrack { display:none }
 }
