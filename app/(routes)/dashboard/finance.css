@@ -157,3 +157,123 @@ html, body { overflow-x: clip }
 @media (prefers-reduced-motion: reduce) {
   .financeWorkspace .financeBars .column { animation: none }
 }
+
+/* Overview palette: violet for spending, teal for income, amber for outgoing balances. */
+.financeWorkspace:has(.financeOverview) {
+  background: color-mix(in srgb, var(--card) 72%, var(--canvas));
+}
+.financeOverview {
+  --overview-violet: #6542d4;
+  --overview-teal: #087b65;
+  --overview-amber: #935500;
+  --overview-violet-tint: #eee8ff;
+  --overview-teal-tint: #dcf5eb;
+  --overview-amber-tint: #fff0d9;
+  --finance-outcome: var(--overview-violet);
+  --finance-income: var(--overview-teal);
+}
+[data-theme="dark"] .financeOverview {
+  --overview-violet: #b9a5ff;
+  --overview-teal: #5cd6b6;
+  --overview-amber: #ffc277;
+  --overview-violet-tint: #30244b;
+  --overview-teal-tint: #173d36;
+  --overview-amber-tint: #432d20;
+}
+html body .financeOverview .metricStrip {
+  grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.3vw, 16px);
+  overflow: visible;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.financeOverview .metricStrip > a {
+  --metric-ink: var(--overview-violet);
+  --metric-fill: var(--overview-violet-tint);
+  grid-template-rows: auto auto 1fr auto;
+  min-width: 0;
+  background: var(--metric-fill);
+  border: 1px solid color-mix(in srgb, var(--metric-ink) 20%, transparent);
+  border-radius: var(--corner-panel);
+  color: var(--metric-ink);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  animation: overview-arrive 360ms ease-out both;
+  animation-delay: calc(var(--metric-index) * 45ms);
+}
+.financeOverview .metricStrip > a:first-child {
+  --metric-ink: #fff;
+  --metric-fill: #5332b4;
+  background: linear-gradient(120deg, #452398, #643bd0);
+}
+.financeOverview .metricStrip > a:nth-child(2) {
+  --metric-ink: var(--overview-amber);
+  --metric-fill: var(--overview-amber-tint);
+}
+.financeOverview .metricStrip > a:nth-child(3) {
+  --metric-ink: var(--overview-teal);
+  --metric-fill: var(--overview-teal-tint);
+}
+.financeOverview .metricStrip > a:hover {
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--metric-ink) 20%, transparent);
+  transform: translateY(-2px);
+}
+.financeOverview .metricStrip > a span { color: inherit }
+.financeOverview .metricStrip > a:first-child strong {
+  font-size: clamp(1.65rem, 3.2vw, 2.8rem);
+  line-height: 1.1;
+}
+.financeOverview .metricIcon {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: var(--corner-control);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.financeOverview .metricTrack { background: color-mix(in srgb, currentColor 18%, transparent) }
+.financeOverview .metricStrip > a:first-child .metricTrack i { background: #e4d9ff !important }
+html body .financeOverview .feature {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body .financeWorkspace .financeOverview .calendar {
+  background: color-mix(in srgb, var(--card) 75%, var(--overview-violet-tint)) !important;
+  border: 1px solid color-mix(in srgb, var(--overview-violet) 25%, var(--border)) !important;
+  box-shadow: none !important;
+}
+html .financeOverview .dates button[aria-pressed="true"] {
+  background: var(--overview-violet);
+  color: var(--card);
+}
+.financeOverview .chartSeries i { border-radius: 999px }
+html .financeWorkspace .financeOverview .financeBars button .expenseColumn {
+  background: var(--finance-outcome);
+}
+html .financeWorkspace .financeOverview .financeBars button .incomeColumn {
+  background: var(--finance-income);
+}
+html body .financeOverview .quickLink {
+  background: var(--overview-violet-tint) !important;
+  border-color: color-mix(in srgb, var(--overview-violet) 24%, var(--border)) !important;
+}
+html body .financeOverview .quickLink[href="/dashboard/groups"] {
+  background: var(--overview-teal-tint) !important;
+  border-color: color-mix(in srgb, var(--overview-teal) 24%, var(--border)) !important;
+}
+html body .financeOverview img[src="/paisa.svg"] { filter: none }
+@keyframes overview-arrive {
+  from { opacity: 0; transform: translateY(8px) }
+  to { opacity: 1; transform: translateY(0) }
+}
+@media (max-width: 760px) {
+  html body .financeOverview .metricStrip { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .financeOverview .metricStrip > a:is(:first-child, :last-child) { grid-column: 1 / -1 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .financeOverview .metricStrip > a {
+    animation: none;
+    transition: none;
+  }
+  .financeOverview .metricStrip > a:hover { transform: none }
+  .financeOverview .metricTrack .growAcross { animation: none }
+}

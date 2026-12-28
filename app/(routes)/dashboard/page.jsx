@@ -4,7 +4,7 @@ import {useEffect,useState} from 'react'
 import MoneyWrapped from './_components/MoneyWrapped'
 import GroupGlobe from './_components/GroupGlobe'
 import {useUser} from '@clerk/nextjs'
-import {Plus,Trash2,ArrowUpRight,Users} from 'lucide-react'
+import {Plus,Trash2,ArrowUpRight,Users,ArrowDownLeft,Wallet,ChartNoAxesCombined} from 'lucide-react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import {toast} from 'sonner'
@@ -63,14 +63,15 @@ function Overview({userId}){
   const limit=budgets.reduce((sum,b)=>sum+Math.round(Number(b.amount)*100),0)
   const left=limit-budgets.reduce((sum,b)=>sum+Math.round(Number(b.totalSpend||0)*100),0)
   const metrics=[
-    ['Spent this month',spent,'#transactions'],
-    ['You owe',totals.length?null:0,'/dashboard/groups','overText'],
-    ['Owed to you',totals.length?null:0,'/dashboard/groups','okText'],
-    ['Left in budget',limit?left:null,'#budgets',left<0?'overText':'']
+    ['Spent this month',spent,'#transactions',null,ChartNoAxesCombined],
+    ['You owe',totals.length?null:0,'/dashboard/groups','overText',ArrowUpRight],
+    ['Owed to you',totals.length?null:0,'/dashboard/groups','okText',ArrowDownLeft],
+    ['Left in budget',limit?left:null,'#budgets',left<0?'overText':'',Wallet]
   ]
   return <main className="overview financeOverview">
     <section className="metricStrip" aria-label="Spending overview">
-      {metrics.map(([label,value,href,tone],i)=><Link key={label} href={href}>
+      {metrics.map(([label,value,href,tone,Icon],i)=><Link key={label} href={href} style={{'--metric-index':i}}>
+        <Icon className="metricIcon" aria-hidden="true" size={20}/>
         <span>{label}</span>
         <strong className={value?tone:''}>{value===null?(i===3?'Set a budget':'View groups'):money(value)}</strong>
         <div className="metricTrack"><i key={value} className="growAcross" style={{
